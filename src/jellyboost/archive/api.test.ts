@@ -59,6 +59,15 @@ describe('archive API', () => {
         expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Jobs/j1');
     });
 
+    it('migrates Archiverr with dryRun true or false', async () => {
+        const { api, last } = setup({ body: '{"dryRun":true,"titles":[]}' });
+        await expect(api.migrateArchiverr(true)).resolves.toMatchObject({ dryRun: true });
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr?dryRun=true');
+        expect(last().init.method).toBe('POST');
+        await api.migrateArchiverr(false);
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr?dryRun=false');
+    });
+
     it('Tier', async () => {
         const { api, last } = setup({ body: '{"summary":"LTS","files":[]}' });
         await expect(api.tier('a b')).resolves.toMatchObject({ summary: 'LTS' });

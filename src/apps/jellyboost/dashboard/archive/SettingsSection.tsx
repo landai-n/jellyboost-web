@@ -22,6 +22,7 @@ import { QUERY_KEY as NAMED_CONFIGURATION_KEY } from 'hooks/useNamedConfiguratio
 import globalize from 'lib/globalize';
 
 import {
+    cleanRoots,
     CONFIG_KEY,
     type ConfigErrors,
     type ConfigForm,
@@ -34,6 +35,8 @@ import {
     validate
 } from 'jellyboost/archive/config';
 import { pascalKeys } from 'jellyboost/discover/config';
+
+import { MigrationPanel } from './MigrationPanel';
 
 const errorText = (error: ConfigErrors[keyof ConfigErrors], min?: number, max?: number) => {
     if (error === 'required') return globalize.translate('JellyboostArchiveCfgRequired');
@@ -63,12 +66,13 @@ const RootRow: FC<RootRowProps> = ({ index, value, onChange, onRemove }) => {
 };
 
 interface Props {
+    archiveEnabled: boolean
     /** The saved configuration, as the server sent it. */
     raw: unknown
 }
 
 /** The `jellyboost-archive` configuration. */
-export const SettingsSection: FC<Props> = ({ raw }) => {
+export const SettingsSection: FC<Props> = ({ raw, archiveEnabled }) => {
     const { api } = useApi();
     const queryClient = useQueryClient();
     const saved = readConfig(raw);
@@ -115,6 +119,9 @@ export const SettingsSection: FC<Props> = ({ raw }) => {
         if (isValid(validate(form))) mutate();
     }, [ form, mutate ]);
 
+    // the server migrates from what is saved: unsaved changes to these two settings would be ignored
+    const migrationDirty = form.ArchiverrDatabasePath.trim() !== (saved.ArchiverrDatabasePath ?? '').trim()
+        || cleanRoots(form.ArchiverrStubRoots).join('\n') !== cleanRoots(saved.ArchiverrStubRoots ?? []).join('\n');
     const pendingRestart = needsRestart(saved, form);
 
     return (
@@ -177,8 +184,7 @@ export const SettingsSection: FC<Props> = ({ raw }) => {
                                 </Box>
                                 <FormHelperText>{globalize.translate('JellyboostArchiveArchiverrRootsHelp')}</FormHelperText>
                             </Stack>
-                            {/* TODO(archiverr-migration): once POST /Jellyboost/Archive/Migration/Archiverr?dryRun=true|false has a final
-                                report shape, add the "Simulate" and "Run migration" buttons here, with the report below them. */}
+                            <MigrationPanel archiveEnabled={archiveEnabled} savedDatabasePath={saved.ArchiverrDatabasePath} dirty={migrationDirty} />
                         </Stack>
                     </AccordionDetails>
                 </Accordion>

@@ -57,3 +57,23 @@ export const tierTone = (tier: string): Tone => {
         default: return 'default';
     }
 };
+
+const MIGRATION_KEYS: Record<string, string> = {
+    'migrated': 'JellyboostArchiveMigMigrated',
+    'would-migrate': 'JellyboostArchiveMigWould',
+    'already-migrated': 'JellyboostArchiveMigAlready',
+    'skipped': 'JellyboostArchiveMigSkipped',
+    'failed': 'JellyboostArchiveMigFailed'
+};
+
+export const migrationStatusLabel = (status: string) => lookup(MIGRATION_KEYS, status);
+
+export const migrationTone = (status: string): Tone => {
+    switch (status) {
+        case 'migrated': return 'success';
+        case 'would-migrate': return 'primary';
+        case 'skipped': return 'warning';
+        case 'failed': return 'error';
+        default: return 'default';
+    }
+};

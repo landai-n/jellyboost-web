@@ -101,3 +101,59 @@ export interface ArchiveConfiguration {
     /** Archiverr's stub library roots */
     ArchiverrStubRoots: string[]
 }
+
+export type TitleStatus = 'migrated' | 'would-migrate' | 'already-migrated' | 'skipped' | 'failed';
+export const TITLE_STATUSES: readonly TitleStatus[] = [ 'migrated', 'would-migrate', 'already-migrated', 'skipped', 'failed' ];
+
+// Archiverr migration report (server: Jellyboost.Archive/Migration/ArchiverrMigrationReport.cs), camelCase.
+export interface MigrationTitle {
+    /** `movies/Heat (1995)`, `series/Show/Season 2` */
+    key: string
+    /** movie, series, music */
+    kind: string
+    status: string
+    reason: string | null
+    files: number
+    items: number
+    bytes: number
+    /** existing, provider-id, created, stale */
+    match: string | null
+    warnings: string[]
+}
+
+export interface MigrationStubLibrary {
+    root: string
+    category: string
+    library: string | null
+    removed: boolean
+    stubItems: number
+    stubFolders: number
+    reason: string | null
+}
+
+export interface MigrationLts {
+    performed: boolean
+    directories: number
+    files: number
+    bytes: number
+    seconds: number
+    titlesToList: number
+}
+
+export interface MigrationReport {
+    dryRun: boolean
+    ran: boolean
+    notRunReason: string | null
+    startedAt: string
+    finishedAt: string
+    lts: MigrationLts
+    titles: MigrationTitle[]
+    stubLibraries: MigrationStubLibrary[]
+    followUps: string[]
+    migrated: number
+    alreadyMigrated: number
+    skipped: number
+    failed: number
+    files: number
+    bytes: number
+}

@@ -41,6 +41,15 @@ export const useCancelJob = () => {
     });
 };
 
+/** Dry run or real run of the Archiverr migration. A real run changes the inventory: everything is refetched. */
+export const useArchiverrMigration = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (dryRun: boolean) => archiveApi.migrateArchiverr(dryRun),
+        onSuccess: (report) => report.dryRun ? undefined : queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
+    });
+};
+
 export interface MoveRequest {
     itemId: string
     kind: 'archive' | 'restore'
