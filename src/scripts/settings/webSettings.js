@@ -56,9 +56,10 @@ export function getServers() {
     });
 }
 
+// JELLYBOOST: Jellyboost is the default theme
 const baseDefaultTheme = {
-    'name': 'Dark',
-    'id': 'dark',
+    'name': 'Jellyboost',
+    'id': 'jellyboost',
     'default': true
 };
 

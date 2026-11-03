@@ -1,0 +1,9 @@
+// JELLYBOOST: the Jellyboost dark theme. Sits on top of the stock dark theme, as the Custom CSS did.
+@use "../dark/theme" as base;
+@use "tokens";
+@use "fonts";
+@use "shared";
+
+html[data-theme="jellyboost"] {
+    @include tokens.dark;
+}

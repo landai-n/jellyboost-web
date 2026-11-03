@@ -53,7 +53,13 @@ function setTheme(id) {
     });
 }
 
+// JELLYBOOST: lets the MUI storage manager start from the theme already applied (see themeStorageManager.ts)
+function getCurrentThemeId() {
+    return currentThemeId;
+}
+
 export default {
     getThemes,
+    getCurrentThemeId,
     setTheme
 };

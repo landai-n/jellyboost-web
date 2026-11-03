@@ -3,6 +3,15 @@
   "multiserver": false,
   "themes": [
     {
+      "name": "Jellyboost",
+      "id": "jellyboost",
+      "color": "#101010",
+      "default": true
+    }, {
+      "name": "Jellyboost Light",
+      "id": "jellyboost-light",
+      "color": "#eef1f7"
+    }, {
       "name": "Apple TV",
       "id": "appletv",
       "color": "#bcbcbc"
@@ -13,8 +22,7 @@
     }, {
       "name": "Dark",
       "id": "dark",
-      "color": "#202020",
-      "default": true
+      "color": "#202020"
     }, {
       "name": "Light",
       "id": "light",

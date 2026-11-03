@@ -6,6 +6,9 @@ import { DEFAULT_COLOR_SCHEME, DEFAULT_THEME_OPTIONS } from './defaults';
 /** Extend MUI types to include our customizations. */
 declare module '@mui/material/styles' {
     interface ColorSchemeOverrides {
+        // JELLYBOOST: Jellyboost themes
+        jellyboost: true;
+        'jellyboost-light': true;
         appletv: true;
         blueradiance: true;
         purplehaze: true;
@@ -111,8 +114,58 @@ const wmc = buildCustomColorScheme({
     }
 });
 
+// JELLYBOOST: values mirror the tokens in themes/jellyboost/_tokens.scss
+/** The Jellyboost color scheme (dark). */
+const jellyboost = buildCustomColorScheme({
+    palette: {
+        primary: {
+            main: '#00a4dc'
+        },
+        secondary: {
+            main: '#aa5cc3'
+        },
+        error: {
+            main: '#cf6679'
+        },
+        background: {
+            default: '#101010',
+            paper: '#202020'
+        },
+        AppBar: {
+            defaultBg: '#202020'
+        }
+    }
+});
+
+// JELLYBOOST: values mirror the tokens in themes/jellyboost/_tokens.scss
+/** The Jellyboost Light color scheme. */
+const jellyboostLight = buildCustomColorScheme({
+    palette: {
+        mode: 'light',
+        primary: {
+            main: '#00769e'
+        },
+        secondary: {
+            main: '#9a4db4'
+        },
+        error: {
+            main: '#b3261e'
+        },
+        background: {
+            default: '#eef1f7',
+            paper: '#fff'
+        },
+        AppBar: {
+            defaultBg: '#fff'
+        }
+    }
+});
+
 /** All color scheme variants in the app. */
 export const COLOR_SCHEMES = {
+    // JELLYBOOST: Jellyboost schemes
+    jellyboost,
+    'jellyboost-light': jellyboostLight,
     appletv,
     blueradiance,
     dark: DEFAULT_COLOR_SCHEME,

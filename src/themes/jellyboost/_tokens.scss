@@ -1,0 +1,132 @@
+// JELLYBOOST: design tokens, ported from res/jellyboost.css. The dark set is the base; the light set
+// only holds what differs from it.
+
+@mixin dark {
+    --jb-background: #101010;
+    --jb-background-rgb: 16, 16, 16;
+    --jb-surface: #202020;
+    --jb-surface-variant: #292929;
+    --jb-primary: #00a4dc;
+    --jb-primary-rgb: 0, 164, 220;
+    --jb-secondary: #aa5cc3;
+    --jb-on-primary: #000;
+    --jb-on-background: #fff;
+    --jb-on-surface-variant: rgba(255, 255, 255, 0.7);
+    --jb-error: #cf6679;
+    --jb-on-error: #000;
+    --jb-outline: #6e6e6e;
+    --jb-glass: rgba(255, 255, 255, 0.06);
+    --jb-glass-hover: rgba(255, 255, 255, 0.12);
+    --jb-hairline: rgba(255, 255, 255, 0.09);
+    --jb-panel-hairline: rgba(255, 255, 255, 0.06);
+    --jb-art-hairline: rgba(255, 255, 255, 0.07);
+    --jb-ghost-border: rgba(255, 255, 255, 0.4);
+    --jb-chrome: rgba(16, 16, 16, 0.72);
+    --jb-field: rgba(255, 255, 255, 0.04);
+    --jb-field-focus: rgba(255, 255, 255, 0.22);
+    --jb-track: rgba(255, 255, 255, 0.22);
+    --jb-hover: rgba(255, 255, 255, 0.06);
+    --jb-fill-strong: #fff;
+    --jb-on-fill-strong: #101010;
+    --jb-snackbar: rgba(32, 32, 32, 0.92);
+    --jb-error-fg: #f0a3ae;
+    --jb-error-bg: rgba(207, 102, 121, 0.1);
+    --jb-error-line: rgba(207, 102, 121, 0.28);
+    --jb-elev-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --jb-elev-pop: 0 16px 44px rgba(0, 0, 0, 0.55);
+    --jb-blur: blur(18px);
+    --jb-accent: linear-gradient(90deg, #aa5cc3 0%, #00a4dc 100%);
+    --jb-brand-glow: radial-gradient(circle at 50% 8%, rgba(170, 92, 195, 0.2) 0%, rgba(0, 164, 220, 0.09) 45%, transparent 100%);
+    --jb-screen-glow: radial-gradient(circle at 22% 0, rgba(170, 92, 195, 0.17) 0%, transparent 60%);
+    --jb-backdrop-scrim: rgba(16, 16, 16, 0.86);
+
+    /* A hero is dark in both schemes; in dark it dissolves into the page. */
+    --jb-hero-ground: #101010;
+    --jb-hero-foot: #101010;
+    --jb-radius-pill: 999px;
+    --jb-radius-m-pill: 6px;
+    --jb-radius-card: 12px;
+    --jb-radius-panel: 16px;
+    --jb-radius-xl: 20px;
+    --jb-font: Roboto, "Noto Sans", "Segoe UI", system-ui, sans-serif;
+
+    /* MUI (React pages, dashboard) */
+    --jf-palette-primary-main: var(--jb-primary);
+    --jf-palette-primary-mainChannel: 0 164 220;
+    --jf-palette-secondary-main: var(--jb-secondary);
+    --jf-palette-secondary-mainChannel: 170 92 195;
+    --jf-palette-error-main: var(--jb-error);
+    --jf-palette-background-default: var(--jb-background);
+    --jf-palette-background-paper: var(--jb-surface);
+    --jf-palette-AppBar-defaultBg: var(--jb-surface);
+    --jf-palette-text-primary: var(--jb-on-background);
+    --jf-palette-text-secondary: var(--jb-on-surface-variant);
+    --jf-palette-divider: var(--jb-hairline);
+    --jf-shape-borderRadius: 12px;
+
+    /* Discoverr plugin */
+    --dscv-surface: var(--jb-glass);
+    --dscv-surface-hover: var(--jb-glass-hover);
+    --dscv-surface-strong: var(--jb-glass-hover);
+    --dscv-border: 1px solid var(--jb-hairline);
+    --dscv-pill: var(--jb-glass);
+    --dscv-pill-hover: var(--jb-hover);
+    --dscv-pill-hover-fg: var(--jb-on-background);
+    --dscv-active-bg: var(--jb-fill-strong);
+    --dscv-active-fg: var(--jb-on-fill-strong);
+    --dscv-accent: var(--jb-primary);
+    --dscv-check: var(--jb-primary);
+    --dscv-plate: linear-gradient(135deg, var(--jb-surface-variant), var(--jb-surface));
+    --dscv-panel: var(--jb-surface);
+    --dscv-radius-sm: var(--jb-radius-card);
+    --dscv-radius-lg: var(--jb-radius-xl);
+
+    color-scheme: dark;
+}
+
+@mixin light {
+    --jb-background: #eef1f7;
+    --jb-background-rgb: 238, 241, 247;
+    --jb-surface: #fff;
+    --jb-surface-variant: #e3e8f2;
+    --jb-primary: #00769e;
+    --jb-primary-rgb: 0, 118, 158;
+    --jb-secondary: #9a4db4;
+    --jb-on-primary: #fff;
+    --jb-on-background: #191b22;
+    --jb-on-surface-variant: rgba(31, 35, 48, 0.78);
+    --jb-error: #b3261e;
+    --jb-on-error: #fff;
+    --jb-outline: #788ab0;
+    --jb-glass: rgba(255, 255, 255, 0.55);
+    --jb-glass-hover: rgba(255, 255, 255, 0.92);
+    --jb-hairline: rgba(0, 0, 0, 0.1);
+    --jb-panel-hairline: rgba(0, 0, 0, 0.06);
+    --jb-art-hairline: rgba(0, 0, 0, 0.07);
+    --jb-ghost-border: rgba(0, 0, 0, 0.44);
+    --jb-chrome: rgba(238, 241, 247, 0.72);
+    --jb-field: #fff;
+    --jb-field-focus: rgba(31, 35, 48, 0.32);
+    --jb-track: rgba(46, 54, 92, 0.12);
+    --jb-hover: rgba(46, 54, 92, 0.06);
+    --jb-fill-strong: #1b1e27;
+    --jb-on-fill-strong: #fff;
+    --jb-snackbar: rgba(27, 30, 39, 0.94);
+    --jb-error-fg: #a8241c;
+    --jb-error-bg: rgba(179, 38, 30, 0.07);
+    --jb-error-line: rgba(179, 38, 30, 0.22);
+    --jb-elev-card: 0 6px 18px rgba(46, 54, 92, 0.1), 0 1px 3px rgba(46, 54, 92, 0.08);
+    --jb-elev-pop: 0 20px 48px rgba(46, 54, 92, 0.18), 0 2px 6px rgba(46, 54, 92, 0.08);
+    --jb-blur: blur(18px) saturate(1.4);
+    --jb-brand-glow: radial-gradient(circle at 50% 8%, rgba(170, 92, 195, 0.16) 0%, rgba(0, 164, 220, 0.1) 45%, transparent 100%);
+    --jb-screen-glow: radial-gradient(circle at 22% 0, rgba(170, 92, 195, 0.08) 0%, transparent 60%);
+
+    /* Image territory: pinned dark ink, not the page colour. */
+    --jb-backdrop-scrim: rgba(12, 14, 20, 0.78);
+    --jb-hero-ground: #0c0e14;
+    --jb-hero-foot: #0c0e14;
+    --jf-palette-primary-mainChannel: 0 118 158;
+    --jf-palette-secondary-mainChannel: 154 77 180;
+
+    color-scheme: light;
+}

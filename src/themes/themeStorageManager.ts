@@ -1,5 +1,7 @@
 import { StorageManager } from '@mui/material/styles';
 
+// JELLYBOOST: current theme lookup, see ThemeStorageManager.get
+import skinManager from 'scripts/themeManager';
 import Events, { type Event } from 'utils/events';
 import { EventType } from 'constants/eventType';
 
@@ -11,7 +13,10 @@ import { EventType } from 'constants/eventType';
  * will always return the default theme.
  */
 export const ThemeStorageManager: StorageManager = () => ({
-    get: defaultValue => defaultValue,
+    // JELLYBOOST: autoThemes applies the saved/default theme before React mounts and fires THEME_CHANGE before MUI
+    // subscribes. Start from that theme, otherwise MUI overwrites data-theme with its 'dark' default and any
+    // non-dark default theme (Jellyboost) is never applied on first load.
+    get: defaultValue => skinManager.getCurrentThemeId() || defaultValue,
     set: () => { /* no-op */ },
     subscribe: handler => {
         const wrappedHandler = (_e: Event, value: string) => handler(value);

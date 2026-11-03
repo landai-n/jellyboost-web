@@ -1,7 +1,8 @@
 import { useThemes } from './useThemes';
 import { useUserSettings } from './useUserSettings';
 
-export const FALLBACK_THEME_ID = 'dark';
+// JELLYBOOST: Jellyboost is the default theme
+export const FALLBACK_THEME_ID = 'jellyboost';
 
 export function useUserTheme() {
     const { theme, dashboardTheme } = useUserSettings();

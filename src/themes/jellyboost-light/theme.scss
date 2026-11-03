@@ -1,0 +1,15 @@
+// JELLYBOOST: the Jellyboost light theme. Sits on top of the stock light theme, as the Custom CSS did.
+@use "../light/theme" as base;
+@use "../jellyboost/tokens";
+@use "../jellyboost/fonts";
+@use "../jellyboost/shared";
+
+html[data-theme="jellyboost-light"] {
+    @include tokens.dark;
+    @include tokens.light;
+}
+
+/* Light: dark ink holds over the artwork and the page begins at its edge. */
+html[data-theme="jellyboost-light"] .itemDetailPage .itemBackdrop {
+    background: linear-gradient(180deg, rgba(12, 14, 20, 0) 0%, rgba(12, 14, 20, 0.78) 55%, rgba(12, 14, 20, 0.78) 100%);
+}
