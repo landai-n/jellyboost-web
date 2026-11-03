@@ -10,6 +10,8 @@ import DevicesDrawerSection from './sections/DevicesDrawerSection';
 import LiveTvDrawerSection from './sections/LiveTvDrawerSection';
 import AdvancedDrawerSection from './sections/AdvancedDrawerSection';
 import PluginDrawerSection from './sections/PluginDrawerSection';
+// JELLYBOOST: Jellyboost navigation group
+import JellyboostDrawerSection from 'apps/jellyboost/dashboard/JellyboostDrawerSection';
 
 const AppDrawer: FC<ResponsiveDrawerProps> = ({
     open = false,
@@ -29,6 +31,7 @@ const AppDrawer: FC<ResponsiveDrawerProps> = ({
         <ServerDrawerSection />
         <DevicesDrawerSection />
         <LiveTvDrawerSection />
+        <JellyboostDrawerSection />{/* JELLYBOOST: Jellyboost navigation group */}
         <PluginDrawerSection />
         <AdvancedDrawerSection />
     </ResponsiveDrawer>

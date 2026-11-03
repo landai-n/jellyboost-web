@@ -14,6 +14,17 @@ import { loadNextUp } from './sections/nextUp';
 import { loadRecentlyAdded } from './sections/recentlyAdded';
 import { loadResume } from './sections/resume';
 
+// JELLYBOOST: Discover rows on the home page
+import {
+    destroyJellyboostSections,
+    JELLYBOOST_DISCOVER_SECTION,
+    JELLYBOOST_RECOMMENDED_SECTION,
+    loadJellyboostDiscover,
+    loadJellyboostHome,
+    loadJellyboostRecommended,
+    withJellyboostSections
+} from 'apps/jellyboost/homesections';
+
 import 'elements/emby-button/paper-icon-button-light';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-scroller/emby-scroller';
@@ -57,22 +68,26 @@ export function loadSections(elem, apiClient, user, userSettings) {
     return queryClient
         .fetchQuery(getUserViewsQuery(toApi(apiClient), userId))
         .then(result => result.Items || [])
-        .then(function (userViews) {
+        // JELLYBOOST: which Discover rows to add (never rejects)
+        .then(userViews => loadJellyboostHome(apiClient).then(jellyboostHome => ({ userViews, jellyboostHome })))
+        .then(function ({ userViews, jellyboostHome }) {
             let html = '';
 
             if (userViews.length) {
                 const userSectionCount = 10;
                 // TV layout can have an extra section to ensure libraries are visible
                 const totalSectionCount = layoutManager.tv ? userSectionCount + 1 : userSectionCount;
-                for (let i = 0; i < totalSectionCount; i++) {
+                // JELLYBOOST: the Discover rows come after the user's own sections
+                const sections = withJellyboostSections(getAllSectionsToShow(userSettings, userSectionCount), jellyboostHome);
+                for (let i = 0; i < Math.max(totalSectionCount, sections.length); i++) {
                     html += '<div class="verticalSection section' + i + '"></div>';
                 }
 
                 elem.innerHTML = html;
                 elem.classList.add('homeSectionsContainer');
 
+                // JELLYBOOST: `sections` is computed above, with the Discover rows
                 const promises = [];
-                const sections = getAllSectionsToShow(userSettings, userSectionCount);
                 for (let i = 0; i < sections.length; i++) {
                     promises.push(loadSection(elem, apiClient, user, userSettings, userViews, sections, i));
                 }
@@ -110,6 +125,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
 }
 
 export function destroySections(elem) {
+    destroyJellyboostSections(elem); // JELLYBOOST: unmount the Discover rows
     const elems = elem.querySelectorAll('.itemsContainer');
     for (const e of elems) {
         e.fetchData = null;
@@ -168,6 +184,13 @@ function loadSection(page, apiClient, user, userSettings, userViews, allSections
             return loadResume(elem, apiClient, 'HeaderContinueReading', 'Book', userSettings, options);
         case HomeSectionType.SmallLibraryTiles:
             loadLibraryTiles(elem, userViews, options);
+            break;
+        // JELLYBOOST: Discover rows
+        case JELLYBOOST_RECOMMENDED_SECTION:
+            loadJellyboostRecommended(elem);
+            break;
+        case JELLYBOOST_DISCOVER_SECTION:
+            loadJellyboostDiscover(elem);
             break;
         default:
             elem.innerHTML = '';

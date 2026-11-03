@@ -8,6 +8,8 @@ import { toViewManagerPageRoute } from 'components/router/LegacyRoute';
 import { LEGACY_ADMIN_ROUTES } from './_legacyRoutes';
 import ServerContentPage from 'components/ServerContentPage';
 import ErrorBoundary from 'components/router/ErrorBoundary';
+// JELLYBOOST: Discover settings page
+import { JELLYBOOST_DASHBOARD_ROUTES } from 'apps/jellyboost/routes';
 
 export const DASHBOARD_APP_PATHS = {
     Dashboard: 'dashboard',
@@ -26,6 +28,7 @@ export const DASHBOARD_APP_ROUTES: RouteObject[] = [
                         path: DASHBOARD_APP_PATHS.Dashboard,
                         children: [
                             ...ASYNC_ADMIN_ROUTES.map(toAsyncPageRoute),
+                            ...JELLYBOOST_DASHBOARD_ROUTES, // JELLYBOOST: Discover settings page
                             ...LEGACY_ADMIN_ROUTES.map(toViewManagerPageRoute),
                             {
                                 path: 'plugins/catalog',

@@ -29,6 +29,9 @@ class HomeView extends TabbedView {
             name: globalize.translate('Home')
         }, {
             name: globalize.translate('Favorites')
+        }, {
+            // JELLYBOOST: Discover tab (index 2, see getTabController)
+            name: globalize.translate('JellyboostDiscover')
         }];
     }
 
@@ -49,7 +52,11 @@ class HomeView extends TabbedView {
         }
 
         const instance = this;
-        return import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`).then(({ default: ControllerFactory }) => {
+        // JELLYBOOST: the Discover tab (index 2) is a Jellyboost controller
+        const loadController = index === 2 ?
+            import('apps/jellyboost/discover/DiscoverTab') :
+            import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`);
+        return loadController.then(({ default: ControllerFactory }) => {
             let controller = instance.tabControllers[index];
 
             if (!controller) {

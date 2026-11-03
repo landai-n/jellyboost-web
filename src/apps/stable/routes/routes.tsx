@@ -9,6 +9,9 @@ import FallbackRoute from 'components/router/FallbackRoute';
 
 import AppLayout from '../AppLayout';
 
+// JELLYBOOST: Discover page
+import { JELLYBOOST_USER_ROUTES } from 'apps/jellyboost/routes';
+
 import { ASYNC_PUBLIC_ROUTES, ASYNC_USER_ROUTES } from './asyncRoutes';
 import { LEGACY_PUBLIC_ROUTES, LEGACY_USER_ROUTES } from './legacyRoutes';
 
@@ -24,6 +27,7 @@ export const STABLE_APP_ROUTES: RouteObject[] = [
                 Component: ConnectionRequired,
                 children: [
                     ...ASYNC_USER_ROUTES.map(toAsyncPageRoute),
+                    ...JELLYBOOST_USER_ROUTES, // JELLYBOOST: Discover page
                     ...LEGACY_USER_ROUTES.map(toViewManagerPageRoute)
                 ],
                 ErrorBoundary
