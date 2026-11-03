@@ -62,6 +62,9 @@ export function errorMessage(raw: string, status: number): string {
     return text;
 }
 
+/** Asks Jellyfin for camelCase JSON (its CamelCaseJsonProfileFormatter). */
+export const CAMEL_CASE_JSON = 'application/json; profile="CamelCase"';
+
 /** Creates the typed client. `getApi` is called on every request, so it follows the signed-in user. */
 export function createArchiveApi(
     getApi: () => ArchiveApiTransport | undefined,
@@ -73,7 +76,8 @@ export function createArchiveApi(
 
         const res = await fetchFn(buildUrl(api.basePath, path, query), {
             method,
-            headers: { Authorization: api.authorizationHeader, Accept: 'application/json' }
+            // the server's default JSON is PascalCase; this profile makes it camelCase, as the types in types.ts expect
+            headers: { Authorization: api.authorizationHeader, Accept: CAMEL_CASE_JSON }
         });
         if (!res.ok) throw new ArchiveApiError(res.status, errorMessage(await res.text().catch(() => ''), res.status));
         if (res.status === 204) return undefined;

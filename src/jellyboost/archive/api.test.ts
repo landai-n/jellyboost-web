@@ -38,7 +38,7 @@ describe('archive API', () => {
         await api.status();
         expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Status');
         expect(last().init.method).toBe('GET');
-        expect(last().init.headers).toMatchObject({ Authorization: AUTH });
+        expect(last().init.headers).toMatchObject({ Authorization: AUTH, Accept: 'application/json; profile="CamelCase"' });
         await api.jobs('failed', 50, 25);
         expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Jobs?state=failed&startIndex=50&limit=25');
     });
