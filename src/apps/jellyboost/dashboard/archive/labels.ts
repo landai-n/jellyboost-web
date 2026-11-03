@@ -1,0 +1,59 @@
+import globalize from 'lib/globalize';
+
+const STATE_KEYS: Record<string, string> = {
+    queued: 'JellyboostArchiveJobQueued',
+    running: 'JellyboostArchiveJobRunning',
+    paused: 'JellyboostArchiveJobPaused',
+    done: 'JellyboostArchiveJobDone',
+    cancelled: 'JellyboostArchiveJobCancelled',
+    failed: 'JellyboostArchiveJobFailed'
+};
+
+const ORIGIN_KEYS: Record<string, string> = {
+    manual: 'JellyboostArchiveOriginManual',
+    policy: 'JellyboostArchiveOriginPolicy',
+    favorite: 'JellyboostArchiveOriginFavorite',
+    prefetch: 'JellyboostArchiveOriginPrefetch',
+    playback: 'JellyboostArchiveOriginPlayback'
+};
+
+const TIER_KEYS: Record<string, string> = Object.fromEntries([
+    [ 'STS', 'JellyboostArchiveTierSts' ],
+    [ 'LTS', 'JellyboostArchiveTierLts' ],
+    [ 'MIXED', 'JellyboostArchiveTierMixed' ],
+    [ 'MOVING', 'JellyboostArchiveTierMoving' ],
+    [ 'ARCHIVING', 'JellyboostArchiveTierArchiving' ],
+    [ 'LTS_DRAINING', 'JellyboostArchiveTierLtsDraining' ],
+    [ 'RESTORING', 'JellyboostArchiveTierRestoring' ],
+    [ 'STS_DRAINING', 'JellyboostArchiveTierStsDraining' ]
+]);
+
+const lookup = (map: Record<string, string>, value: string) => map[value] ? globalize.translate(map[value]) : value;
+
+export const stateLabel = (state: string) => lookup(STATE_KEYS, state.toLowerCase());
+export const originLabel = (value: string) => lookup(ORIGIN_KEYS, value.toLowerCase());
+export const tierLabel = (tier: string) => lookup(TIER_KEYS, tier.toUpperCase());
+export const kindLabel = (kind: string) => globalize.translate(
+    kind.toLowerCase() === 'restore' ? 'JellyboostArchiveRestore' : 'JellyboostArchiveArchive'
+);
+
+export type Tone = 'default' | 'primary' | 'success' | 'warning' | 'error';
+
+export const stateTone = (state: string): Tone => {
+    switch (state.toLowerCase()) {
+        case 'running': return 'primary';
+        case 'done': return 'success';
+        case 'paused': return 'warning';
+        case 'failed': return 'error';
+        default: return 'default';
+    }
+};
+
+export const tierTone = (tier: string): Tone => {
+    switch (tier.toUpperCase()) {
+        case 'LTS': return 'primary';
+        case 'MIXED': return 'warning';
+        case 'MOVING': return 'warning';
+        default: return 'default';
+    }
+};
