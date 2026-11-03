@@ -2,14 +2,13 @@ import Check from '@mui/icons-material/Check';
 import Download from '@mui/icons-material/Download';
 import Schedule from '@mui/icons-material/Schedule';
 import Warning from '@mui/icons-material/Warning';
-import Box from '@mui/material/Box';
-import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
 import classNames from 'classnames';
 import React, { type FC, type KeyboardEvent, type ReactNode, useCallback } from 'react';
 
+import './discover.scss';
+
 import CardText from 'components/cardbuilder/Card/CardText';
 import CardWrapper from 'components/cardbuilder/Card/CardWrapper';
-import { getDefaultBackgroundClass } from 'components/cardbuilder/cardBuilderUtils';
 import Image from 'components/common/Image';
 import globalize from 'lib/globalize';
 
@@ -25,14 +24,6 @@ const BADGE_ICON = {
     requested: Schedule,
     downloading: Download,
     stalled: Warning
-} as const;
-
-const BADGE_COLOR = {
-    available: 'success.main',
-    partial: 'success.dark',
-    requested: 'info.main',
-    downloading: 'primary.main',
-    stalled: 'warning.main'
 } as const;
 
 const badgeTitle = (badge: Badge, item: DiscoverItem) => {
@@ -88,83 +79,40 @@ const DiscoverCard: FC<DiscoverCardProps> = ({ item, shape = 'overflowPortrait',
 
     let overlay: ReactNode = null;
     if (badge && BadgeIcon) {
+        const status = badge.kind === 'downloading' || badge.kind === 'stalled' ?
+            `downloading ${item.download?.status ?? ''}` :
+            badge.kind;
         overlay = (
-            <Box className='indicators'>
-                <Box className='cardIndicators'>
-                    <Box
-                        className='indicator'
-                        title={badgeTitle(badge, item)}
-                        sx={{
-                            bgcolor: BADGE_COLOR[badge.kind],
-                            color: '#fff',
-                            boxShadow: 2
-                        }}
-                    >
-                        <BadgeIcon className='indicatorIcon' sx={{ fontSize: '1.3em' }} />
-                    </Box>
-                </Box>
-            </Box>
+            <div className={`dscv-status ${status}`} title={badgeTitle(badge, item)}>
+                <BadgeIcon aria-hidden='true' />
+            </div>
         );
     }
 
     return (
         <CardWrapper
-            className={classNames('card', `${shape}Card`, 'card-hoverable', 'jellyboost-discover-card')}
+            className={classNames('card', `${shape}Card`, 'card-hoverable', 'dscv-card', 'jellyboost-discover-card')}
             dataAttributes={{}}
         >
             <div className='cardBox cardBox-bottompadded'>
                 <div className='cardScalable'>
                     <div className={`cardPadder cardPadder-${shape}`} />
                     <div
-                        className={classNames('cardContent', { [getDefaultBackgroundClass(item.title)]: !imgUrl })}
+                        className={classNames('cardImageContainer coveredImage cardContent dscv-img', { 'dscv-noimg': !imgUrl })}
                         role='button'
                         tabIndex={0}
                         aria-label={item.title}
                         onClick={open}
                         onKeyDown={onKeyDown}
                     >
-                        <div className='cardImageContainer coveredImage'>
-                            {imgUrl ? (
-                                <Image imgUrl={imgUrl} containImage={false} />
-                            ) : (
-                                <Box className='cardText cardDefaultText'>{item.title}</Box>
-                            )}
-
-                            {overlay}
-
-                            {item.rank ? (
-                                <Box
-                                    aria-hidden='true'
-                                    sx={{
-                                        position: 'absolute',
-                                        left: '0.3em',
-                                        bottom: '0.1em',
-                                        zIndex: 1,
-                                        fontSize: '2.6em',
-                                        fontWeight: 800,
-                                        lineHeight: 1,
-                                        color: '#fff',
-                                        textShadow: '0 0 6px rgba(0, 0, 0, 0.9), 0 2px 12px rgba(0, 0, 0, 0.8)'
-                                    }}
-                                >
-                                    {item.rank}
-                                </Box>
-                            ) : null}
-
-                            {badge?.progress !== undefined && (
-                                <LinearProgress
-                                    className='itemLinearProgress'
-                                    variant='determinate'
-                                    value={badge.progress * 100}
-                                    sx={{
-                                        [`& .${linearProgressClasses.bar}`]: {
-                                            borderRadius: 5,
-                                            bgcolor: badge.kind === 'stalled' ? 'warning.main' : 'primary.main'
-                                        }
-                                    }}
-                                />
-                            )}
-                        </div>
+                        {imgUrl ? <Image imgUrl={imgUrl} containImage={false} /> : item.title}
+                        {item.rank ? <div className='dscv-rank'>{item.rank}</div> : null}
+                        {overlay}
+                        {badge?.progress !== undefined && (
+                            <div className={`dscv-dlbar ${item.download?.status ?? ''}`} title={badgeTitle(badge, item)}>
+                                <span style={{ width: `${(badge.progress * 100).toFixed(1)}%` }} />
+                            </div>
+                        )}
                     </div>
                 </div>
                 <CardText
@@ -172,7 +120,7 @@ const DiscoverCard: FC<DiscoverCardProps> = ({ item, shape = 'overflowPortrait',
                     textLine={{ title: item.title }}
                 />
                 <CardText
-                    className='cardText cardTextCentered cardText-secondary'
+                    className={classNames('cardText cardTextCentered cardText-secondary', { 'dscv-reqstate': !!item.request }, item.request?.state)}
                     textLine={{ title: secondLine(item) }}
                 />
             </div>

@@ -1,20 +1,12 @@
 import globalize from 'lib/globalize';
 
 import { formatPercent } from './status';
+import { formatBytesIn } from './units';
 import type { DownloadEntry, MediaType, RequestInfo, RowInfo } from './types';
 
-/** Decimal units, like Radarr and Sonarr show them: 1.4 GB. */
+/** Decimal units, like Radarr and Sonarr show them, in the current UI language: 1.4 GB, 1,4 Go. */
 export function formatBytes(bytes: number, locale?: string): string {
-    const units = [ 'B', 'KB', 'MB', 'GB', 'TB' ];
-    let value = Math.max(0, bytes);
-    let unit = 0;
-    while (value >= 1000 && unit < units.length - 1) {
-        value /= 1000;
-        unit++;
-    }
-
-    const digits = value < 10 && unit > 0 ? 1 : 0;
-    return `${value.toLocaleString(locale, { maximumFractionDigits: digits })} ${units[unit]}`;
+    return formatBytesIn(bytes, locale ?? globalize.getCurrentLocale());
 }
 
 /** Minutes left until `iso`, rounded; null for a missing or invalid date. */

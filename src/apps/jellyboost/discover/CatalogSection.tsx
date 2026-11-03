@@ -1,8 +1,3 @@
-import Box from '@mui/material/Box';
-import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import React, { type ChangeEvent, type FC, useCallback } from 'react';
 
 import globalize from 'lib/globalize';
@@ -11,6 +6,7 @@ import { CATALOG_SORTS, isSort, validGenre } from 'jellyboost/discover/catalogSt
 import { useCatalog, useGenres } from 'jellyboost/discover/hooks';
 import type { CatalogSort, DiscoverItem, MediaType } from 'jellyboost/discover/types';
 
+import './discover.scss';
 import { TitleGrid } from './DiscoverRows';
 
 const SORT_KEYS: Record<CatalogSort, string> = {
@@ -37,10 +33,10 @@ const CatalogSection: FC<CatalogSectionProps> = ({ providerId, type, sort, genre
     const catalog = useCatalog(providerId, { type, sort, genre: activeGenre });
     const { fetchNextPage } = catalog;
 
-    const onSort = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const onSort = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
         if (isSort(e.target.value)) onSortChange(e.target.value);
     }, [ onSortChange ]);
-    const onGenre = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+    const onGenre = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
         onGenreChange(e.target.value ? Number(e.target.value) : null);
     }, [ onGenreChange ]);
     const loadMore = useCallback(() => {
@@ -48,45 +44,35 @@ const CatalogSection: FC<CatalogSectionProps> = ({ providerId, type, sort, genre
     }, [ fetchNextPage ]);
 
     return (
-        <Box className='verticalSection'>
-            <Stack
-                direction='row'
-                useFlexGap
-                spacing={2}
-                sx={{ flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', px: 3, mb: 1 }}
-            >
-                <Typography className='sectionTitle sectionTitle-cards' variant='h2'>
+        <div className='verticalSection dscv-root dscv-catalog'>
+            <div className='sectionTitleContainer sectionTitleContainer-cards padded-left padded-right dscv-cathead'>
+                <h2 className='sectionTitle sectionTitle-cards'>
                     {`${globalize.translate('JellyboostCatalog')} · ${globalize.translate(type === 'tv' ? 'JellyboostSeries' : 'JellyboostMovies')}`}
-                </Typography>
-                <Stack direction='row' spacing={1}>
-                    <TextField
-                        select
-                        size='small'
-                        label={globalize.translate('JellyboostSortLabel')}
+                </h2>
+                <div className='dscv-filters'>
+                    <select
+                        className='dscv-select dscv-sort'
+                        aria-label={globalize.translate('JellyboostSortLabel')}
                         value={sort}
                         onChange={onSort}
-                        sx={{ minWidth: '10em' }}
                     >
                         {CATALOG_SORTS.map(value => (
-                            <MenuItem key={value} value={value}>{globalize.translate(SORT_KEYS[value])}</MenuItem>
+                            <option key={value} value={value}>{globalize.translate(SORT_KEYS[value])}</option>
                         ))}
-                    </TextField>
-                    <TextField
-                        select
-                        size='small'
-                        label={globalize.translate('JellyboostGenreLabel')}
+                    </select>
+                    <select
+                        className='dscv-select dscv-genre'
+                        aria-label={globalize.translate('JellyboostGenreLabel')}
                         value={activeGenre === null ? '' : String(activeGenre)}
                         onChange={onGenre}
-                        sx={{ minWidth: '10em' }}
-                        slotProps={{ select: { displayEmpty: true } }}
                     >
-                        <MenuItem value=''>{globalize.translate('JellyboostAllGenres')}</MenuItem>
+                        <option value=''>{globalize.translate('JellyboostAllGenres')}</option>
                         {genres?.map(g => (
-                            <MenuItem key={g.id} value={String(g.id)}>{g.name}</MenuItem>
+                            <option key={g.id} value={String(g.id)}>{g.name}</option>
                         ))}
-                    </TextField>
-                </Stack>
-            </Stack>
+                    </select>
+                </div>
+            </div>
             <TitleGrid
                 items={catalog.data?.items ?? []}
                 hasNextPage={catalog.hasNextPage}
@@ -96,7 +82,7 @@ const CatalogSection: FC<CatalogSectionProps> = ({ providerId, type, sort, genre
                 fetchNextPage={loadMore}
                 onOpen={onOpen}
             />
-        </Box>
+        </div>
     );
 };
 

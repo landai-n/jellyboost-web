@@ -6,6 +6,7 @@ import globalize from 'lib/globalize';
 
 import { parseViewState, toSearchParams, type ViewState } from 'jellyboost/discover/catalogState';
 
+import './discover.scss';
 import DiscoverView from './DiscoverView';
 import { lastMediaType } from './typePreference';
 
@@ -25,7 +26,7 @@ const DiscoverPage: FC = () => {
         <Page
             id='jellyboostDiscoverPage'
             title={globalize.translate('JellyboostDiscover')}
-            className='mainAnimatedPage libraryPage allLibraryPage noSecondaryNavPage'
+            className='mainAnimatedPage libraryPage allLibraryPage noSecondaryNavPage dscv-root dscv-routepage'
         >
             <DiscoverView state={state} onChange={onChange} />
         </Page>

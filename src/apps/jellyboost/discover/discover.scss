@@ -1,0 +1,743 @@
+// JELLYBOOST: the look of the Discover screens, ported from the Discoverr plugin's styles.ts.
+// Everything is scoped under `.dscv-root` so it cannot reach the rest of jellyfin-web. The colours
+// come from the --dscv-* tokens (set by the Jellyboost theme from its --jb-* variables), then the
+// --jb-* variables themselves, then the variables of stock/ElegantFin-like themes, then a neutral value.
+
+/* stylelint-disable no-descending-specificity -- the rules are grouped by screen part, not by specificity */
+$surface: var(--dscv-surface, var(--jb-glass, var(--selectorBackgroundColorAlpha, rgba(128, 128, 128, 0.15))));
+$surface-strong: var(--dscv-surface-strong, var(--jb-glass-hover, var(--selectorBackgroundColor, rgba(128, 128, 128, 0.35))));
+$border: var(--dscv-border, 1px solid var(--jb-hairline, transparent));
+$active-bg: var(--dscv-active-bg, var(--jb-fill-strong, var(--btnPlayColor, rgba(128, 128, 128, 0.45))));
+$active-fg: var(--dscv-active-fg, var(--jb-on-fill-strong, currentcolor));
+$pill: var(--dscv-pill, var(--jb-glass, var(--darkerGradientPointAlpha, rgba(128, 128, 128, 0.15))));
+$pill-hover: var(--dscv-pill-hover, var(--jb-hover, rgba(128, 128, 128, 0.28)));
+$pill-hover-fg: var(--dscv-pill-hover-fg, var(--jb-on-background, currentcolor));
+$accent: var(--dscv-accent, var(--jb-primary, #00a4dc));
+$check: var(--dscv-check, var(--jb-primary, #00a4dc));
+$plate: var(--dscv-plate, linear-gradient(135deg, var(--jb-surface-variant, #262a33), var(--jb-surface, #14161b)));
+$panel: var(--dscv-panel, var(--jb-surface, #181818));
+$radius-sm: var(--dscv-radius-sm, var(--jb-radius-card, 0.3em));
+$radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
+
+.dscv-root {
+    .dscv-row {
+        position: relative;
+    }
+
+    .dscv-seeall,
+    .dscv-seeall:hover {
+        text-decoration: none;
+    }
+
+    .dscv-sub {
+        margin-left: 0.75em;
+        font-size: 0.9em;
+        opacity: 0.6;
+    }
+
+    .dscv-img {
+        cursor: pointer;
+    }
+
+    // the scrolling track of a row (jellyfin-web's scroller slider) breathes like the plugin's did
+    // touch screens scroll with the finger: no arrow buttons, like the plugin
+    @media (hover: none) {
+        .dscv-row .emby-scrollbuttons {
+            display: none;
+        }
+    }
+
+    .dscv-row .scrollSlider {
+        padding-top: 0.5em;
+        padding-bottom: 0.5em;
+    }
+
+    .dscv-noimg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5em;
+        font-size: 0.9em;
+        text-align: center;
+        background: rgba(128, 128, 128, 0.25);
+    }
+
+    // ---- poster overlays: rank, status badge, download progress
+    .dscv-rank {
+        position: absolute;
+        bottom: -0.05em;
+        left: 0.15em;
+        font-size: 3.2em;
+        font-weight: 800;
+        line-height: 1;
+        color: #fff;
+        pointer-events: none;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        -webkit-text-stroke: 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .dscv-status {
+        position: absolute;
+        top: 0.4em;
+        right: 0.4em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.8em;
+        height: 1.8em;
+        color: #fff;
+        pointer-events: none;
+        border-radius: 50%;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+
+        svg {
+            width: 1em;
+            height: 1em;
+        }
+
+        &.available {
+            background: #2e7d32;
+        }
+
+        &.partial {
+            background: #ef6c00;
+        }
+
+        &.requested {
+            background: #6a1b9a;
+        }
+
+        &.downloading {
+            background: #1565c0;
+        }
+
+        &.downloading.paused,
+        &.downloading.queued,
+        &.downloading.delay {
+            background: #546e7a;
+        }
+
+        &.downloading.warning,
+        &.downloading.failed {
+            background: #c62828;
+        }
+    }
+
+    .dscv-dlbar {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 0.35em;
+        pointer-events: none;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .dscv-dlbar > span,
+    .dscv-progress > span {
+        display: block;
+        height: 100%;
+        background: $accent;
+        transition: width 0.6s;
+    }
+
+    .dscv-dlbar.paused > span,
+    .dscv-dlbar.queued > span,
+    .dscv-dlbar.delay > span,
+    .dscv-progress.paused > span,
+    .dscv-progress.queued > span,
+    .dscv-progress.delay > span {
+        background: #90a4ae;
+    }
+
+    .dscv-dlbar.warning > span,
+    .dscv-dlbar.failed > span,
+    .dscv-progress.warning > span,
+    .dscv-progress.failed > span {
+        background: #e53935;
+    }
+
+    .dscv-grid {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .dscv-message {
+        padding: 1em 3.3%;
+        opacity: 0.7;
+    }
+
+    .dscv-gridsub {
+        padding-bottom: 0;
+    }
+
+    .dscv-gridwrap .dscv-grid {
+        padding: 0 3.3%;
+    }
+
+    .dscv-sentinel {
+        display: flex;
+        justify-content: center;
+        min-height: 1px;
+    }
+
+    .dscv-spinner {
+        padding: 1em;
+    }
+
+    // ---- home: one row of service tiles
+    .dscv-plate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        text-decoration: none;
+        background: $plate;
+
+        img {
+            max-width: 52%;
+            max-height: 52%;
+            object-fit: contain;
+            border-radius: 0.6em;
+        }
+
+        span {
+            padding: 0 0.5em;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #fff;
+            text-align: center;
+        }
+    }
+
+    @media (hover: hover) {
+        .dscv-service .dscv-plate {
+            transition: transform 0.15s;
+        }
+
+        .dscv-service:hover .dscv-plate {
+            transform: scale(1.03);
+        }
+    }
+
+    // ---- the Discover page: type switch + service tabs, then rows
+    &.dscv-page {
+        padding-bottom: 3em;
+    }
+
+    // the service bar starts right under the header (jellyfin-web leaves room for its own tab strip)
+    &.dscv-routepage.libraryPage {
+        padding-top: var(--dscv-top, 56px) !important;
+    }
+
+    .dscv-bar {
+        position: sticky;
+        top: var(--dscv-top, 3.5em);
+        z-index: 10;
+        display: flex;
+        gap: 0.6em;
+        align-items: center;
+        justify-content: center;
+        padding: 0.2em 3.3% 0.7em;
+
+        .dscv-typeswitch {
+            flex: 0 0 auto;
+        }
+
+        .dscv-tabs {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+
+        // Jellyboost floats its header tabs on glass: the bar does the same
+        .dscv-seg,
+        .dscv-tab:not(.active) {
+            background: var(--jb-chrome, #{$pill});
+            box-shadow: inset 0 0 0 1px var(--jb-hairline, transparent);
+            backdrop-filter: var(--jb-blur, none);
+        }
+    }
+
+    .dscv-tabs {
+        position: relative;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.4em;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .dscv-tab {
+        display: inline-flex;
+        flex: 0 0 auto;
+        gap: 0.5em;
+        align-items: center;
+        min-height: 2.4em;
+        padding: 0.35em 0.95em;
+        font: inherit;
+        color: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+        background: $pill;
+        border: 0;
+        border-radius: 2em;
+
+        img {
+            width: 1.6em;
+            height: 1.6em;
+            margin-left: -0.45em;
+            object-fit: cover;
+            border-radius: 0.35em;
+        }
+
+        &.active {
+            font-weight: 600;
+            color: $active-fg;
+            background: $active-bg;
+        }
+    }
+
+    @media (hover: hover) {
+        .dscv-tab:not(.active):hover,
+        .dscv-seg button:not(.active):hover {
+            color: $pill-hover-fg;
+            background: $pill-hover;
+            opacity: 1;
+        }
+    }
+
+    .dscv-iconbtn {
+        display: flex;
+        padding: 0.4em;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        border-radius: 50%;
+    }
+
+    @media (hover: hover) {
+        .dscv-iconbtn:hover {
+            background: rgba(128, 128, 128, 0.25);
+        }
+    }
+
+    .dscv-gridhead {
+        display: flex;
+        gap: 0.4em;
+        align-items: center;
+        padding: 0 3.3%;
+
+        .sectionTitle {
+            margin: 0;
+        }
+    }
+
+    // ---- catalogue: sort + genre
+    .dscv-catalog {
+        margin-top: 1em;
+    }
+
+    .dscv-cathead {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6em 1.2em;
+        align-items: center;
+
+        .sectionTitle {
+            margin: 0;
+        }
+    }
+
+    .dscv-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5em;
+        align-items: center;
+    }
+
+    .dscv-seg {
+        display: inline-flex;
+        padding: 0.2em;
+        background: $pill;
+        border-radius: 2em;
+
+        button {
+            padding: 0.35em 1em;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            background: none;
+            border: 0;
+            border-radius: 2em;
+            opacity: 0.75;
+
+            &.active {
+                font-weight: 600;
+                color: $active-fg;
+                background: $active-bg;
+                opacity: 1;
+            }
+        }
+    }
+
+    .dscv-select {
+        max-width: 100%;
+        padding: 0.45em 2em 0.45em 1em;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background-color: $surface;
+        background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%), linear-gradient(135deg, currentcolor 50%, transparent 50%);
+        background-repeat: no-repeat;
+        background-position: calc(100% - 1.1em) 55%, calc(100% - 0.75em) 55%;
+        background-size: 0.35em 0.35em;
+        border: $border;
+        border-radius: 2em;
+        appearance: none;
+
+        option {
+            color: #000;
+            background: #fff;
+        }
+    }
+
+    @media (max-width: 40em) {
+        .dscv-cathead {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .dscv-filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .dscv-select {
+            width: 100%;
+        }
+    }
+}
+
+// ---- the title dialog (a MUI Dialog whose root and paper carry these classes)
+.dscv-root.dscv-dialog-bg {
+    z-index: 1100;
+
+    .MuiBackdrop-root {
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .MuiDialog-container {
+        padding: 1em;
+    }
+
+    .dscv-dialog {
+        position: relative;
+        width: min(56em, 100%);
+        max-width: none;
+        max-height: calc(100vh - 2em);
+        margin: 0;
+        overflow-y: auto;
+        color: inherit;
+        background: $panel;
+        background-image: none;
+        border: var(--defaultBorder, 1px solid var(--jb-panel-hairline, transparent));
+        border-radius: $radius-lg;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .dscv-hero {
+        position: relative;
+        min-height: 12em;
+        background-position: center top;
+        background-size: cover;
+
+        &::after {
+            position: absolute;
+            inset: 0;
+            content: '';
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), $panel);
+        }
+    }
+
+    .dscv-close {
+        position: absolute;
+        top: 0.5em;
+        right: 0.5em;
+        z-index: 2;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .dscv-main {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 1.5em;
+        padding: 0 1.5em 1.5em;
+        margin-top: -7em;
+    }
+
+    .dscv-poster {
+        flex: 0 0 auto;
+        align-self: flex-start;
+        width: 10em;
+        border: var(--defaultBorder, 1px solid var(--jb-art-hairline, transparent));
+        border-radius: var(--largeRadius, var(--jb-radius-card, 0.4em));
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .dscv-info {
+        flex: 1;
+        min-width: 0;
+        padding-top: 4em;
+
+        h2 {
+            margin: 0 0 0.2em;
+            font-size: 1.6em;
+        }
+    }
+
+    .dscv-meta {
+        margin-bottom: 0.6em;
+        opacity: 0.75;
+    }
+
+    .dscv-tagline {
+        font-style: italic;
+        opacity: 0.8;
+    }
+
+    .dscv-overview {
+        line-height: 1.5;
+    }
+
+    .dscv-chip {
+        display: inline-block;
+        padding: 0.2em 0.7em;
+        margin: 0 0.3em 0.3em 0;
+        font-size: 0.85em;
+        background: $surface-strong;
+        border-radius: 1em;
+
+        &.available {
+            color: #fff;
+            background: #2e7d32;
+        }
+
+        &.partial {
+            color: #fff;
+            background: #ef6c00;
+        }
+
+        &.requested {
+            color: #fff;
+            background: #6a1b9a;
+        }
+    }
+
+    // download and request panels
+    .dscv-dlpanel {
+        max-width: 34em;
+        padding: 0.7em 0.9em;
+        margin: 0.6em 0;
+        background: $surface;
+        border-radius: $radius-sm;
+    }
+
+    .dscv-dlhead {
+        display: flex;
+        gap: 0.4em;
+        align-items: center;
+        margin-bottom: 0.45em;
+        font-weight: 600;
+
+        svg {
+            width: 1.2em;
+            height: 1.2em;
+        }
+    }
+
+    .dscv-progress {
+        height: 0.4em;
+        overflow: hidden;
+        background: rgba(128, 128, 128, 0.3);
+        border-radius: 1em;
+    }
+
+    .dscv-dllist {
+        display: grid;
+        gap: 0.5em;
+        padding: 0;
+        margin: 0.6em 0 0;
+        list-style: none;
+
+        .dscv-note {
+            margin-bottom: 0.25em;
+        }
+    }
+
+    .dscv-dlname {
+        margin-top: 0.4em;
+        overflow-wrap: anywhere;
+    }
+
+    .dscv-reqpanel {
+        .dscv-note + .dscv-note {
+            margin-top: 0.3em;
+        }
+
+        .dscv-retry {
+            padding: 0.4em 1em;
+            margin: 0.6em 0 0;
+        }
+
+        .dscv-retry-seasons {
+            margin: 0.6em 0 0;
+        }
+
+        &.notFound .dscv-dlhead {
+            color: #ffa726;
+        }
+    }
+
+    .dscv-seasons {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(13em, 1fr));
+        gap: 0.2em 0.8em;
+        margin: 0.8em 0;
+
+        label {
+            display: flex;
+            gap: 0.5em;
+            align-items: center;
+            cursor: pointer;
+
+            &.disabled {
+                cursor: default;
+                opacity: 0.55;
+            }
+        }
+
+        input {
+            width: 1.1em;
+            height: 1.1em;
+            accent-color: $check;
+        }
+    }
+
+    .dscv-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6em;
+        align-items: center;
+        margin-top: 1em;
+
+        .dscv-btn {
+            margin: 0;
+        }
+    }
+
+    .dscv-btn {
+        display: inline-flex;
+        gap: 0.4em;
+        align-items: center;
+        padding: 0.6em 1.2em;
+        font: inherit;
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        background: $surface-strong;
+        border: $border;
+        border-radius: $radius-sm;
+
+        svg {
+            width: 1.3em;
+            height: 1.3em;
+        }
+
+        &.primary {
+            color: #fff;
+            background: $accent;
+            border-color: transparent;
+        }
+
+        &[disabled] {
+            cursor: default;
+            opacity: 0.5;
+        }
+    }
+
+    @media (hover: hover) {
+        .dscv-btn:not([disabled]):hover {
+            filter: brightness(1.15);
+        }
+    }
+
+    .dscv-note {
+        font-size: 0.9em;
+        opacity: 0.75;
+    }
+
+    .dscv-reqstate.notFound {
+        color: #ffa726;
+    }
+
+    @media (max-width: 40em) {
+        // phones: the dialog becomes a full screen sheet
+        .MuiDialog-container {
+            padding: 0;
+        }
+
+        .dscv-dialog {
+            width: 100%;
+            height: 100%;
+            max-height: none;
+            border-radius: 0;
+        }
+
+        .dscv-close {
+            top: max(0.5em, env(safe-area-inset-top));
+        }
+
+        .dscv-main {
+            flex-direction: column;
+            gap: 0.8em;
+            padding: 0 1em 2em;
+            margin-top: -4em;
+        }
+
+        .dscv-poster {
+            width: 7em;
+        }
+
+        .dscv-info {
+            padding-top: 0;
+        }
+
+        .dscv-actions .dscv-btn {
+            flex: 1 1 100%;
+            justify-content: center;
+        }
+
+        .dscv-seasons {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+// .dscv-error is used both in the page and in the dialog
+.dscv-root .dscv-error,
+.dscv-root.dscv-dialog-bg .dscv-error {
+    color: #ff6b6b;
+}
+
+// inside the home page's Discover tab, which has room reserved for its own tab strip
+.pageTabContent .dscv-root.dscv-page {
+    margin-top: -9px;
+}

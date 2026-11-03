@@ -1,5 +1,3 @@
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import React, { type FC, useEffect, useRef } from 'react';
 
@@ -156,24 +154,21 @@ export const TitleGrid: FC<TitleGridProps> = ({ items, hasNextPage, isFetching, 
         return () => observer.disconnect();
     }, [ hasNextPage, isFetching, isError, items.length, fetchNextPage ]);
 
+    let message: string | null = null;
+    if (isError) message = globalize.translate('JellyboostError', error instanceof Error ? error.message : String(error ?? ''));
+    else if (!isFetching && !items.length) message = globalize.translate('JellyboostEmpty');
+
     return (
-        <>
-            <Box className='itemsContainer vertical-wrap padded-left padded-right'>
+        <div className='dscv-gridwrap'>
+            {message && <div className={isError ? 'dscv-message dscv-error' : 'dscv-message'}>{message}</div>}
+            <div className='itemsContainer vertical-wrap dscv-grid'>
                 {items.map(item => (
                     <DiscoverCard key={itemKey(item)} item={apply(item)} shape='portrait' onOpen={onOpen} />
                 ))}
-            </Box>
-            <Box ref={sentinel} sx={{ display: 'flex', justifyContent: 'center', minHeight: '3em', py: 2 }}>
-                {isFetching && <CircularProgress size={24} />}
-            </Box>
-            {isError && (
-                <Alert severity='error' sx={{ mx: 3 }}>
-                    {globalize.translate('JellyboostError', error instanceof Error ? error.message : String(error ?? ''))}
-                </Alert>
-            )}
-            {!isFetching && !isError && !items.length && (
-                <Box className='padded-left padded-right'>{globalize.translate('JellyboostEmpty')}</Box>
-            )}
-        </>
+            </div>
+            <div ref={sentinel} className='dscv-sentinel'>
+                {isFetching && <CircularProgress className='dscv-spinner' size={24} />}
+            </div>
+        </div>
     );
 };

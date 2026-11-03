@@ -2,11 +2,6 @@ import EventIcon from '@mui/icons-material/Event';
 import Refresh from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import SearchOff from '@mui/icons-material/SearchOff';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { useMutation } from '@tanstack/react-query';
 import React, { type FC, useCallback, useState } from 'react';
 
@@ -16,6 +11,7 @@ import { discoverApi } from 'jellyboost/discover/client';
 import { requestLabel } from 'jellyboost/discover/format';
 import type { DiscoverItem, RequestInfo } from 'jellyboost/discover/types';
 
+import './discover.scss';
 import SeasonCheckbox, { toggleSeason } from './SeasonCheckbox';
 
 const REQUEST_ICON = { unreleased: EventIcon, searching: SearchIcon, notFound: SearchOff } as const;
@@ -70,15 +66,15 @@ const RequestPanel: FC<RequestPanelProps> = ({ request, canRequest, item, onSear
     const canRetry = canRequest && request.state === 'notFound';
 
     return (
-        <Stack spacing={0.5} sx={{ my: 1.5 }}>
-            <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-                <Icon fontSize='small' color='primary' />
-                <Typography variant='body2'>{requestLabel(request)}</Typography>
-            </Stack>
-            {who && <Typography variant='caption' sx={{ opacity: 0.7 }}>{who}</Typography>}
-            {hintKey && <Typography variant='caption' sx={{ opacity: 0.7 }}>{globalize.translate(hintKey)}</Typography>}
+        <div className={`dscv-dlpanel dscv-reqpanel ${request.state}`}>
+            <div className='dscv-dlhead'>
+                <Icon aria-hidden='true' />
+                {requestLabel(request)}
+            </div>
+            {who && <div className='dscv-note'>{who}</div>}
+            {hintKey && <div className='dscv-note'>{globalize.translate(hintKey)}</div>}
             {canRetry && manySeasons && (
-                <Stack>
+                <div className='dscv-seasons dscv-retry-seasons'>
                     {request.seasons.map(n => (
                         <SeasonCheckbox
                             key={n}
@@ -88,24 +84,22 @@ const RequestPanel: FC<RequestPanelProps> = ({ request, canRequest, item, onSear
                             onToggle={onToggle}
                         />
                     ))}
-                </Stack>
+                </div>
             )}
             {canRetry && (
-                <Box>
-                    <Button
-                        variant='outlined'
-                        size='small'
-                        startIcon={<Refresh />}
-                        disabled={search.isPending || (manySeasons && !picked.length)}
-                        onClick={onSearch}
-                    >
-                        {globalize.translate('JellyboostSearchAgain')}
-                    </Button>
-                </Box>
+                <button
+                    type='button'
+                    className='dscv-btn dscv-retry'
+                    disabled={search.isPending || (manySeasons && !picked.length)}
+                    onClick={onSearch}
+                >
+                    <Refresh aria-hidden='true' />
+                    {globalize.translate('JellyboostSearchAgain')}
+                </button>
             )}
-            {search.isSuccess && <Alert severity='success'>{globalize.translate('JellyboostRqSearching')}</Alert>}
-            {search.isError && <Alert severity='error'>{search.error.message}</Alert>}
-        </Stack>
+            {search.isSuccess && <div className='dscv-note'>{`✓ ${globalize.translate('JellyboostRqSearching')}`}</div>}
+            {search.isError && <div className='dscv-note dscv-error'>{search.error.message}</div>}
+        </div>
     );
 };
 

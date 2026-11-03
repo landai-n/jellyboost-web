@@ -1,5 +1,3 @@
-import Checkbox from '@mui/material/Checkbox';
-import FormControlLabel from '@mui/material/FormControlLabel';
 import React, { type ChangeEvent, type FC, type ReactNode, useCallback } from 'react';
 
 interface SeasonCheckboxProps {
@@ -17,11 +15,10 @@ const SeasonCheckbox: FC<SeasonCheckboxProps> = ({ season, label, checked, disab
     }, [ season, onToggle ]);
 
     return (
-        <FormControlLabel
-            disabled={disabled}
-            label={label}
-            control={<Checkbox size='small' checked={checked} onChange={onChange} />}
-        />
+        <label className={disabled ? 'disabled' : undefined}>
+            <input type='checkbox' checked={checked} disabled={disabled} onChange={onChange} />
+            <span>{label}</span>
+        </label>
     );
 };
 

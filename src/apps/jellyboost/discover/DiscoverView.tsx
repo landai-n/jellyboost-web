@@ -1,13 +1,6 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Tab from '@mui/material/Tab';
-import Tabs from '@mui/material/Tabs';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Typography from '@mui/material/Typography';
-import React, { type FC, Fragment, useCallback, useState } from 'react';
+import classNames from 'classnames';
+import React, { type FC, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Loading from 'components/loading/LoadingComponent';
 import globalize from 'lib/globalize';
@@ -29,8 +22,9 @@ import { rowTitle, tmdbImage } from 'jellyboost/discover/format';
 import { useDiscoverRows, useRowPages } from 'jellyboost/discover/hooks';
 import type { CatalogSort, DiscoverItem, MediaType, RowInfo, RowsResponse, ServiceInfo } from 'jellyboost/discover/types';
 
+import './discover.scss';
 import CatalogSection from './CatalogSection';
-import { FeedRow, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
+import { FeedRow, formatWeek, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
 import LazyMount from './LazyMount';
 import TitleDialog from './TitleDialog';
 import { rememberMediaType } from './typePreference';
@@ -38,18 +32,38 @@ import { rememberMediaType } from './typePreference';
 /** The route of the Discover page for a view (used by "see all" links and the home tiles). */
 export const discoverHref = (state: ViewState) => `#/discover?${toSearchParams(state).toString()}`;
 
-interface ServiceTabLabelProps {
-    service: ServiceInfo
+interface ServiceTabProps {
+    id: string
+    label: string
+    service: ServiceInfo | null
+    active: boolean
+    onSelect: (id: string) => void
 }
 
-const ServiceTabLabel: FC<ServiceTabLabelProps> = ({ service }) => {
-    const logo = tmdbImage(service.logoPath, 'w342');
+/** A tab of the bar: "Featured" or a streaming service with its logo. */
+const ServiceTab: FC<ServiceTabProps> = ({ id, label, service, active, onSelect }) => {
+    const logo = service ? tmdbImage(service.logoPath, 'w342') : undefined;
+    const select = useCallback(() => onSelect(id), [ id, onSelect ]);
+
     return (
-        <Box component='span' sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-            {logo && <Box component='img' src={logo} alt='' loading='lazy' sx={{ height: '1.6em', borderRadius: 0.5 }} />}
-            {service.name}
-        </Box>
+        <button type='button' role='tab' aria-selected={active} className={classNames('dscv-tab', { active })} onClick={select}>
+            {logo && <img src={logo} alt='' loading='lazy' />}
+            <span>{label}</span>
+        </button>
     );
+};
+
+interface TypeButtonProps {
+    value: MediaType
+    active: boolean
+    onSelect: (value: MediaType) => void
+    children: string
+}
+
+const TypeButton: FC<TypeButtonProps> = ({ value, active, onSelect, children }) => {
+    const select = useCallback(() => onSelect(value), [ value, onSelect ]);
+
+    return <button type='button' className={active ? 'active' : undefined} aria-pressed={active} onClick={select}>{children}</button>;
 };
 
 interface RowGridProps {
@@ -68,12 +82,26 @@ const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
         void fetchNextPage();
     }, [ fetchNextPage ]);
 
+    // Escape steps back out of a "see all" grid, unless a title dialog is open on top of it
+    useEffect(() => {
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && !document.querySelector('.dscv-dialog')) onBack();
+        };
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [ onBack ]);
+
+    const week = pages.data?.pages[0]?.week;
+
     return (
-        <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 3, mb: 1 }}>
-                <Button startIcon={<ArrowBack />} onClick={onBack}>{globalize.translate('JellyboostBack')}</Button>
-                <Typography className='sectionTitle sectionTitle-cards' variant='h2'>{rowTitle(row, type)}</Typography>
-            </Box>
+        <div>
+            <div className='dscv-gridhead'>
+                <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostBack')} onClick={onBack}>
+                    <ArrowBack aria-hidden='true' />
+                </button>
+                <h2 className='sectionTitle sectionTitle-cards'>{rowTitle(row, type)}</h2>
+            </div>
+            {week && <div className='dscv-message dscv-gridsub'>{globalize.translate('JellyboostWeekOf', formatWeek(week))}</div>}
             <TitleGrid
                 items={unique}
                 hasNextPage={pages.hasNextPage}
@@ -83,7 +111,7 @@ const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
                 fetchNextPage={loadMore}
                 onOpen={onOpen}
             />
-        </Box>
+        </div>
     );
 };
 
@@ -116,7 +144,7 @@ const FeaturedBody: FC<BodyProps> = ({ state, meta, onOpen }) => {
             <LiveRow kind='requests' type={state.type} onOpen={onOpen} />
             {meta.recommendations && <RecommendationsRow type={state.type} owned={false} onOpen={onOpen} />}
             <RowList rows={rows} eager={3} state={state} onOpen={onOpen} />
-            {!rows.length && <Box className='padded-left padded-right'>{globalize.translate('JellyboostEmpty')}</Box>}
+            {!rows.length && <div className='dscv-message'>{globalize.translate('JellyboostEmpty')}</div>}
         </>
     );
 };
@@ -156,24 +184,45 @@ interface DiscoverViewProps {
 const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
     const { data: meta, isPending, isError, error } = useDiscoverRows();
     const [ opened, setOpened ] = useState<DiscoverItem | null>(null);
+    const root = useRef<HTMLDivElement>(null);
+    const tabs = useRef<HTMLDivElement>(null);
     const closeDialog = useCallback(() => setOpened(null), []);
 
-    const onTypeChange = useCallback((_e: unknown, value: MediaType | null) => {
-        if (!value) return;
+    const onTypeChange = useCallback((value: MediaType) => {
+        if (value === state.type) return;
         rememberMediaType(value);
         onChange(changeType(state, value), 'replace');
     }, [ state, onChange ]);
-    const onTabChange = useCallback((_e: unknown, value: string) => {
+    const onTabChange = useCallback((value: string) => {
+        if (value === state.tab) return;
         onChange(changeTab(state, value), 'replace');
     }, [ state, onChange ]);
     const onBack = useCallback(() => onChange({ ...state, rowId: undefined }, 'replace'), [ state, onChange ]);
 
+    // the service bar sticks right under the header, whose height depends on the tabs it holds
+    useLayoutEffect(() => {
+        const sync = () => {
+            const header = document.querySelector('.skinHeader');
+            if (header) root.current?.style.setProperty('--dscv-top', `${Math.round(header.getBoundingClientRect().bottom)}px`);
+        };
+        sync();
+        window.addEventListener('resize', sync, { passive: true });
+        return () => window.removeEventListener('resize', sync);
+    });
+
+    // keep the selected tab in view
+    useEffect(() => {
+        const bar = tabs.current;
+        const active = bar?.querySelector<HTMLElement>('.dscv-tab.active');
+        if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+    }, [ state.tab, meta ]);
+
     if (isPending) return <Loading />;
     if (isError || !meta) {
         return (
-            <Alert severity='error' sx={{ m: 3 }}>
+            <div className='dscv-root dscv-message dscv-error'>
                 {globalize.translate('JellyboostError', error instanceof Error ? error.message : String(error ?? ''))}
-            </Alert>
+            </div>
         );
     }
 
@@ -191,33 +240,46 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
         body = <FeaturedBody {...bodyProps} />;
     }
 
+    const activeTab = service ? state.tab : FEATURED;
+
     return (
-        <Box className='jellyboost-discover' sx={{ pb: 4 }}>
+        <div ref={root} className='jellyboost-discover dscv-root dscv-page'>
             {!state.rowId && (
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, px: 3, pt: 2, pb: 1 }}>
-                    <ToggleButtonGroup exclusive size='small' value={type} onChange={onTypeChange}>
-                        <ToggleButton value='movie'>{globalize.translate('JellyboostMovies')}</ToggleButton>
-                        <ToggleButton value='tv'>{globalize.translate('JellyboostSeries')}</ToggleButton>
-                    </ToggleButtonGroup>
-                    <Tabs
-                        value={service ? state.tab : FEATURED}
-                        onChange={onTabChange}
-                        variant='scrollable'
-                        scrollButtons='auto'
-                        sx={{ flex: 1, minWidth: 0 }}
-                    >
-                        <Tab value={FEATURED} label={globalize.translate('JellyboostFeatured')} />
+                <div className='dscv-bar'>
+                    <div className='dscv-seg dscv-typeswitch' role='group'>
+                        <TypeButton value='movie' active={type === 'movie'} onSelect={onTypeChange}>
+                            {globalize.translate('JellyboostMovies')}
+                        </TypeButton>
+                        <TypeButton value='tv' active={type === 'tv'} onSelect={onTypeChange}>
+                            {globalize.translate('JellyboostSeries')}
+                        </TypeButton>
+                    </div>
+                    <div ref={tabs} className='dscv-tabs' role='tablist'>
+                        <ServiceTab
+                            id={FEATURED}
+                            label={globalize.translate('JellyboostFeatured')}
+                            service={null}
+                            active={activeTab === FEATURED}
+                            onSelect={onTabChange}
+                        />
                         {meta.services.map(s => (
-                            <Tab key={s.providerId} value={String(s.providerId)} label={<ServiceTabLabel service={s} />} />
+                            <ServiceTab
+                                key={s.providerId}
+                                id={String(s.providerId)}
+                                label={s.name}
+                                service={s}
+                                active={activeTab === String(s.providerId)}
+                                onSelect={onTabChange}
+                            />
                         ))}
-                    </Tabs>
-                </Box>
+                    </div>
+                </div>
             )}
 
             {body}
 
             {opened && <TitleDialog item={opened} canRequest={meta.canRequest} onClose={closeDialog} />}
-        </Box>
+        </div>
     );
 };
 

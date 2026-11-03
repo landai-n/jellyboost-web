@@ -1,14 +1,7 @@
 import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
 import PlayArrow from '@mui/icons-material/PlayArrow';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
-import IconButton from '@mui/material/IconButton';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { useMutation } from '@tanstack/react-query';
 import React, { type FC, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -24,14 +17,8 @@ import type { DetailsResponse, DiscoverItem, DownloadInfo, ItemStatus, SeasonInf
 
 import DownloadPanel from './DownloadPanel';
 import RequestPanel from './RequestPanel';
+import './discover.scss';
 import SeasonCheckbox, { toggleSeason } from './SeasonCheckbox';
-
-const STATUS_COLOR = {
-    available: 'success',
-    partial: 'success',
-    requested: 'info',
-    missing: 'default'
-} as const;
 
 const STATUS_KEY: Record<ItemStatus, string> = {
     available: 'JellyboostAvailable',
@@ -52,9 +39,7 @@ const seasonLabel = (season: SeasonInfo, download: DownloadInfo | null | undefin
     <>
         {season.name || globalize.translate('JellyboostSeason', season.seasonNumber)}
         {' '}
-        <Typography component='span' variant='caption' sx={{ opacity: 0.7 }}>
-            {seasonNote(season, download)}
-        </Typography>
+        <span className='dscv-note'>{seasonNote(season, download)}</span>
     </>
 );
 
@@ -153,49 +138,30 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
     }
 
     return (
-        <Dialog open onClose={onClose} fullWidth maxWidth='md' scroll='body'>
-            <Box
-                sx={{
-                    height: { xs: '9em', sm: '14em' },
-                    backgroundImage: backdrop ?
-                        `linear-gradient(to bottom, transparent 40%, var(--mui-palette-background-paper)), url(${backdrop})` :
-                        undefined,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center top'
-                }}
-            />
-            <IconButton
-                aria-label={globalize.translate('ButtonClose')}
-                onClick={onClose}
-                sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'rgba(0, 0, 0, 0.5)', color: '#fff' }}
-            >
-                <Close />
-            </IconButton>
-            <Stack direction='row' spacing={3} sx={{ p: 3, mt: { xs: -4, sm: -10 }, position: 'relative' }}>
-                {poster && (
-                    <Box
-                        component='img'
-                        src={poster}
-                        alt=''
-                        sx={{ width: { xs: '7em', sm: '11em' }, alignSelf: 'flex-start', borderRadius: 1, boxShadow: 6 }}
-                    />
-                )}
-                <Stack spacing={1} sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography variant='h5' component='h2'>{item.title}</Typography>
-                    <Typography variant='body2' sx={{ opacity: 0.7 }}>{meta}</Typography>
-                    <Stack direction='row' useFlexGap spacing={0.5} sx={{ flexWrap: 'wrap' }}>
-                        <Chip
-                            size='small'
-                            color={STATUS_COLOR[item.status]}
-                            label={globalize.translate(STATUS_KEY[item.status])}
-                        />
-                        {details.providers.map(p => <Chip key={p} size='small' variant='outlined' label={p} />)}
-                    </Stack>
+        <Dialog
+            open
+            onClose={onClose}
+            className='dscv-root dscv-dialog-bg'
+            slotProps={{ paper: { className: 'dscv-dialog' } }}
+        >
+            <div className='dscv-hero' style={backdrop ? { backgroundImage: `url('${backdrop}')` } : undefined} />
+            <button type='button' className='dscv-iconbtn dscv-close' aria-label={globalize.translate('ButtonClose')} onClick={onClose}>
+                <Close aria-hidden='true' />
+            </button>
+            <div className='dscv-main'>
+                {poster && <img className='dscv-poster' src={poster} alt='' />}
+                <div className='dscv-info'>
+                    <h2>{item.title}</h2>
+                    <div className='dscv-meta'>{meta}</div>
+                    <div>
+                        <span className={`dscv-chip ${item.status}`}>{globalize.translate(STATUS_KEY[item.status])}</span>
+                        {details.providers.map(p => <span key={p} className='dscv-chip'>{p}</span>)}
+                    </div>
 
                     {statusPanel}
 
                     {item.mediaType === 'tv' && details.seasons.length > 0 && (
-                        <Stack>
+                        <div className='dscv-seasons'>
                             {details.seasons.map(season => (
                                 <SeasonCheckbox
                                     key={season.seasonNumber}
@@ -206,40 +172,38 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
                                     onToggle={onToggle}
                                 />
                             ))}
-                        </Stack>
+                        </div>
                     )}
 
-                    <Stack direction='row' useFlexGap spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center', pt: 0.5 }}>
+                    <div className='dscv-actions'>
                         {item.jellyfinId && (
-                            <Button variant='contained' startIcon={<PlayArrow />} onClick={play}>
+                            <button type='button' className='dscv-btn primary dscv-play' onClick={play}>
+                                <PlayArrow aria-hidden='true' />
                                 {globalize.translate('JellyboostPlay')}
-                            </Button>
+                            </button>
                         )}
                         {requestable && !requested && (
-                            <Button
-                                variant={item.jellyfinId ? 'outlined' : 'contained'}
-                                startIcon={<Add />}
+                            <button
+                                type='button'
+                                className={`dscv-btn ${item.jellyfinId ? '' : 'primary'} dscv-request`}
                                 disabled={request.isPending || (item.mediaType === 'tv' && !picked.length)}
                                 onClick={onRequest}
                             >
+                                <Add aria-hidden='true' />
                                 {requestLabelFor(item, request.isPending, picked.length)}
-                            </Button>
+                            </button>
                         )}
-                    </Stack>
-                    {requested && <Alert severity='success'>{globalize.translate('JellyboostRequestedOk')}</Alert>}
-                    {request.isError && <Alert severity='error'>{request.error.message}</Alert>}
+                        {requested && <span className='dscv-note'>{`✓ ${globalize.translate('JellyboostRequestedOk')}`}</span>}
+                        {request.isError && <span className='dscv-note dscv-error'>{request.error.message}</span>}
+                    </div>
                     {!canRequest && !loading && item.status === 'missing' && (
-                        <Typography variant='body2' sx={{ opacity: 0.7 }}>
-                            {globalize.translate('JellyboostNotAllowed')}
-                        </Typography>
+                        <p className='dscv-note'>{globalize.translate('JellyboostNotAllowed')}</p>
                     )}
 
-                    {details.tagline && (
-                        <Typography variant='body2' sx={{ fontStyle: 'italic', opacity: 0.8 }}>{details.tagline}</Typography>
-                    )}
-                    {item.overview && <Typography variant='body1'>{item.overview}</Typography>}
-                </Stack>
-            </Stack>
+                    {details.tagline && <p className='dscv-tagline'>{details.tagline}</p>}
+                    <p className='dscv-overview'>{item.overview ?? ''}</p>
+                </div>
+            </div>
         </Dialog>
     );
 };

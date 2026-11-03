@@ -1,12 +1,11 @@
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
-import Typography from '@mui/material/Typography';
 import classNames from 'classnames';
 import React, { type FC, type PropsWithChildren } from 'react';
 
 import ItemsContainer from 'elements/emby-itemscontainer/ItemsContainer';
 import Scroller from 'elements/emby-scroller/Scroller';
+
+import './discover.scss';
 
 interface DiscoverSectionProps {
     title: string
@@ -24,22 +23,18 @@ interface DiscoverSectionProps {
  * link is shown whatever the number of cards, and a subtitle can follow the title.
  */
 const DiscoverSection: FC<PropsWithChildren<DiscoverSectionProps>> = ({ title, url, subtitle, className, nested, children }) => (
-    <Box className={classNames({ verticalSection: !nested }, 'jellyboost-discover-section', className)}>
-        <Box className='sectionTitleContainer sectionTitleContainer-cards padded-left'>
+    <div className={classNames({ verticalSection: !nested }, 'dscv-root', 'dscv-row', 'jellyboost-discover-section', className)}>
+        <div className='sectionTitleContainer sectionTitleContainer-cards padded-left'>
             {url ? (
-                <Link className='clearLink button-flat sectionTitleTextButton' underline='none' href={url}>
-                    <Typography className='sectionTitle sectionTitle-cards' variant='h2'>{title}</Typography>
-                    <ChevronRightIcon sx={{ pt: '5px' }} />
-                </Link>
+                <a className='button-flat sectionTitleTextButton dscv-seeall' href={url}>
+                    <h2 className='sectionTitle sectionTitle-cards'>{title}</h2>
+                    <ChevronRightIcon />
+                </a>
             ) : (
-                <Typography className='sectionTitle sectionTitle-cards' variant='h2'>{title}</Typography>
+                <h2 className='sectionTitle sectionTitle-cards'>{title}</h2>
             )}
-            {subtitle && (
-                <Typography component='span' variant='body2' sx={{ ml: 1.5, opacity: 0.7, alignSelf: 'center' }}>
-                    {subtitle}
-                </Typography>
-            )}
-        </Box>
+            {subtitle && <span className='dscv-sub'>{subtitle}</span>}
+        </div>
         <Scroller>
             <ItemsContainer
                 className='scrollSlider'
@@ -49,7 +44,7 @@ const DiscoverSection: FC<PropsWithChildren<DiscoverSectionProps>> = ({ title, u
                 {children}
             </ItemsContainer>
         </Scroller>
-    </Box>
+    </div>
 );
 
 export default DiscoverSection;

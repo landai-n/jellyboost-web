@@ -1,4 +1,3 @@
-import Box from '@mui/material/Box';
 import React, { type FC, type PropsWithChildren, useCallback, useLayoutEffect, useRef } from 'react';
 
 import CardText from 'components/cardbuilder/Card/CardText';
@@ -35,7 +34,7 @@ const HomeRowHost: FC<PropsWithChildren> = ({ children }) => {
         });
     });
 
-    return <div ref={ref}>{children}</div>;
+    return <div ref={ref} className='dscv-root'>{children}</div>;
 };
 
 interface ServiceTileProps {
@@ -48,41 +47,13 @@ const ServiceTile: FC<ServiceTileProps> = ({ service }) => {
     const href = discoverHref({ ...defaultViewState(lastMediaType()), tab: String(service.providerId) });
 
     return (
-        <CardWrapper className='card overflowBackdropCard card-hoverable jellyboost-service-tile' dataAttributes={{}}>
+        <CardWrapper className='card overflowBackdropCard card-hoverable dscv-service jellyboost-service-tile' dataAttributes={{}}>
             <div className='cardBox cardBox-bottompadded'>
                 <div className='cardScalable'>
                     <div className='cardPadder cardPadder-overflowBackdrop' />
-                    <Box
-                        component='a'
-                        className='cardContent'
-                        href={href}
-                        aria-label={service.name}
-                        sx={{ display: 'block', color: 'inherit', textDecoration: 'none' }}
-                    >
-                        <Box
-                            className='cardImageContainer'
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                boxSizing: 'border-box',
-                                bgcolor: '#14141a',
-                                color: '#fff'
-                            }}
-                        >
-                            {logo ? (
-                                <Box
-                                    component='img'
-                                    src={logo}
-                                    alt=''
-                                    loading='lazy'
-                                    sx={{ width: '70%', height: '70%', objectFit: 'contain' }}
-                                />
-                            ) : (
-                                <span>{service.name}</span>
-                            )}
-                        </Box>
-                    </Box>
+                    <a className='cardImageContainer cardContent dscv-img dscv-plate' href={href} aria-label={service.name}>
+                        {logo ? <img src={logo} alt='' loading='lazy' /> : <span>{service.name}</span>}
+                    </a>
                 </div>
                 <CardText
                     className='cardText cardTextCentered cardText-first'

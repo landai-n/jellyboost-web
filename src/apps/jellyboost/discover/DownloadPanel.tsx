@@ -1,21 +1,17 @@
 import Download from '@mui/icons-material/Download';
 import Warning from '@mui/icons-material/Warning';
-import LinearProgress from '@mui/material/LinearProgress';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import React, { type FC } from 'react';
 
 import { downloadEntryLabel, downloadLine } from 'jellyboost/discover/format';
 import { isStalled } from 'jellyboost/discover/status';
 import type { DownloadEntry, DownloadInfo } from 'jellyboost/discover/types';
 
+import './discover.scss';
+
 const DownloadBar: FC<{ entry: DownloadEntry }> = ({ entry }) => (
-    <LinearProgress
-        variant='determinate'
-        value={entry.progress * 100}
-        color={isStalled(entry) ? 'warning' : 'primary'}
-        sx={{ height: 6, borderRadius: 3 }}
-    />
+    <div className={`dscv-progress ${entry.status}`}>
+        <span style={{ width: `${(entry.progress * 100).toFixed(1)}%` }} />
+    </div>
 );
 
 /** The download panel: a summary, then one line per download when there are several. */
@@ -23,28 +19,28 @@ const DownloadPanel: FC<{ download: DownloadInfo }> = ({ download }) => {
     const entryTitle = download.entries[0]?.title;
 
     return (
-        <Stack spacing={1} sx={{ my: 1.5 }}>
-            <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
-                {isStalled(download) ? <Warning fontSize='small' color='warning' /> : <Download fontSize='small' color='primary' />}
-                <Typography variant='body2'>{downloadLine(download)}</Typography>
-            </Stack>
+        <div className='dscv-dlpanel'>
+            <div className='dscv-dlhead'>
+                {isStalled(download) ? <Warning aria-hidden='true' /> : <Download aria-hidden='true' />}
+                {downloadLine(download)}
+            </div>
             <DownloadBar entry={download} />
             {download.entries.length > 1 && (
-                <Stack component='ul' spacing={1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
+                <ul className='dscv-dllist'>
                     {download.entries.map(entry => (
                         <li key={`${entry.title}|${entry.seasons.join(',')}`}>
-                            <Typography variant='caption' sx={{ opacity: 0.8 }}>
+                            <div className='dscv-note'>
                                 <b>{downloadEntryLabel(entry)}</b> · {downloadLine(entry)}
-                            </Typography>
+                            </div>
                             <DownloadBar entry={entry} />
                         </li>
                     ))}
-                </Stack>
+                </ul>
             )}
             {download.entries.length === 1 && entryTitle && (
-                <Typography variant='caption' sx={{ opacity: 0.7 }}>{entryTitle}</Typography>
+                <div className='dscv-note dscv-dlname'>{entryTitle}</div>
             )}
-        </Stack>
+        </div>
     );
 };
 
