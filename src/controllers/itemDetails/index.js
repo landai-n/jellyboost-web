@@ -33,6 +33,7 @@ import * as userSettings from 'scripts/settings/userSettings';
 import { getPortraitShape, getSquareShape } from 'utils/card';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
+import { destroyJellyboostReleases, loadJellyboostReleases } from 'apps/jellyboost/releases'; // JELLYBOOST: native "better version" panel
 import { getItemBackdropImageUrl } from 'utils/jellyfin-apiclient/backdropImage';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
@@ -564,6 +565,7 @@ function reloadFromItem(instance, page, params, item, user) {
     // Render the main information for the item
     renderName(item, page.querySelector('.nameContainer'), params.context);
     renderDetails(page, item, apiClient, params.context);
+    loadJellyboostReleases(page.querySelector('.jellyboostReleases'), item); // JELLYBOOST: quality tier and search for a better version
     renderTrackSelections(page, instance, item);
 
     renderSeriesTimerEditor(page, item, apiClient, user);
@@ -2141,6 +2143,7 @@ export default function (view, params) {
             libraryMenu.setTransparentMenu(false);
         });
         view.addEventListener('viewdestroy', function () {
+            destroyJellyboostReleases(view); // JELLYBOOST
             currentItem = null;
             self._currentPlaybackMediaSources = null;
             self.currentRecordingFields = null;
