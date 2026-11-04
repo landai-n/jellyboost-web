@@ -1,7 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 
-import { ArchiveApiError } from './api';
 import { archiveApi } from './client';
 import type { Resolution } from './types';
 
@@ -40,52 +38,6 @@ export const useCancelJob = () => {
     return useMutation({
         mutationFn: (id: string) => archiveApi.cancelJob(id),
         onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
-    });
-};
-
-/** A migration run takes minutes: the status is read once, then polled while a run is in progress. */
-export const MIGRATION_POLL_MS = 2000;
-
-/**
- * State of the Archiverr migration. When a real run finishes, the inventory changed: everything is refetched.
- */
-export const useArchiverrMigrationStatus = () => {
-    const queryClient = useQueryClient();
-    const query = useQuery({
-        queryKey: [ QUERY_KEY, 'migration' ],
-        queryFn: () => archiveApi.migrationStatus(),
-        refetchInterval: q => q.state.data?.running ? MIGRATION_POLL_MS : false,
-        refetchIntervalInBackground: false
-    });
-
-    const running = query.data?.running;
-    const dryRun = query.data?.lastReport?.dryRun ?? true;
-    const wasRunning = useRef(false);
-    useEffect(() => {
-        if (wasRunning.current && running === false && !dryRun) void queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] });
-        if (running !== undefined) wasRunning.current = running;
-    }, [ running, dryRun, queryClient ]);
-
-    return query;
-};
-
-/**
- * Starts a dry run or a real run of the Archiverr migration in the background, then lets the status poll take over.
- * Resolves to true when this call started the run; false when one was already in progress (409).
- */
-export const useStartArchiverrMigration = () => {
-    const queryClient = useQueryClient();
-    return useMutation({
-        mutationFn: async (dryRun: boolean) => {
-            try {
-                await archiveApi.startArchiverrMigration(dryRun);
-                return true;
-            } catch (error) {
-                if (error instanceof ArchiveApiError && error.status === 409) return false;
-                throw error;
-            }
-        },
-        onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY, 'migration' ] })
     });
 };
 

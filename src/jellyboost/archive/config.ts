@@ -11,9 +11,7 @@ export const DEFAULT_CONFIG: ArchiveConfiguration = {
     StsFreeSpaceMarginGB: 20,
     LtsDeleteWindowStartHour: -1,
     LtsDeleteWindowEndHour: -1,
-    PrewarmMB: 4,
-    ArchiverrDatabasePath: '',
-    ArchiverrStubRoots: []
+    PrewarmMB: 4
 };
 
 export type NumberKey = {
@@ -46,8 +44,6 @@ export interface ConfigForm {
     LtsDeleteWindowStartHour: string
     LtsDeleteWindowEndHour: string
     PrewarmMB: string
-    ArchiverrDatabasePath: string
-    ArchiverrStubRoots: string[]
 }
 
 /** What the server sent, over the defaults. */
@@ -63,15 +59,8 @@ export function toForm(config: ArchiveConfiguration): ConfigForm {
         StsFreeSpaceMarginGB: String(config.StsFreeSpaceMarginGB),
         LtsDeleteWindowStartHour: String(config.LtsDeleteWindowStartHour),
         LtsDeleteWindowEndHour: String(config.LtsDeleteWindowEndHour),
-        PrewarmMB: String(config.PrewarmMB),
-        ArchiverrDatabasePath: config.ArchiverrDatabasePath ?? '',
-        ArchiverrStubRoots: Array.isArray(config.ArchiverrStubRoots) ? config.ArchiverrStubRoots.filter(r => typeof r === 'string') : []
+        PrewarmMB: String(config.PrewarmMB)
     };
-}
-
-/** Roots without blanks and duplicates. */
-export function cleanRoots(roots: string[]): string[] {
-    return [ ...new Set(roots.map(r => r.trim()).filter(Boolean)) ];
 }
 
 /** Whole numbers only: "12" is 12, "1.5", "", "abc" and "1e3" are not numbers here. */
@@ -110,9 +99,7 @@ export function toPayload(latest: Record<string, unknown>, form: ConfigForm): Re
     const payload: Record<string, unknown> = {
         ...latest,
         Enabled: form.Enabled,
-        LtsRoot: form.LtsRoot.trim(),
-        ArchiverrDatabasePath: form.ArchiverrDatabasePath.trim(),
-        ArchiverrStubRoots: cleanRoots(form.ArchiverrStubRoots)
+        LtsRoot: form.LtsRoot.trim()
     };
     for (const field of NUMBER_FIELDS) {
         const n = parseWhole(form[field.key]);

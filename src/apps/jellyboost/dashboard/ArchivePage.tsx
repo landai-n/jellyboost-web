@@ -62,7 +62,7 @@ const ArchivePage: FC = () => {
                     <Section title={globalize.translate('JellyboostArchiveSettings')}>
                         {config.isError ?
                             <Alert severity='error'>{globalize.translate('JellyboostError', CONFIG_KEY)}</Alert> :
-                            <SettingsSection raw={config.data} archiveEnabled={enabled} />}
+                            <SettingsSection raw={config.data} />}
                     </Section>
                 </Stack>
             </Box>

@@ -15,13 +15,6 @@ describe('archive config', () => {
         });
     });
 
-    it('keeps the Archiverr settings, dropping blank and duplicate roots', () => {
-        const form = toForm(readConfig({ ArchiverrDatabasePath: '/db/archiverr.db', ArchiverrStubRoots: [ '/a', '/b' ] }));
-        expect(form.ArchiverrStubRoots).toEqual([ '/a', '/b' ]);
-        const payload = toPayload({}, { ...form, ArchiverrDatabasePath: ' /x.db ', ArchiverrStubRoots: [ ' /a ', '', '/a', '/c' ] });
-        expect(payload).toMatchObject({ ArchiverrDatabasePath: '/x.db', ArchiverrStubRoots: [ '/a', '/c' ] });
-    });
-
     it('parses whole numbers only', () => {
         expect(parseWhole(' 12 ')).toBe(12);
         expect(parseWhole('-1')).toBe(-1);

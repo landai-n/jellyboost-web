@@ -73,7 +73,7 @@ export const DiskBar: FC<DiskBarProps> = ({ title, volume, marginGB = 0 }) => {
             <Typography variant='caption' color='text.secondary' sx={{ overflowWrap: 'anywhere' }}>
                 {globalize.translate('JellyboostArchiveDiskFree', formatBytes(volume.freeBytes))}
                 {marker !== null && ` · ${globalize.translate('JellyboostArchiveMarginAt', marginGB)}`}
-                {` · ${volume.path}`}
+                {` · ${(volume.paths?.length ? volume.paths : [ volume.path ]).join(', ')}`}
             </Typography>
         </Stack>
     );
