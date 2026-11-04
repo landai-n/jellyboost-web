@@ -28,6 +28,7 @@ import itemShortcuts from '../shortcuts';
 import 'elements/emby-button/paper-icon-button-light';
 
 import './card.scss';
+import { keepForeverButtonHtml } from 'apps/jellyboost/keepforever/buttonHtml'; // JELLYBOOST: keep forever
 import '../guide/programs.scss';
 import {
     getDesiredAspect,
@@ -1171,6 +1172,8 @@ function getHoverMenuHtml(item, action) {
         import('../../elements/emby-ratingbutton/emby-ratingbutton');
         html += '<button is="emby-ratingbutton" type="button" data-action="none" class="' + btnCssClass + '" data-id="' + item.Id + '" data-serverid="' + item.ServerId + '" data-itemtype="' + item.Type + '" data-likes="' + likes + '" data-isfavorite="' + (userData.IsFavorite) + '"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover favorite" aria-hidden="true"></span></button>';
     }
+
+    html += keepForeverButtonHtml(item, btnCssClass, 'cardOverlayButtonIcon cardOverlayButtonIcon-hover'); // JELLYBOOST: keep forever
 
     html += `<button is="paper-icon-button-light" class="${btnCssClass}" data-action="menu" title="${globalize.translate('ButtonMore')}"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover more_vert" aria-hidden="true"></span></button>`;
     html += '</div>';

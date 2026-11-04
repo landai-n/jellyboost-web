@@ -13,6 +13,7 @@ import { playbackManager } from './playback/playbackmanager';
 import toast from './toast/toast';
 import * as userSettings from '../scripts/settings/userSettings';
 import { AppFeature } from 'constants/appFeature';
+import { keepForeverItemCommands, runKeepForeverCommand } from 'apps/jellyboost/keepforever/actions'; // JELLYBOOST: keep forever
 
 /** Item types that support downloading all children. */
 const DOWNLOAD_ALL_TYPES = [
@@ -369,6 +370,8 @@ export async function getCommands(options) {
         });
     }
 
+    commands.push(...await keepForeverItemCommands(item)); // JELLYBOOST: keep forever
+
     return commands;
 }
 
@@ -651,6 +654,11 @@ function executeCommand(item, id, options) {
                 break;
             case 'cancelseriestimer':
                 deleteSeriesTimer(apiClient, item, resolve, id);
+                break;
+            // JELLYBOOST: keep forever
+            case 'jellyboostkeepforever':
+            case 'jellyboostunkeepforever':
+                runKeepForeverCommand(id, [itemId]).then(getResolveFunction(resolve, id, false));
                 break;
             default:
                 reject();

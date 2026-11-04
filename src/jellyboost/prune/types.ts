@@ -46,6 +46,22 @@ export interface PruneKeepForeverState {
     replacements: PruneNotice[]
 }
 
+/** One title in the batch read. Mirrors `JellyboostPruneKeepForeverFlag`. */
+export interface PruneKeepForeverFlag {
+    kept: boolean
+    /** Kept only through its series. */
+    inherited: boolean
+}
+
+/** Where many titles stand with "Keep forever" (cards and lists). Mirrors `JellyboostPruneKeepForeverStates`. */
+export interface PruneKeepForeverStates {
+    canChange: boolean
+    /** Whether automatic pruning is switched on. */
+    enabled: boolean
+    /** By item id (32 hex digits); titles the person cannot see, episodes and unknown ids are absent. */
+    kept: Record<string, PruneKeepForeverFlag>
+}
+
 /** One line of the administrators' list. Mirrors `JellyboostPruneKeepForeverEntry`. */
 export interface PruneKeepForeverEntry {
     itemId: string

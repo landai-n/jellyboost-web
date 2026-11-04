@@ -19,6 +19,7 @@ import '../../elements/emby-playstatebutton/emby-playstatebutton';
 import { getDefaultBackgroundClass } from '../cardbuilder/cardBuilderUtils';
 import markdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
+import { keepForeverButtonHtml } from 'apps/jellyboost/keepforever/buttonHtml'; // JELLYBOOST: keep forever
 
 function getIndex(item, options) {
     if (options.index === 'disc') {
@@ -473,6 +474,10 @@ export function getListViewHtml(options) {
 
                 if (itemHelper.canRate(item) && options.enableRatingButton !== false) {
                     html += '<button is="emby-ratingbutton" type="button" class="listItemButton paper-icon-button-light" data-id="' + item.Id + '" data-serverid="' + item.ServerId + '" data-itemtype="' + item.Type + '" data-likes="' + likes + '" data-isfavorite="' + (userData.IsFavorite) + '"><span class="material-icons favorite" aria-hidden="true"></span></button>';
+                }
+
+                if (options.enableRatingButton !== false) {
+                    html += keepForeverButtonHtml(item, 'listItemButton paper-icon-button-light'); // JELLYBOOST: keep forever
                 }
             }
 

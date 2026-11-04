@@ -84,6 +84,21 @@ describe('prune API', () => {
         const api = createPruneApi(() => undefined, vi.fn());
         await expect(api.notices()).rejects.toMatchObject({ status: 401 });
     });
+
+    it('asks for many titles in one POST with a JSON body', async () => {
+        const { api, last } = setup({ body: '{"canChange":true,"enabled":false,"kept":{}}' });
+        const states = await api.keepForeverStates([ 'a', 'b' ]);
+        expect(states.canChange).toBe(true);
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Prune/KeepForever/States');
+        expect(last().init.method).toBe('POST');
+        expect(last().init.body).toBe('{"itemIds":["a","b"]}');
+        expect(last().init.headers).toEqual({ Authorization: AUTH, Accept: 'application/json; profile="CamelCase"', 'Content-Type': 'application/json' });
+    });
+
+    it('lets a 404 through with its status (this server has no such endpoint)', async () => {
+        const { api } = setup({ status: 404, body: '' });
+        await expect(api.keepForeverStates([ 'a' ])).rejects.toMatchObject({ status: 404 });
+    });
 });
 
 /* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */

@@ -10,6 +10,7 @@ import PlayedButton from 'elements/emby-playstatebutton/PlayedButton';
 import FavoriteButton from 'elements/emby-ratingbutton/FavoriteButton';
 import PlayArrowIconButton from '../../common/PlayArrowIconButton';
 import MoreVertIconButton from '../../common/MoreVertIconButton';
+import KeepForeverIconButton from 'apps/jellyboost/keepforever/KeepForeverIconButton'; // JELLYBOOST: keep forever
 
 import type { ItemDto } from 'types/base/models/item-dto';
 import type { CardOptions } from 'types/cardOptions';
@@ -74,6 +75,10 @@ const CardHoverMenu: FC<CardHoverMenuProps> = ({
                         itemId={item.Id}
                         queryKey={cardOptions.queryKey}
                     />
+                )}
+
+                {cardOptions.enableRatingButton !== false && (
+                    <KeepForeverIconButton className={btnCssClass} itemId={item.Id} itemType={item.Type} /> // JELLYBOOST: keep forever
                 )}
 
                 <MoreVertIconButton className={btnCssClass} />

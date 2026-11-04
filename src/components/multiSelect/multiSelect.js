@@ -10,6 +10,7 @@ import alert from '../alert';
 import confirm from '../confirm/confirm';
 import itemHelper from '../itemHelper';
 import datetime from '../../scripts/datetime';
+import { keepForeverMenuCommands, runKeepForeverCommand } from 'apps/jellyboost/keepforever/actions'; // JELLYBOOST: keep forever
 
 let selectedItems = [];
 let selectedElements = [];
@@ -233,7 +234,9 @@ function showMenuForSelectedItems(e) {
                 });
             }
 
-            import('../actionSheet/actionSheet').then((actionsheet) => {
+            // JELLYBOOST: keep forever
+            Promise.all([ import('../actionSheet/actionSheet'), keepForeverMenuCommands(selectedItems) ]).then(([ actionsheet, keepForeverCommands ]) => {
+                menuItems.push(...keepForeverCommands);
                 actionsheet.show({
                     items: menuItems,
                     positionTo: e.target,
@@ -312,6 +315,12 @@ function showMenuForSelectedItems(e) {
                                 });
                                 hideSelections();
                                 dispatchNeedsRefresh();
+                                break;
+                            // JELLYBOOST: keep forever
+                            case 'jellyboostkeepforever':
+                            case 'jellyboostunkeepforever':
+                                runKeepForeverCommand(id, items);
+                                hideSelections();
                                 break;
                             default:
                                 break;
