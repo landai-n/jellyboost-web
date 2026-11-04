@@ -8,14 +8,17 @@ export const isSupportedType = (type: string | null | undefined): boolean => !!t
 /** How often the tiers are refreshed while a search runs. */
 export const ACTIVE_POLL_MS = 3000;
 
+/** Whether a search is getting its files ready (it starts by itself afterwards). */
+export const isPreparing = (item: ReleasesItem | undefined): boolean => !!item?.preparing;
+
 /** 0 stops polling: when nothing runs, nothing changes by itself. */
 export function pollInterval(item: ReleasesItem | undefined): number {
-    return item && item.summary.activeWalks > 0 ? ACTIVE_POLL_MS : 0;
+    return item && (item.summary.activeWalks > 0 || isPreparing(item)) ? ACTIVE_POLL_MS : 0;
 }
 
-/** Whether the panel has anything to say; otherwise it is not shown at all. */
+/** Whether the panel has anything to say; otherwise it is not shown at all. A search that is getting ready always has. */
 export const hasTiers = (item: ReleasesItem | undefined): item is ReleasesItem =>
-    !!item && item.source !== 'none' && item.fileCount > 0 && item.items.length > 0;
+    !!item && item.fileCount > 0 && (isPreparing(item) || (item.source !== 'none' && item.items.length > 0));
 
 /** True when every title with a known dub status has no French dub: the French-audio tiers are out of reach. */
 export function noFrenchDub(item: ReleasesItem): boolean {

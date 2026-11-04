@@ -2174,6 +2174,7 @@
     "JellyboostReleasesLooking": "Looking for a better version…",
     "JellyboostReleasesDownloading": "Getting the better version… {0}%",
     "JellyboostReleasesAlmost": "Almost ready…",
+    "JellyboostReleasesPreparing": "Getting ready…",
     "JellyboostReleasesFound": "Done: the better version is ready.",
     "JellyboostReleasesNotFound": "No better version for now. Your copy is unchanged.",
     "JellyboostReleasesFailed": "That did not work. Your copy is unchanged; try again later.",

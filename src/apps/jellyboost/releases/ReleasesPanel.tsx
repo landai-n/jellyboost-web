@@ -8,7 +8,7 @@ import React, { type FC, useCallback } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { describedTier, downloadProgress, hasTiers, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
+import { describedTier, downloadProgress, hasTiers, isPreparing, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
 import { languageName, listOf, missingFor, type MissingTrack, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
 import type { ReleasesItem, ReleasesWalk } from 'jellyboost/releases/types';
@@ -93,9 +93,10 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
     const onSearch = useCallback(() => startSearch(), [ startSearch ]);
     const onCancel = useCallback(() => stopSearch(), [ stopSearch ]);
 
-    const running = item.summary.activeWalks > 0 || search.isPending;
+    const preparing = isPreparing(item);
+    const running = item.summary.activeWalks > 0 || search.isPending || preparing;
     const progress = downloadProgress(item);
-    const status = outcome(shownWalk(item), progress);
+    const status = preparing ? { tone: 'progress', key: 'JellyboostReleasesPreparing', args: [] } as Outcome : outcome(shownWalk(item), progress);
     const best = item.betterTiers[0];
     const bestText = best == null ? null : couldHaveLine(item, best, tracks);
     const current = currentLine(item, tracks);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACTIVE_POLL_MS, describedTier, downloadProgress, hasTiers, isSupportedType, noFrenchDub, pollInterval, shownWalk, singleTier, tierDescriptionKey, tierName, walkLine } from './format';
+import { ACTIVE_POLL_MS, describedTier, downloadProgress, hasTiers, isPreparing, isSupportedType, noFrenchDub, pollInterval, shownWalk, singleTier, tierDescriptionKey, tierName, walkLine } from './format';
 import type { ReleasesItem, ReleasesTier, ReleasesWalk } from './types';
 
 const walk = (over: Partial<ReleasesWalk> = {}): ReleasesWalk => ({ id: 1, status: 'queued', active: true, ...over });
@@ -30,6 +30,20 @@ describe('visibility', () => {
         expect(hasTiers(item())).toBe(true);
         expect(hasTiers(item({ source: 'snapshot' }))).toBe(true);
     });
+
+    it('shows a title whose tiers were worked out from its tracks like any other', () => {
+        expect(hasTiers(item({ source: 'measured', items: [ tier({ measured: true }) ] }))).toBe(true);
+    });
+
+    it('keeps showing a search that is getting its files ready, whatever else is known', () => {
+        const preparing = { phase: 'restoring', files: 3, filesReady: 1 };
+        expect(hasTiers(item({ preparing, source: 'none', items: [] }))).toBe(true);
+        expect(hasTiers(item({ preparing, fileCount: 0 }))).toBe(false);
+        expect(isPreparing(item({ preparing }))).toBe(true);
+        expect(isPreparing(item({ preparing: null }))).toBe(false);
+        expect(isPreparing(item())).toBe(false);
+        expect(isPreparing(undefined)).toBe(false);
+    });
 });
 
 describe('polling', () => {
@@ -37,6 +51,11 @@ describe('polling', () => {
         expect(pollInterval(undefined)).toBe(0);
         expect(pollInterval(item())).toBe(0);
         expect(pollInterval(item({ summary: { ...item().summary, activeWalks: 2 } }))).toBe(ACTIVE_POLL_MS);
+    });
+
+    it('polls while the files get ready, then until the search runs', () => {
+        expect(pollInterval(item({ preparing: { phase: 'waiting-for-arr', files: 1, filesReady: 1 } }))).toBe(ACTIVE_POLL_MS);
+        expect(pollInterval(item({ preparing: null }))).toBe(0);
     });
 });
 

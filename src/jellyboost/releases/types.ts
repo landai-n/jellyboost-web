@@ -2,8 +2,8 @@
 
 export type TierLadder = 'standard' | 'french';
 
-/** Where the tiers come from: arr-releases now, only the archive's record, or nothing known. */
-export type ReleasesSource = 'live' | 'snapshot' | 'none';
+/** Where the tiers come from: arr-releases now, an earlier record, worked out from the file's tracks, or nothing known. The panel treats them all alike. */
+export type ReleasesSource = 'live' | 'snapshot' | 'measured' | 'none';
 
 export interface ReleasesWalk {
     id: number
@@ -30,6 +30,8 @@ export interface ReleasesTier {
     dubStatus?: string | null
     fromSnapshot: boolean
     snapshotAt?: string | null
+    /** Worked out from the file's own tracks. */
+    measured?: boolean
     walk?: ReleasesWalk | null
 }
 
@@ -43,6 +45,14 @@ export interface ReleasesSummary {
     byTier: Record<string, number>
 }
 
+/** The search has been asked for and is getting its files ready; it starts by itself. */
+export interface ReleasesPreparing {
+    /** restoring or waiting-for-arr: both show as "getting ready" */
+    phase: string
+    files: number
+    filesReady: number
+}
+
 export interface ReleasesItem {
     itemId: string
     fileCount: number
@@ -52,6 +62,8 @@ export interface ReleasesItem {
     /** tiers better than the worst one, best first */
     betterTiers: number[]
     summary: ReleasesSummary
+    /** Absent when nothing is pending. */
+    preparing?: ReleasesPreparing | null
     items: ReleasesTier[]
 }
 

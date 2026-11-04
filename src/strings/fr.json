@@ -2374,6 +2374,7 @@
     "JellyboostReleasesLooking": "Recherche d’une meilleure version…",
     "JellyboostReleasesDownloading": "Récupération de la meilleure version… {0} %",
     "JellyboostReleasesAlmost": "Presque prêt…",
+    "JellyboostReleasesPreparing": "Préparation…",
     "JellyboostReleasesFound": "C’est fait : la meilleure version est prête.",
     "JellyboostReleasesNotFound": "Pas de meilleure version pour l’instant. Votre copie n’a pas changé.",
     "JellyboostReleasesFailed": "Cela n’a pas marché. Votre copie n’a pas changé ; réessayez plus tard.",
