@@ -70,12 +70,13 @@ export const canKeepForever = (notice: PruneNotice, userMayKeep: boolean): boole
 
 /**
  * What the details page shows for "Keep forever": a `toggle` for people who may change it, a read-only `label` for
- * everybody else when the title is kept, and `hidden` when pruning is off, the answer is missing, or there is nothing to say.
+ * everybody else when the title is kept, and `hidden` when the answer is missing or there is nothing to say. Shown even
+ * while pruning is off, so titles can be protected before it is switched on.
  */
 export type KeepForeverView = 'hidden' | 'toggle' | 'label';
 
 export function keepForeverView(state: PruneKeepForeverState | undefined): KeepForeverView {
-    if (!state?.enabled) return 'hidden';
+    if (!state) return 'hidden';
     // a season kept through its series is released with the series, so it only reads
     if (state.canChange && !(state.kept && state.inherited)) return 'toggle';
     return state.kept ? 'label' : 'hidden';

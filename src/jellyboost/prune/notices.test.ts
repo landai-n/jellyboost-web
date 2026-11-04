@@ -135,7 +135,8 @@ describe('keep forever', () => {
 
     it('shows a toggle to people who may change it, a quiet label to the others when the title is kept, else nothing', () => {
         expect(keepForeverView(undefined)).toBe('hidden');
-        expect(keepForeverView(state({ enabled: false }))).toBe('hidden');
+        expect(keepForeverView(state({ enabled: false }))).toBe('toggle'); // protect titles before pruning is switched on
+        expect(keepForeverView(undefined)).toBe('hidden');
         expect(keepForeverView(state())).toBe('toggle');
         expect(keepForeverView(state({ kept: true }))).toBe('toggle');
         expect(keepForeverView(state({ canChange: false }))).toBe('hidden');
