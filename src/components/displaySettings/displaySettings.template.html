@@ -162,6 +162,19 @@
         </select>
     </div>
 
+    <!-- JELLYBOOST: per-user languages (src/jellyboost/languages) -->
+    <div class="selectContainer fldJellyboostMetadataLanguage">
+        <select id="selectJellyboostMetadataLanguage" is="emby-select" label="${JellyboostLabelMetadataLanguage}"></select>
+        <div class="fieldDescription">${JellyboostMetadataLanguageHelp}</div>
+        <div class="fieldDescription jellyboostMetadataLanguageHint hide"></div>
+    </div>
+
+    <div class="checkboxListContainer fldJellyboostUnderstoodLanguages">
+        <h3 class="checkboxListLabel">${JellyboostLabelUnderstoodLanguages}</h3>
+        <div class="jellyboostUnderstoodLanguages paperList checkboxList" style="max-height: 10.5em; overflow-y: auto; padding: .5em 1em;"></div>
+        <div class="fieldDescription">${JellyboostUnderstoodLanguagesHelp}</div>
+    </div>
+
     <h2 class="sectionTitle">
         ${Display}
     </h2>
