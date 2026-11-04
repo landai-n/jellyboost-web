@@ -32,6 +32,9 @@ import { MediaError } from 'types/mediaError';
 import { getMediaError } from 'utils/mediaError';
 import { toApi } from 'utils/jellyfin-apiclient/compat';
 import { bindSkipSegment } from './skipsegment.ts';
+// JELLYBOOST: seamless intro
+import { buildPreparedKey, isIntroItem, PreparedStreamHolder, prefetchStream } from 'jellyboost/seamlessIntro';
+import { getIncludeCorsCredentials } from 'scripts/settings/webSettings';
 
 const UNLIMITED_ITEMS = -1;
 
@@ -2286,6 +2289,72 @@ export class PlaybackManager {
             return Promise.all(items.map(getItemAndParts));
         };
 
+        // JELLYBOOST: seamless intro. Prepares the main item (PlaybackInfo + first segment) before the intro starts.
+        let jbPrepareArgs = null;
+        const jbPrepared = new PreparedStreamHolder({
+            resolve: async () => {
+                const { item, playOptions } = jbPrepareArgs;
+                const player = getPlayer(item, playOptions);
+                if (!player || player.id !== 'htmlvideoplayer' || !enableLocalPlaylistManagement(player) || !isServerItem(item)) {
+                    return null;
+                }
+                const apiClient = ServerConnections.getApiClient(item.ServerId);
+                const maxBitrate = await detectBitrate(apiClient, item, item.MediaType);
+                const deviceProfile = await player.getDeviceProfile(item);
+                const mediaSourceId = playOptions.mediaSourceId;
+                const options = {
+                    aspectRatio: playOptions.aspectRatio,
+                    maxBitrate,
+                    startPosition: playOptions.startPositionTicks,
+                    isPlayback: null,
+                    audioStreamIndex: playOptions.audioStreamIndex,
+                    subtitleStreamIndex: playOptions.subtitleStreamIndex,
+                    startIndex: playOptions.startIndex,
+                    enableDirectPlay: null,
+                    enableDirectStream: null,
+                    allowVideoStreamCopy: null,
+                    allowAudioStreamCopy: null
+                };
+                const key = jbPreparedKey(item, mediaSourceId, options);
+                const mediaSource = await getPlaybackMediaSource(player, apiClient, deviceProfile, item, mediaSourceId, options);
+                const streamInfo = createStreamInfo(apiClient, item.MediaType, item, mediaSource, options.startPosition, player);
+                if (!streamInfo.url || !/^https?:/i.test(streamInfo.url)) {
+                    return null;
+                }
+                return {
+                    itemId: item.Id,
+                    key,
+                    maxBitrate,
+                    mediaSource,
+                    url: streamInfo.url,
+                    isHls: streamInfo.mimeType === 'application/x-mpegURL',
+                    playSessionId: streamInfo.playMethod === 'Transcode' ? streamInfo.playSessionId : null
+                };
+            },
+            prefetch: async (stream, signal) => {
+                const credentials = (await getIncludeCorsCredentials()) ? 'include' : 'same-origin';
+                await prefetchStream({ url: stream.url, isHls: stream.isHls, credentials, signal });
+            },
+            ping: (playSessionId) => {
+                const apiClient = ServerConnections.getApiClient(jbPrepareArgs.item.ServerId);
+                return apiClient.ajax({ type: 'POST', url: apiClient.getUrl('Sessions/Playing/Ping', { playSessionId }) });
+            },
+            stopEncoding: (playSessionId) => {
+                return ServerConnections.getApiClient(jbPrepareArgs.item.ServerId).stopActiveEncodings(playSessionId);
+            }
+        });
+
+        function jbPreparedKey(item, mediaSourceId, options) {
+            return buildPreparedKey({
+                itemId: item.Id,
+                mediaSourceId,
+                audioStreamIndex: options.audioStreamIndex,
+                subtitleStreamIndex: options.subtitleStreamIndex,
+                startPosition: options.startPosition,
+                maxBitrate: options.maxBitrate
+            });
+        }
+
         function playWithIntros(items, options) {
             let playStartIndex = options.startIndex || 0;
             let firstItem = items[playStartIndex];
@@ -2328,12 +2397,21 @@ export class PlaybackManager {
                 introPlayOptions.items = items;
                 introPlayOptions.startIndex = playStartIndex;
 
-                return playInternal(items[playStartIndex], introPlayOptions, function () {
+                // JELLYBOOST: seamless intro - get the movie ready before the intro starts (never rejects)
+                let jbReady = Promise.resolve();
+                if (introItems.length) {
+                    for (const i of introItems) i.JellyboostIntro = true;
+                    jbPrepareArgs = { item: firstItem, playOptions: firstItem.playOptions };
+                    if (firstItem.playOptions.fullscreen !== false) loading.show();
+                    jbReady = jbPrepared.prepare();
+                }
+
+                return jbReady.then(() => playInternal(items[playStartIndex], introPlayOptions, function () {
                     self._playQueueManager.setPlaylist(items);
 
                     setPlaylistState(items[playStartIndex].PlaylistItemId, playStartIndex);
                     loading.hide();
-                });
+                }));
             });
         }
 
@@ -2349,6 +2427,11 @@ export class PlaybackManager {
                 loading.hide();
                 showPlaybackInfoErrorMessage(self, 'PlaybackErrorPlaceHolder');
                 return Promise.reject();
+            }
+
+            // JELLYBOOST: seamless intro - something other than the intro / prepared movie is starting
+            if (!isIntroItem(item) && !jbPrepared.peek(item.Id)) {
+                jbPrepared.discard();
             }
 
             // Normalize defaults to simplfy checks throughout the process
@@ -2371,7 +2454,8 @@ export class PlaybackManager {
 
             return runInterceptors(item, playOptions)
                 .catch(onInterceptorRejection)
-                .then(() => detectBitrate(apiClient, item, mediaType))
+                // JELLYBOOST: seamless intro - reuse the bitrate the prepared stream was built with
+                .then(() => jbPrepared.peek(item.Id) ? jbPrepared.peek(item.Id).maxBitrate : detectBitrate(apiClient, item, mediaType))
                 .then((bitrate) => {
                     return playAfterBitrateDetect(bitrate, item, playOptions, onPlaybackStartedFn, prevSource)
                         .catch(onPlaybackRejection);
@@ -2384,6 +2468,7 @@ export class PlaybackManager {
         }
 
         function cancelPlayback() {
+            jbPrepared.discard(); // JELLYBOOST: seamless intro
             const player = self._currentPlayer;
 
             if (player) {
@@ -2677,6 +2762,8 @@ export class PlaybackManager {
                 const trackOptions = {};
                 let isIdFallbackNeeded = false;
 
+                // JELLYBOOST: seamless intro - the movie was prepared with default tracks; don't inherit them from the intro
+                if (jbPrepared.peek(item.Id)) prevSource = null;
                 autoSetNextTracks(prevSource, mediaStreams, trackOptions, user.Configuration.RememberAudioSelections, user.Configuration.RememberSubtitleSelections);
                 if (trackOptions.DefaultAudioStreamIndex != null) {
                     options.audioStreamIndex = trackOptions.DefaultAudioStreamIndex;
@@ -2691,7 +2778,11 @@ export class PlaybackManager {
                     mediaSourceId ||= item.Id;
                 }
 
-                return getPlaybackMediaSource(player, apiClient, deviceProfile, item, mediaSourceId, options).then(async (mediaSource) => {
+                // JELLYBOOST: seamless intro - reuse the prepared PlaybackInfo (same PlaySessionId => same transcoding job)
+                const jbStream = jbPrepared.take(item.Id, jbPreparedKey(item, mediaSourceId, options));
+                const jbMediaSource = jbStream ? Promise.resolve(jbStream.mediaSource) : getPlaybackMediaSource(player, apiClient, deviceProfile, item, mediaSourceId, options);
+
+                return jbMediaSource.then(async (mediaSource) => {
                     if (trackOptions.DefaultSecondarySubtitleStreamIndex != null) {
                         mediaSource.DefaultSecondarySubtitleStreamIndex = trackOptions.DefaultSecondarySubtitleStreamIndex;
                     }
@@ -3475,6 +3566,7 @@ export class PlaybackManager {
 
             if (!nextItem) {
                 self._playQueueManager.reset();
+                jbPrepared.discard(); // JELLYBOOST: seamless intro - stopped during the intro
             }
 
             Events.trigger(player, 'playbackstop', [state]);

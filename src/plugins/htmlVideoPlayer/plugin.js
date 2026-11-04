@@ -44,6 +44,8 @@ import { PluginType } from '../../types/plugin.ts';
 import Events from '../../utils/events.ts';
 import { includesAny } from '../../utils/container.ts';
 import { isHls } from '../../utils/mediaSource.ts';
+// JELLYBOOST: seamless intro
+import { holdLastFrame, isIntroItem, releaseLastFrame } from '../../jellyboost/seamlessIntro';
 
 /**
  * Returns resolved URL.
@@ -848,6 +850,7 @@ export class HtmlVideoPlayer {
     }
 
     destroy() {
+        releaseLastFrame(); // JELLYBOOST: seamless intro
         this.setSubtitleOffset.cancel();
 
         destroyHlsPlayer(this);
@@ -901,6 +904,8 @@ export class HtmlVideoPlayer {
          * @type {HTMLMediaElement}
          */
         const elem = e.target;
+        // JELLYBOOST: seamless intro - keep the intro's last frame up until the next source plays
+        if (isIntroItem(this._currentPlayOptions?.item)) holdLastFrame(elem, this.#videoDialog);
         this.destroyCustomTrack(elem);
         onEndedInternal(this, elem, this.onError);
     };
@@ -993,6 +998,7 @@ export class HtmlVideoPlayer {
         const elem = e.target;
         if (!this.#started) {
             this.#started = true;
+            releaseLastFrame(); // JELLYBOOST: seamless intro
             elem.removeAttribute('controls');
 
             loading.hide();
