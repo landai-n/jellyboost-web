@@ -24,8 +24,10 @@ import { queryClient } from 'utils/query/queryClient';
 import confirm from '../confirm/confirm';
 import {
     applyTrackLanguageOffer,
+    baseLanguage,
     getUserLanguages,
     initialUnderstood,
+    interfaceLanguageFor,
     libraryLanguageNames,
     metadataLanguageOptions,
     readUnderstood,
@@ -169,22 +171,26 @@ function loadLanguages(context, apiClient, userId) {
         const libraryDefault = globalize.translate('JellyboostLibraryDefault', libraryLanguageNames(languages.LibraryLanguages, cultures));
         select.innerHTML = metadataLanguageOptions(cultures, libraryDefault);
         select.value = languages.MetadataLanguage || '';
+        // the library default reads as the library language
+        const language = () => select.value || languages.LibraryLanguages[0] || '';
         context.querySelector('.jellyboostUnderstoodLanguages').innerHTML = understoodLanguagesHtml(cultures,
-            initialUnderstood(languages.UnderstoodLanguages, globalize.getCurrentLocale(), cultures));
+            initialUnderstood(languages.UnderstoodLanguages, language(), cultures));
         context.jellyboostLanguages = languages;
         context.jellyboostCultures = allCultures;
 
-        // the interface language is per device: offered, never copied silently
-        const hint = context.querySelector('.jellyboostMetadataLanguageHint');
-        const showHint = () => {
-            const ui = (globalize.getCurrentLocale() || '').split('-')[0];
-            const current = select.value || languages.LibraryLanguages[0] || '';
-            const culture = cultures.find(c => c.TwoLetterISOLanguageName === ui);
-            hint.classList.toggle('hide', !culture || current.split('-')[0] === ui);
-            if (culture) hint.textContent = globalize.translate('JellyboostMetadataLanguageHint', culture.DisplayName.toLocaleLowerCase(globalize.getCurrentLocale()));
-        };
-        select.addEventListener('change', showHint);
-        showHint();
+        // one choice: the interface of this device follows it, unless set to another language under the options
+        const interfaceSelect = context.querySelector('#selectLanguage');
+        let previous = baseLanguage(language());
+        select.addEventListener('change', () => {
+            const next = language();
+            if (!interfaceSelect.value || baseLanguage(interfaceSelect.value) === previous) {
+                const match = interfaceLanguageFor(next, Array.from(interfaceSelect.options, o => o.value));
+                if (match) interfaceSelect.value = match;
+            }
+            const box = context.querySelector(`.chkUnderstoodLanguage[data-lang="${baseLanguage(next)}"]`);
+            if (box) box.checked = true;
+            previous = baseLanguage(next);
+        });
         for (const f of fields) f.classList.remove('hide');
     }).catch(err => {
         console.warn('[Jellyboost] languages unavailable', err);

@@ -72,11 +72,28 @@ export function understoodLanguagesHtml(cultures: Culture[], understood: string[
     }).join('');
 }
 
-/** The languages ticked when the list opens: the ones saved, or else the interface language (when the server knows it). */
-export function initialUnderstood(understood: string[], locale: string, cultures: Culture[]): string[] {
+/** The languages ticked when the list opens: the ones saved, or else the person's language (when the server knows it). */
+export function initialUnderstood(understood: string[], language: string, cultures: Culture[]): string[] {
     if (understood.length) return understood;
-    const ui = (locale || '').split('-')[0].toLowerCase();
-    return cultures.some(c => c.TwoLetterISOLanguageName === ui) ? [ ui ] : [];
+    const base = baseLanguage(language);
+    return cultures.some(c => c.TwoLetterISOLanguageName === base) ? [ base ] : [];
+}
+
+/** The two-letter language of a tag (`fr-CA`, `pt_BR`, `en-US` → `fr`, `pt`, `en`). */
+export function baseLanguage(tag: string | null | undefined): string {
+    return (tag || '').split(/[-_]/)[0].toLowerCase();
+}
+
+/**
+ * The interface translation for a language among the ones the client has (the values of its interface language list):
+ * the same tag, then American English for English, then any variant; null when the client has none.
+ */
+export function interfaceLanguageFor(language: string, available: string[]): string | null {
+    const base = baseLanguage(language);
+    return available.find(v => v === language)
+        ?? (base === 'en' ? available.find(v => v === 'en-US') : undefined)
+        ?? available.find(v => v && baseLanguage(v) === base)
+        ?? null;
 }
 
 /** The languages ticked in the list, in the order shown. */
