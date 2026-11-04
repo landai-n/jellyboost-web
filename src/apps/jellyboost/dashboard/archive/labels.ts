@@ -28,11 +28,38 @@ const TIER_KEYS: Record<string, string> = Object.fromEntries([
     [ 'STS_DRAINING', 'JellyboostArchiveTierStsDraining' ]
 ]);
 
+const POLICY_REASON_KEYS: Record<string, string> = {
+    'never-played': 'JellyboostArchiveReasonNeverPlayed',
+    'idle': 'JellyboostArchiveReasonIdle',
+    'moving': 'JellyboostArchiveReasonMoving',
+    'job-active': 'JellyboostArchiveReasonJobActive',
+    'favorite': 'JellyboostArchiveReasonFavorite',
+    'favorite-season': 'JellyboostArchiveReasonFavoriteSeason',
+    'favorite-series': 'JellyboostArchiveReasonFavoriteSeries',
+    'in-progress': 'JellyboostArchiveReasonInProgress',
+    'next-up': 'JellyboostArchiveReasonNextUp',
+    'request': 'JellyboostArchiveReasonRequest',
+    'too-new': 'JellyboostArchiveReasonTooNew',
+    'recently-played': 'JellyboostArchiveReasonRecentlyPlayed',
+    'recently-accessed': 'JellyboostArchiveReasonRecentlyAccessed',
+    'free-space-ok': 'JellyboostArchiveReasonFreeSpaceOk',
+    'free-space-unknown': 'JellyboostArchiveReasonFreeSpaceUnknown'
+};
+
 const lookup = (map: Record<string, string>, value: string) => map[value] ? globalize.translate(map[value]) : value;
 
 export const stateLabel = (state: string) => lookup(STATE_KEYS, state.toLowerCase());
 export const originLabel = (value: string) => lookup(ORIGIN_KEYS, value.toLowerCase());
 export const tierLabel = (tier: string) => lookup(TIER_KEYS, tier.toUpperCase());
+/** Why the policy archives a title or leaves it alone; `detail` is days (idle, too-new, recently-*) or a user name (request). */
+export const policyReasonLabel = (reason: string, detail: string | null) => {
+    const label = lookup(POLICY_REASON_KEYS, reason);
+    if (!detail) return label;
+    return [ 'idle', 'too-new', 'recently-played', 'recently-accessed' ].includes(reason) ?
+        globalize.translate('JellyboostArchiveReasonDays', label, detail) :
+        `${label} (${detail})`;
+};
+
 export const kindLabel = (kind: string) => globalize.translate(
     kind.toLowerCase() === 'restore' ? 'JellyboostArchiveRestore' : 'JellyboostArchiveArchive'
 );

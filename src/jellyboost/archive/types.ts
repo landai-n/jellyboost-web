@@ -98,4 +98,60 @@ export interface ArchiveConfiguration {
     LtsDeleteWindowStartHour: number
     LtsDeleteWindowEndHour: number
     PrewarmMB: number
+    /** The nightly policy archives idle titles by itself. Off by default. */
+    PolicyEnabled: boolean
+    PolicyMinAgeDays: number
+    PolicyUnplayedDays: number
+    PolicyMode: PolicyMode
+    PolicyTargetFreePercent: number
+}
+
+export type PolicyMode = 'all' | 'untilFree';
+
+/** A movie or a season the policy looked at. */
+export interface PolicyItem {
+    /** movie or season */
+    kind: string
+    itemId: string
+    seriesId: string | null
+    title: string
+    /** Files that would move; 0 for an excluded title. */
+    files: number
+    /** Size of those files; 0 for an excluded title. */
+    bytes: number
+    /** When it was added (a season: its newest episode). */
+    addedAt: string
+    /** The latest play by anyone. */
+    lastPlayedAt: string | null
+    /** The latest read from the archive, or restore. */
+    lastAccessAt: string | null
+    /**
+     * Candidates: never-played or idle. Left alone: moving or job-active (already being handled), favorite, favorite-season,
+     * favorite-series, in-progress, next-up, request (somebody's watchlist), too-new, recently-played, recently-accessed
+     * (read from or restored from the archive), free-space-ok or free-space-unknown (until-free mode).
+     */
+    reason: string
+    /** Days since the last activity, or the requesting user, depending on the reason. */
+    detail: string | null
+}
+
+export interface PolicyPreview {
+    enabled: boolean
+    minAgeDays: number
+    unplayedDays: number
+    mode: PolicyMode
+    targetFreePercent: number
+    candidates: PolicyItem[]
+    totalBytes: number
+    /** Only filled when asked for (at most 1000). */
+    excluded: PolicyItem[]
+    excludedCount: number
+    alreadyArchived: number
+}
+
+export interface PolicyRunResult {
+    items: number
+    jobsQueued: number
+    totalBytes: number
+    candidates: PolicyItem[]
 }

@@ -3,6 +3,8 @@ import type {
     ArchiveJobPage,
     ArchiveRequestResult,
     ArchiveStatus,
+    PolicyPreview,
+    PolicyRunResult,
     Resolution
 } from './types';
 
@@ -94,6 +96,10 @@ export function createArchiveApi(
         cancelJob: async (id: string) => {
             await call<void>('DELETE', `Jobs/${encodeURIComponent(id)}`);
         },
+        /** Dry run of the automatic policy; 400 archiving off. Works whether or not the policy is enabled. */
+        policyPreview: (includeExcluded: boolean) => get<PolicyPreview>('Policy/Preview', { includeExcluded: includeExcluded || null }),
+        /** Queues what the preview lists. 400 archiving off; 409 the policy is not enabled. */
+        runPolicy: async () => (await call<PolicyRunResult>('POST', 'Policy/Run')) as PolicyRunResult,
         tier: (itemId: string) => get<ArchiveItemTier>(`Items/${encodeURIComponent(itemId)}/Tier`),
         /** 400 archiving off or bad resolution; 404 item unknown; 409 item type not supported. */
         archive: async (itemId: string, resolution?: Resolution) =>

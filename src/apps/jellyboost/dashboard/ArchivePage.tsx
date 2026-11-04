@@ -15,6 +15,7 @@ import { useArchiveStatus } from 'jellyboost/archive/hooks';
 import { Section } from './Section';
 import { ItemActionsSection } from './archive/ItemActionsSection';
 import { JobsSection } from './archive/JobsSection';
+import { PolicyPreviewSection } from './archive/PolicyPreviewSection';
 import { SettingsSection } from './archive/SettingsSection';
 import { StatusSection } from './archive/StatusSection';
 
@@ -51,6 +52,9 @@ const ArchivePage: FC = () => {
                             </Section>
                             <Section title={globalize.translate('JellyboostArchiveJobs')}>
                                 <JobsSection status={status.data} statusUpdatedAt={status.dataUpdatedAt} />
+                            </Section>
+                            <Section title={globalize.translate('JellyboostArchivePolicyPreview')}>
+                                <PolicyPreviewSection />
                             </Section>
                             <Section title={globalize.translate('JellyboostArchiveManual')}>
                                 <Typography color='text.secondary'>{globalize.translate('JellyboostArchiveManualHelp')}</Typography>
