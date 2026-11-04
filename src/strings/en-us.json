@@ -2264,6 +2264,7 @@
     "JellyboostPruneReasonDailyLimit": "Waiting for confirmation",
     "JellyboostPruneReasonDisabled": "Pruning was switched off",
     "JellyboostPruneReasonKeepUndone": "Keep undone",
+    "JellyboostViewed": "Viewed",
     "JellyboostKeepForever": "Keep forever",
     "JellyboostKeptForever": "Kept forever",
     "JellyboostKeptForeverWithSeries": "Kept forever with its series",

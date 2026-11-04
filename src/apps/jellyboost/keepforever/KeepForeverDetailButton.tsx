@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * The infinity button of the details page, in the row of the play-state and favourite buttons. It looks and lights up like
- * the heart. People who may not change it only get a quiet read-only icon when the title is kept; the button is gone when
+ * the heart, and like it widens on hover to show its name. People who may not change it only get a quiet read-only icon when the title is kept; the button is gone when
  * pruning is off on the server or the title is not a movie, a series or a season.
  */
 const KeepForeverDetailButton: FC<Props> = ({ item }) => {
@@ -38,9 +38,10 @@ const KeepForeverDetailButton: FC<Props> = ({ item }) => {
     if (view === 'label') {
         const text = globalize.translate(data?.inherited ? 'JellyboostKeptForeverWithSeries' : 'JellyboostKeptForever');
         return (
-            <span className='detailButton jellyboost-keepforever-label' title={text} role='img' aria-label={text}>
+            <span className='detailButton detailButton-expandable jellyboost-keepforever-label' title={text} role='img' aria-label={text}>
                 <span className='detailButton-content'>
                     <span className={icon} aria-hidden='true' />
+                    <span className='detailButton-hoverLabel' aria-hidden='true'>{text}</span>
                 </span>
             </span>
         );
@@ -50,7 +51,7 @@ const KeepForeverDetailButton: FC<Props> = ({ item }) => {
     return (
         <button
             type='button'
-            className='emby-button button-flat detailButton btnKeepForever'
+            className='emby-button button-flat detailButton detailButton-expandable btnKeepForever'
             title={text}
             aria-label={text}
             aria-pressed={kept}
@@ -59,6 +60,7 @@ const KeepForeverDetailButton: FC<Props> = ({ item }) => {
         >
             <span className='detailButton-content'>
                 <span className={icon} aria-hidden='true' />
+                <span className='detailButton-hoverLabel' aria-hidden='true'>{globalize.translate('JellyboostKeepForever')}</span>
             </span>
         </button>
     );

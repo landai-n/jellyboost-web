@@ -1136,6 +1136,11 @@ div.itemDetailGalleryLink.defaultCardBackground {
     font-weight: 400;
 }
 
+/* Only the Jellyboost themes show the hover label of the play-state, favourite and keep-forever buttons. */
+.detailButton-hoverLabel {
+    display: none;
+}
+
 @media all and (max-width: 62.5em) {
     .detailButtonHideonMobile {
         display: none !important;

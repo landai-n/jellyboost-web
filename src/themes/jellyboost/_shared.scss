@@ -1172,6 +1172,42 @@ body:not(:has(.backgroundContainer.withBackdrop)) .itemDetailPage .itemBackdrop:
     white-space: nowrap;
 }
 
+/* Viewed / Favorite / Keep forever: the circle widens into a pill and shows its name on hover. */
+.itemDetailPage .mainDetailButtons .detailButton-expandable {
+    width: auto;
+    min-width: 2.75em;
+    padding: 0 0.55em !important;
+    border-radius: var(--jb-radius-pill) !important;
+}
+
+.itemDetailPage .mainDetailButtons .detailButton-expandable .detailButton-content {
+    flex-direction: row;
+}
+
+.detailButton-hoverLabel {
+    display: block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    font-weight: 600;
+    transition: max-width 0.25s ease, margin 0.25s ease, opacity 0.2s ease;
+}
+
+.itemDetailPage .mainDetailButtons .detailButton-expandable:focus-visible .detailButton-hoverLabel {
+    max-width: 12em;
+    margin: 0 0.45em 0 0.35em;
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .itemDetailPage .mainDetailButtons .detailButton-expandable:hover .detailButton-hoverLabel {
+        max-width: 12em;
+        margin: 0 0.45em 0 0.35em;
+        opacity: 1;
+    }
+}
+
 /* Genres as PillChips; the separating commas are bare text, so they go by font-size. */
 .itemDetailPage .genres.content {
     display: flex;

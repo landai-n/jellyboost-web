@@ -64,17 +64,19 @@
                         </div>
                     </button>
 
-                    <button is="emby-playstatebutton" type="button" class="button-flat btnPlaystate hide detailButton" title="">
+                    <button is="emby-playstatebutton" type="button" class="button-flat btnPlaystate hide detailButton detailButton-expandable" title="">
                         <div class="detailButton-content">
                             <span class="material-icons detailButton-icon check" aria-hidden="true"></span>
+                            <span class="detailButton-hoverLabel" aria-hidden="true">${JellyboostViewed}</span> <!-- JELLYBOOST: label shown on hover -->
                         </div>
                     </button>
 
                     <span class="jellyboostKeepForever" style="display: contents"></span> <!-- JELLYBOOST: "Keep forever" infinity button (src/apps/jellyboost/keepforever) -->
 
-                    <button is="emby-ratingbutton" type="button" class="button-flat btnUserRating hide detailButton" title="${Rate}">
+                    <button is="emby-ratingbutton" type="button" class="button-flat btnUserRating hide detailButton detailButton-expandable" title="${Rate}">
                         <div class="detailButton-content">
                             <span class="material-icons detailButton-icon favorite" aria-hidden="true"></span>
+                            <span class="detailButton-hoverLabel" aria-hidden="true">${Favorite}</span> <!-- JELLYBOOST: label shown on hover -->
                         </div>
                     </button>
 
