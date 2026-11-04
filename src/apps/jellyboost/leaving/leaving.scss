@@ -1,0 +1,42 @@
+.jellyboost-leaving-badge {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    border-radius: 1em;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.jellyboost-leaving-card {
+    .jellyboost-leaving-badge {
+        position: absolute;
+        left: 0.5em;
+        bottom: 0.5em;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .jellyboost-leaving-keep {
+        display: flex;
+        justify-content: center;
+        padding-top: 0.4em;
+    }
+
+    .jellyboost-leaving-img {
+        cursor: pointer;
+    }
+}
+
+.jellyboost-leaving-panel {
+    padding: 0.2em 0 1em;
+
+    .jellyboost-leaving-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75em;
+        margin-bottom: 0.4em;
+    }
+}

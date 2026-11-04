@@ -24,7 +24,7 @@ type PausableElement = HTMLElement & { pause?: () => void, resume?: () => Promis
  * selected, and expects each to have `pause()` (the legacy `emby-itemscontainer` element has). The
  * container of a React row does not: give it no-op ones, there is nothing to pause.
  */
-const HomeRowHost: FC<PropsWithChildren> = ({ children }) => {
+export const HomeRowHost: FC<PropsWithChildren> = ({ children }) => {
     const ref = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {

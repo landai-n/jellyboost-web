@@ -18,9 +18,11 @@ import { loadResume } from './sections/resume';
 import {
     destroyJellyboostSections,
     JELLYBOOST_DISCOVER_SECTION,
+    JELLYBOOST_LEAVING_SECTION,
     JELLYBOOST_RECOMMENDED_SECTION,
     loadJellyboostDiscover,
     loadJellyboostHome,
+    loadJellyboostLeaving,
     loadJellyboostRecommended,
     withJellyboostSections
 } from 'apps/jellyboost/homesections';
@@ -185,7 +187,10 @@ function loadSection(page, apiClient, user, userSettings, userViews, allSections
         case HomeSectionType.SmallLibraryTiles:
             loadLibraryTiles(elem, userViews, options);
             break;
-        // JELLYBOOST: Discover rows
+        // JELLYBOOST: Discover rows and "Leaving Jellyboost soon"
+        case JELLYBOOST_LEAVING_SECTION:
+            loadJellyboostLeaving(elem);
+            break;
         case JELLYBOOST_RECOMMENDED_SECTION:
             loadJellyboostRecommended(elem);
             break;
