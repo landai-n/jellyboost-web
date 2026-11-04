@@ -3,6 +3,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useApi } from 'hooks/useApi';
 
 import { pruneApi } from './client';
+import { keepForeverStore } from './keepForever';
+import { supportsKeepForever } from './keepForeverStore';
+import type { PruneKeepForeverState } from './types';
 
 export const QUERY_KEY = 'JellyboostPrune';
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -26,10 +29,7 @@ export const useKeepNotice = () => {
     });
 };
 
-const KEEP_FOREVER_TYPES = [ 'Movie', 'Series', 'Season' ];
-
-/** Whether the "Keep forever" button can exist on this kind of item (never on an episode: it follows its season). */
-export const supportsKeepForever = (type: string | null | undefined): boolean => KEEP_FOREVER_TYPES.includes(type ?? '');
+export { supportsKeepForever };
 
 /** Where a title stands with "Keep forever". Errors (no pruning on this server, no such title) simply leave it without data. */
 export const useKeepForeverState = (itemId: string | null | undefined, type: string | null | undefined) => {
@@ -43,10 +43,17 @@ export const useKeepForeverState = (itemId: string | null | undefined, type: str
     });
 };
 
+/** The buttons of the cards and lists learn what the details page just did. */
+const shareWithButtons = (state: PruneKeepForeverState) => {
+    keepForeverStore.apply(state.itemId, { kept: state.kept, inherited: state.inherited }, state.canChange);
+    void keepForeverStore.refresh().catch(() => undefined);
+};
+
 export const useSetKeepForever = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (itemId: string) => pruneApi.setKeepForever(itemId),
+        onSuccess: shareWithButtons,
         onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
     });
 };
@@ -55,6 +62,7 @@ export const useRemoveKeepForever = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (itemId: string) => pruneApi.removeKeepForever(itemId),
+        onSuccess: shareWithButtons,
         onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
     });
 };

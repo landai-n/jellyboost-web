@@ -1,5 +1,5 @@
 import { ArchiveApiError, CAMEL_CASE_JSON, errorMessage, type FetchLike, type Query } from '../archive/api';
-import type { PruneKeepForeverEntry, PruneKeepForeverState, PruneKeepResult, PruneNotice, PruneNotices, PruneRunResult, PrunePreview } from './types';
+import type { PruneKeepForeverEntry, PruneKeepForeverState, PruneKeepForeverStates, PruneKeepResult, PruneNotice, PruneNotices, PruneRunResult, PrunePreview } from './types';
 
 export * from './types';
 
@@ -30,14 +30,19 @@ export function createPruneApi(
     getApi: () => PruneApiTransport | undefined,
     fetchFn: FetchLike = (input, init) => fetch(input, init)
 ) {
-    async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, query?: Query): Promise<T> {
+    async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, query?: Query, body?: unknown): Promise<T> {
         const api = getApi();
         if (!api) throw new ArchiveApiError(401, 'not signed in');
 
         const res = await fetchFn(buildUrl(api.basePath, path, query), {
             method,
             // the server's default JSON is PascalCase; this profile makes it camelCase, as the types expect
-            headers: { Authorization: api.authorizationHeader, Accept: CAMEL_CASE_JSON }
+            headers: {
+                Authorization: api.authorizationHeader,
+                Accept: CAMEL_CASE_JSON,
+                ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
+            },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) })
         });
         if (!res.ok) throw new ArchiveApiError(res.status, errorMessage(await res.text().catch(() => ''), res.status));
 
@@ -53,6 +58,8 @@ export function createPruneApi(
         undoKeep: (id: string) => call<PruneNotice>('DELETE', `Notices/${encodeURIComponent(id)}/Keep`),
         /** Where a movie, series, season or episode stands with "Keep forever". 404: nothing to show (no such title, or no pruning). */
         keepForever: (itemId: string) => call<PruneKeepForeverState>('GET', `KeepForever/${encodeURIComponent(itemId)}`),
+        /** Many titles at once (at most 500): what the buttons of cards and lists read. 404: this server has no such endpoint. */
+        keepForeverStates: (itemIds: string[]) => call<PruneKeepForeverStates>('POST', 'KeepForever/States', undefined, { itemIds }),
         /** 403 not allowed. */
         setKeepForever: (itemId: string) => call<PruneKeepForeverState>('POST', `KeepForever/${encodeURIComponent(itemId)}`),
         /** 403 not allowed; 409 not kept, or only through its series. */

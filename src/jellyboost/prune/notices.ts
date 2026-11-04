@@ -75,7 +75,7 @@ export const canKeepForever = (notice: PruneNotice, userMayKeep: boolean): boole
  */
 export type KeepForeverView = 'hidden' | 'toggle' | 'label';
 
-export function keepForeverView(state: PruneKeepForeverState | undefined): KeepForeverView {
+export function keepForeverView(state: Pick<PruneKeepForeverState, 'canChange' | 'kept' | 'inherited'> | undefined): KeepForeverView {
     if (!state) return 'hidden';
     // a season kept through its series is released with the series, so it only reads
     if (state.canChange && !(state.kept && state.inherited)) return 'toggle';

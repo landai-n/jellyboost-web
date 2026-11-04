@@ -2267,6 +2267,7 @@
     "JellyboostKeepForever": "Keep forever",
     "JellyboostKeptForever": "Kept forever",
     "JellyboostKeptForeverWithSeries": "Kept forever with its series",
+    "JellyboostStopKeepingForever": "Stop keeping forever",
     "JellyboostKeepForeverDone": "{0} will never be removed.",
     "JellyboostKeepForeverFailed": "Could not keep this title forever. Please try again.",
     "JellyboostKeptForeverTitle": "Kept forever",

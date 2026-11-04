@@ -7,6 +7,7 @@ import '../../elements/emby-button/paper-icon-button-light';
 import 'material-design-icons-iconfont';
 import '../../elements/emby-button/emby-button';
 import './userdatabuttons.scss';
+import { keepForeverButtonHtml } from 'apps/jellyboost/keepforever/buttonHtml'; // JELLYBOOST: keep forever
 
 const userDataMethods = {
     markPlayed: markPlayed,
@@ -124,6 +125,8 @@ function getIconsHtml(options) {
         classes.buttonCssClass += ' btnUserData';
         html += getUserDataButtonHtml('markFavorite', itemId, serverId, 'favorite', tooltipFavorite, style, classes);
     }
+
+    html += keepForeverButtonHtml(item, 'autoSize' + (style === 'fab' ? ' fab' : '') + (cssClass ? ' ' + cssClass : ''), iconCssClass); // JELLYBOOST: keep forever
 
     return html;
 }

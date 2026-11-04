@@ -8,6 +8,7 @@ import PlaylistAddIconButton from '../../common/PlaylistAddIconButton';
 import InfoIconButton from '../../common/InfoIconButton';
 import RightIconButtons from '../../common/RightIconButtons';
 import MoreVertIconButton from '../../common/MoreVertIconButton';
+import KeepForeverIconButton from 'apps/jellyboost/keepforever/KeepForeverIconButton'; // JELLYBOOST: keep forever
 
 import type { ItemDto } from 'types/base/models/item-dto';
 import type { ListOptions } from 'types/listOptions';
@@ -72,6 +73,10 @@ const ListViewUserDataButtons: FC<ListViewUserDataButtonsProps> = ({
                             isFavorite={IsFavorite}
                             itemId={item.Id}
                         />
+                    )}
+
+                    {listOptions.enableRatingButton !== false && (
+                        <KeepForeverIconButton className='listItemButton' itemId={item.Id} itemType={item.Type} /> // JELLYBOOST: keep forever
                     )}
                 </>
             )}
