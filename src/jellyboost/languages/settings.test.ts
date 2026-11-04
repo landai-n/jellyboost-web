@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
     applyTrackLanguageOffer,
+    initialUnderstood,
     libraryLanguageNames,
     metadataLanguageOptions,
     readUnderstood,
@@ -40,6 +41,12 @@ describe('languages settings', () => {
         const codes = Array.from(document.querySelectorAll('.chkUnderstoodLanguage')).map(e => e.getAttribute('data-lang'));
         expect(codes).toEqual([ 'fr', 'en', 'de' ]);
         expect(readUnderstood(document.body)).toEqual([ 'fr', 'en' ]);
+    });
+
+    it('ticks the interface language when no language is understood yet', () => {
+        expect(initialUnderstood([], 'fr-FR', cultures)).toEqual([ 'fr' ]);
+        expect(initialUnderstood([ 'en' ], 'fr', cultures)).toEqual([ 'en' ]);
+        expect(initialUnderstood([], 'ja', cultures)).toEqual([]);
     });
 
     it('names the library languages', () => {

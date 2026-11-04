@@ -25,6 +25,7 @@ import confirm from '../confirm/confirm';
 import {
     applyTrackLanguageOffer,
     getUserLanguages,
+    initialUnderstood,
     libraryLanguageNames,
     metadataLanguageOptions,
     readUnderstood,
@@ -168,7 +169,8 @@ function loadLanguages(context, apiClient, userId) {
         const libraryDefault = globalize.translate('JellyboostLibraryDefault', libraryLanguageNames(languages.LibraryLanguages, cultures));
         select.innerHTML = metadataLanguageOptions(cultures, libraryDefault);
         select.value = languages.MetadataLanguage || '';
-        context.querySelector('.jellyboostUnderstoodLanguages').innerHTML = understoodLanguagesHtml(cultures, languages.UnderstoodLanguages);
+        context.querySelector('.jellyboostUnderstoodLanguages').innerHTML = understoodLanguagesHtml(cultures,
+            initialUnderstood(languages.UnderstoodLanguages, globalize.getCurrentLocale(), cultures));
         context.jellyboostLanguages = languages;
         context.jellyboostCultures = allCultures;
 

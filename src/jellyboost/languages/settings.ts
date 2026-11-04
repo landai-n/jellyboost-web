@@ -72,6 +72,13 @@ export function understoodLanguagesHtml(cultures: Culture[], understood: string[
     }).join('');
 }
 
+/** The languages ticked when the list opens: the ones saved, or else the interface language (when the server knows it). */
+export function initialUnderstood(understood: string[], locale: string, cultures: Culture[]): string[] {
+    if (understood.length) return understood;
+    const ui = (locale || '').split('-')[0].toLowerCase();
+    return cultures.some(c => c.TwoLetterISOLanguageName === ui) ? [ ui ] : [];
+}
+
 /** The languages ticked in the list, in the order shown. */
 export function readUnderstood(container: ParentNode): string[] {
     return Array.from(container.querySelectorAll<HTMLInputElement>('.chkUnderstoodLanguage'))
