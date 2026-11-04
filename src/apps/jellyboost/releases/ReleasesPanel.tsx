@@ -10,6 +10,7 @@ import globalize from 'lib/globalize';
 
 import { describedTier, downloadProgress, hasTiers, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
+import { languageName, listOf, missingFor, type MissingTrack, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
 import type { ReleasesItem, ReleasesWalk } from 'jellyboost/releases/types';
 
 // Written for people who just want to watch: what languages this copy has, whether a better one may exist,
@@ -21,9 +22,38 @@ function languages(item: ReleasesItem, tier: number): string | null {
     return describedTier(item.ladder, tier, dubNone) >= 6 ? null : globalize.translate(tierDescriptionKey(item.ladder, tier, dubNone));
 }
 
-/** What this copy has: a title's own languages, or how many episodes could be better. */
-function currentLine(item: ReleasesItem): string | null {
+const locale = () => globalize.getCurrentLocale() || 'en-US';
+const and = () => globalize.translate('JellyboostReleasesAnd');
+const names = (codes: string[]) => listOf(codes.map(c => languageName(c, locale())), and());
+
+/** "English audio, French subtitles", from the file's real tracks. */
+function tracksLine(tracks: Tracks): string {
+    const parts: string[] = [];
+    if (tracks.audio.length) parts.push(globalize.translate('JellyboostReleasesAudio', names(tracks.audio)));
+    parts.push(tracks.subtitles.length ? globalize.translate('JellyboostReleasesSubtitles', names(tracks.subtitles)) : globalize.translate('JellyboostReleasesNoSubtitles'));
+    return parts.join(', ');
+}
+
+const MISSING_KEYS: Record<MissingTrack, string> = {
+    frenchAudio: 'JellyboostReleasesNeedFrenchAudio',
+    englishSubtitles: 'JellyboostReleasesNeedEnglishSubtitles',
+    frenchSubtitles: 'JellyboostReleasesNeedFrenchSubtitles'
+};
+
+/** "A better version may exist, with English subtitles.": what the best version adds to this file, else the tier's words. */
+function couldHaveLine(item: ReleasesItem, best: number, tracks: Tracks | null): string | null {
+    if (tracks && singleTier(item)) {
+        const missing = missingFor(item.ladder, describedTier(item.ladder, best, noFrenchDub(item)), tracks);
+        if (missing?.length) return globalize.translate('JellyboostReleasesCouldAdd', listOf(missing.map(m => globalize.translate(MISSING_KEYS[m])), and()));
+    }
+    const text = languages(item, best);
+    return text ? globalize.translate('JellyboostReleasesCouldHave', text) : null;
+}
+
+/** What this copy has: the file's real tracks, a title's tier in words, or how many episodes could be better. */
+function currentLine(item: ReleasesItem, tracks: Tracks | null): string | null {
     const single = singleTier(item);
+    if (single && tracks) return globalize.translate('JellyboostReleasesHas', tracksLine(tracks));
     if (single?.effectiveTier != null) {
         const text = languages(item, single.effectiveTier);
         return text ? globalize.translate('JellyboostReleasesHas', text) : globalize.translate('JellyboostReleasesHasLittle');
@@ -55,7 +85,7 @@ function outcome(walk: ReleasesWalk | null, progress: number | null): Outcome | 
     }
 }
 
-const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item }) => {
+const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | null }> = ({ itemId, item, tracks }) => {
     const search = useSearchRelease(itemId);
     const cancel = useCancelRelease(itemId);
     const { mutate: startSearch } = search;
@@ -67,8 +97,8 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item
     const progress = downloadProgress(item);
     const status = outcome(shownWalk(item), progress);
     const best = item.betterTiers[0];
-    const bestText = best == null ? null : languages(item, best);
-    const current = currentLine(item);
+    const bestText = best == null ? null : couldHaveLine(item, best, tracks);
+    const current = currentLine(item, tracks);
     const canImprove = item.summary.canImprove && !!bestText;
 
     // nothing to offer and nothing happening: stay out of the way
@@ -85,7 +115,7 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 {current && <Typography>{current}</Typography>}
                 {canImprove && !running && (
-                    <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostReleasesCouldHave', bestText)}</Typography>
+                    <Typography variant='body2' color='text.secondary'>{bestText}</Typography>
                 )}
 
                 {status && (status.tone !== 'progress' || running) && (
@@ -127,13 +157,13 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item
  * no right to it, arr-releases is not set up or down, nothing is known about the title, or it is already the best:
  * the page never shows an error for it.
  */
-const ReleasesPanel: FC<{ itemId: string }> = ({ itemId }) => {
+const ReleasesPanel: FC<{ itemId: string, streams?: StreamLike[] | null }> = ({ itemId, streams }) => {
     const { data, error } = useReleases(itemId);
 
     if (error && !isUnavailable(error)) console.debug('[Jellyboost] releases unavailable', error);
     if (!hasTiers(data)) return null;
 
-    return <ReleasesBody itemId={itemId} item={data} />;
+    return <ReleasesBody itemId={itemId} item={data} tracks={tracksOf(streams)} />;
 };
 
 export default ReleasesPanel;

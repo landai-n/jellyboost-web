@@ -2105,7 +2105,7 @@
     "JellyboostReleasesStandardTier2": "original and French audio, English subtitles",
     "JellyboostReleasesStandardTier3": "original audio, English and French subtitles",
     "JellyboostReleasesStandardTier4": "original audio, English subtitles",
-    "JellyboostReleasesStandardTier5": "English audio only, no subtitles",
+    "JellyboostReleasesStandardTier5": "English audio, no English subtitles",
     "JellyboostReleasesStandardTier6": "below the lowest tier",
     "JellyboostReleasesFrenchTier1": "French audio, English and French subtitles",
     "JellyboostReleasesFrenchTier2": "French audio, English subtitles",
@@ -2170,5 +2170,13 @@
     "JellyboostReleasesAlmost": "Almost ready…",
     "JellyboostReleasesFound": "Done: the better version is ready.",
     "JellyboostReleasesNotFound": "No better version for now. Your copy is unchanged.",
-    "JellyboostReleasesFailed": "That did not work. Your copy is unchanged; try again later."
+    "JellyboostReleasesFailed": "That did not work. Your copy is unchanged; try again later.",
+    "JellyboostReleasesAudio": "{0} audio",
+    "JellyboostReleasesSubtitles": "{0} subtitles",
+    "JellyboostReleasesNoSubtitles": "no subtitles",
+    "JellyboostReleasesCouldAdd": "A better version may exist, with {0}.",
+    "JellyboostReleasesNeedFrenchAudio": "French audio",
+    "JellyboostReleasesNeedEnglishSubtitles": "English subtitles",
+    "JellyboostReleasesNeedFrenchSubtitles": "French subtitles",
+    "JellyboostReleasesAnd": "and"
 }

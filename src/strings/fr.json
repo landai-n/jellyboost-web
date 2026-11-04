@@ -2305,7 +2305,7 @@
     "JellyboostReleasesStandardTier2": "VO et VF, sous-titres anglais",
     "JellyboostReleasesStandardTier3": "VO, sous-titres anglais et français",
     "JellyboostReleasesStandardTier4": "VO, sous-titres anglais",
-    "JellyboostReleasesStandardTier5": "audio anglais seulement, sans sous-titres",
+    "JellyboostReleasesStandardTier5": "audio anglais, sans sous-titres anglais",
     "JellyboostReleasesStandardTier6": "sous le niveau le plus bas",
     "JellyboostReleasesFrenchTier1": "VF, sous-titres anglais et français",
     "JellyboostReleasesFrenchTier2": "VF, sous-titres anglais",
@@ -2370,5 +2370,13 @@
     "JellyboostReleasesAlmost": "Presque prêt…",
     "JellyboostReleasesFound": "C’est fait : la meilleure version est prête.",
     "JellyboostReleasesNotFound": "Pas de meilleure version pour l’instant. Votre copie n’a pas changé.",
-    "JellyboostReleasesFailed": "Cela n’a pas marché. Votre copie n’a pas changé ; réessayez plus tard."
+    "JellyboostReleasesFailed": "Cela n’a pas marché. Votre copie n’a pas changé ; réessayez plus tard.",
+    "JellyboostReleasesAudio": "audio {0}",
+    "JellyboostReleasesSubtitles": "sous-titres {0}",
+    "JellyboostReleasesNoSubtitles": "sans sous-titres",
+    "JellyboostReleasesCouldAdd": "Une meilleure version existe peut-être, avec {0}.",
+    "JellyboostReleasesNeedFrenchAudio": "la VF",
+    "JellyboostReleasesNeedEnglishSubtitles": "des sous-titres anglais",
+    "JellyboostReleasesNeedFrenchSubtitles": "des sous-titres français",
+    "JellyboostReleasesAnd": "et"
 }
