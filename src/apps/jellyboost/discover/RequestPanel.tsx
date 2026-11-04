@@ -10,6 +10,7 @@ import globalize from 'lib/globalize';
 import { discoverApi } from 'jellyboost/discover/client';
 import { requestLabel } from 'jellyboost/discover/format';
 import type { DiscoverItem, RequestInfo } from 'jellyboost/discover/types';
+import { formatDateTime } from 'jellyboost/locale';
 
 import './discover.scss';
 import SeasonCheckbox, { toggleSeason } from './SeasonCheckbox';
@@ -25,7 +26,7 @@ const HINT_KEYS: Partial<Record<RequestInfo['state'], string>> = {
 function requestedBy(request: RequestInfo): string | null {
     if (!request.requestedAt) return null;
 
-    const when = new Date(request.requestedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+    const when = formatDateTime(request.requestedAt, { day: 'numeric', month: 'long' });
     return request.requestedBy ?
         globalize.translate('JellyboostRqBy', request.requestedBy, when) :
         globalize.translate('JellyboostRqOn', when);

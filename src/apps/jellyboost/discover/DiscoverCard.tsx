@@ -15,6 +15,7 @@ import globalize from 'lib/globalize';
 import { downloadStatusLabel, requestLabel, tmdbImage } from 'jellyboost/discover/format';
 import { type Badge, formatPercent, resolveBadge } from 'jellyboost/discover/status';
 import type { DiscoverItem } from 'jellyboost/discover/types';
+import { uiLocale } from 'jellyboost/locale';
 
 export type DiscoverCardShape = 'portrait' | 'overflowPortrait';
 
@@ -28,7 +29,7 @@ const BADGE_ICON = {
 
 const badgeTitle = (badge: Badge, item: DiscoverItem) => {
     if (badge.kind === 'downloading' || badge.kind === 'stalled') {
-        return `${downloadStatusLabel(item.download?.status ?? 'downloading')} · ${formatPercent(badge.progress ?? 0)}`;
+        return `${downloadStatusLabel(item.download?.status ?? 'downloading')} · ${formatPercent(badge.progress ?? 0, uiLocale())}`;
     }
 
     return globalize.translate({

@@ -15,8 +15,9 @@ import globalize from 'lib/globalize';
 
 import { useKeepForeverList, useRemoveKeepForever } from 'jellyboost/prune/hooks';
 import type { PruneKeepForeverEntry } from 'jellyboost/prune/types';
+import { formatDateTime } from 'jellyboost/locale';
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
+const date = (iso: string | null) => formatDateTime(iso);
 
 const Row: FC<{ entry: PruneKeepForeverEntry, busy: boolean, onRemove: (id: string) => void }> = ({ entry, busy, onRemove }) => {
     const remove = useCallback(() => onRemove(entry.itemId), [ entry.itemId, onRemove ]);

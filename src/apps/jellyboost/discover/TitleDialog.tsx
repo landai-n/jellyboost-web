@@ -14,6 +14,7 @@ import { downloadStatusLabel, tmdbImage } from 'jellyboost/discover/format';
 import { useDetails, useLive } from 'jellyboost/discover/hooks';
 import { formatPercent, isRequestableSeason, itemKey } from 'jellyboost/discover/status';
 import type { DetailsResponse, DiscoverItem, DownloadInfo, ItemStatus, SeasonInfo } from 'jellyboost/discover/types';
+import { uiLocale } from 'jellyboost/locale';
 
 import DownloadPanel from './DownloadPanel';
 import RequestPanel from './RequestPanel';
@@ -30,7 +31,7 @@ const STATUS_KEY: Record<ItemStatus, string> = {
 const seasonNote = (season: SeasonInfo, download: DownloadInfo | null | undefined): string => {
     const parts = season.episodeCount ? [ globalize.translate('JellyboostEpisodes', season.episodeCount) ] : [];
     const entry = download?.entries.find(e => e.seasons.includes(season.seasonNumber));
-    if (entry) parts.push(`${downloadStatusLabel(entry.status)} ${formatPercent(entry.progress)}`);
+    if (entry) parts.push(`${downloadStatusLabel(entry.status)} ${formatPercent(entry.progress, uiLocale())}`);
     else if (season.status !== 'missing') parts.push(globalize.translate(STATUS_KEY[season.status]));
     return parts.join(' · ');
 };

@@ -1,12 +1,14 @@
 import globalize from 'lib/globalize';
 
+import { formatDateTime, uiLocale } from '../locale';
+
 import { formatPercent } from './status';
 import { formatBytesIn } from './units';
 import type { DownloadEntry, MediaType, RequestInfo, RowInfo } from './types';
 
 /** Decimal units, like Radarr and Sonarr show them, in the current UI language: 1.4 GB, 1,4 Go. */
 export function formatBytes(bytes: number, locale?: string): string {
-    return formatBytesIn(bytes, locale ?? globalize.getCurrentLocale());
+    return formatBytesIn(bytes, locale ?? uiLocale());
 }
 
 /** Minutes left until `iso`, rounded; null for a missing or invalid date. */
@@ -30,7 +32,7 @@ export function formatEta(iso: string | null, now = Date.now()): string | null {
 
     const end = new Date(iso!);
     const sameDay = end.toDateString() === new Date(now).toDateString();
-    const at = end.toLocaleString(undefined, sameDay ?
+    const at = formatDateTime(end, sameDay ?
         { hour: '2-digit', minute: '2-digit' } :
         { weekday: 'short', hour: '2-digit', minute: '2-digit' });
     return globalize.translate('JellyboostDlEta', left, at);
@@ -54,7 +56,7 @@ export function downloadStatusLabel(status: string): string {
 
 /** "Downloading · 42 % · 1.2 GB / 2.8 GB · 12 min left · around 14:04" */
 export function downloadLine(entry: DownloadEntry): string {
-    const parts = [ downloadStatusLabel(entry.status), formatPercent(entry.progress) ];
+    const parts = [ downloadStatusLabel(entry.status), formatPercent(entry.progress, uiLocale()) ];
     if (entry.size > 0) parts.push(`${formatBytes(entry.size - entry.sizeLeft)} / ${formatBytes(entry.size)}`);
     const eta = formatEta(entry.eta);
     if (eta) parts.push(eta);
