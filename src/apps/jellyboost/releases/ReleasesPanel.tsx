@@ -1,4 +1,5 @@
-import Alert from '@mui/material/Alert';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import TranslateIcon from '@mui/icons-material/Translate';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -7,27 +8,51 @@ import React, { type FC, useCallback } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { downloadProgress, describedTier, hasTiers, noFrenchDub, shownWalk, singleTier, tierDescriptionKey, tierName, walkLine } from 'jellyboost/releases/format';
+import { describedTier, downloadProgress, hasTiers, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
-import type { ReleasesItem } from 'jellyboost/releases/types';
+import type { ReleasesItem, ReleasesWalk } from 'jellyboost/releases/types';
 
-const tierText = (tier: number) => (tier >= 6 ? globalize.translate(tierName(tier)) : tierName(tier));
+// Written for people who just want to watch: what languages this copy has, whether a better one may exist,
+// one button. No tier numbers, no disks, nothing shown when there is nothing useful to say.
 
-/** "T1 · original audio + French audio, English + French subtitles" */
-function tierLine(item: ReleasesItem, tier: number): string {
+/** "Original audio · English subtitles", or null when the tier has no words (below the lowest). */
+function languages(item: ReleasesItem, tier: number): string | null {
     const dubNone = noFrenchDub(item);
-    const description = describedTier(item.ladder, tier, dubNone) >= 6 ? '' : globalize.translate(tierDescriptionKey(item.ladder, tier, dubNone));
-    return description ? `${tierText(tier)} · ${description}` : tierText(tier);
+    return describedTier(item.ladder, tier, dubNone) >= 6 ? null : globalize.translate(tierDescriptionKey(item.ladder, tier, dubNone));
 }
 
-/** Where the tier of this copy stands: a title's own, or the spread over a season or series. */
-function currentLine(item: ReleasesItem): string {
+/** What this copy has: a title's own languages, or how many episodes could be better. */
+function currentLine(item: ReleasesItem): string | null {
     const single = singleTier(item);
-    if (single?.effectiveTier != null) return tierLine(item, single.effectiveTier);
+    if (single?.effectiveTier != null) {
+        const text = languages(item, single.effectiveTier);
+        return text ? globalize.translate('JellyboostReleasesHas', text) : globalize.translate('JellyboostReleasesHasLittle');
+    }
 
-    const parts = Object.entries(item.summary.byTier).map(([ tier, count ]) => globalize.translate('JellyboostReleasesFilesAtTier', count, tierText(Number(tier))));
-    if (item.summary.unknown > 0) parts.push(globalize.translate('JellyboostReleasesFilesUnknown', item.summary.unknown));
-    return parts.join(' · ');
+    const best = item.betterTiers[0];
+    const improvable = best == null ? 0 : Object.entries(item.summary.byTier).filter(([ tier ]) => Number(tier) > best).reduce((sum, [ , count ]) => sum + count, 0);
+    return improvable > 0 ? globalize.translate('JellyboostReleasesEpisodes', improvable, item.summary.known) : null;
+}
+
+type Outcome = { tone: 'progress' | 'good' | 'neutral', key: string, args: number[] };
+
+/** The search, in everyday words. Finished searches that changed nothing still say so: the person asked. */
+function outcome(walk: ReleasesWalk | null, progress: number | null): Outcome | null {
+    if (!walk) return null;
+    switch (walk.status) {
+        case 'queued':
+        case 'searching': return { tone: 'progress', key: 'JellyboostReleasesLooking', args: [] };
+        case 'downloading': return { tone: 'progress', key: 'JellyboostReleasesDownloading', args: [ progress ?? Math.round(walk.progress ?? 0) ] };
+        case 'verifying':
+        case 'importing': return { tone: 'progress', key: 'JellyboostReleasesAlmost', args: [] };
+        case 'done':
+        case 'exhausted':
+            return walk.startTier != null && walk.currentTier != null && walk.currentTier < walk.startTier ?
+                { tone: 'good', key: 'JellyboostReleasesFound', args: [] } :
+                { tone: 'neutral', key: 'JellyboostReleasesNotFound', args: [] };
+        case 'cancelled': return null;
+        default: return { tone: 'neutral', key: 'JellyboostReleasesFailed', args: [] };
+    }
 }
 
 const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item }) => {
@@ -37,76 +62,70 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem }> = ({ itemId, item
     const { mutate: stopSearch } = cancel;
     const onSearch = useCallback(() => startSearch(), [ startSearch ]);
     const onCancel = useCallback(() => stopSearch(), [ stopSearch ]);
-    const running = item.summary.activeWalks > 0;
-    const walk = shownWalk(item);
-    const line = walk && (running || walk.status !== 'cancelled') ? walkLine(walk) : null;
+
+    const running = item.summary.activeWalks > 0 || search.isPending;
     const progress = downloadProgress(item);
-    const archived = item.archivedCount > 0;
-    const failure = search.error ?? cancel.error;
+    const status = outcome(shownWalk(item), progress);
+    const best = item.betterTiers[0];
+    const bestText = best == null ? null : languages(item, best);
+    const current = currentLine(item);
+    const canImprove = item.summary.canImprove && !!bestText;
+
+    // nothing to offer and nothing happening: stay out of the way
+    if (!canImprove && !running && status?.tone !== 'good') return null;
 
     return (
-        <Box className='jellyboost-releases' sx={{ my: 2, maxWidth: '40em' }}>
-            <Typography variant='h3' sx={{ fontSize: '1.1em', mb: 0.5 }}>
-                {globalize.translate('JellyboostReleasesTitle')}
-            </Typography>
-            <Typography>{globalize.translate('JellyboostReleasesCurrent', currentLine(item))}</Typography>
-            {archived && item.source === 'snapshot' && (
-                <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostReleasesFromArchive')}</Typography>
-            )}
-            {item.summary.canImprove ? (
-                <>
-                    <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-                        {globalize.translate('JellyboostReleasesBetter')}
+        <Box
+            className='jellyboost-releases'
+            sx={{ my: 2, p: 1.5, maxWidth: '36em', display: 'flex', gap: 1.5, alignItems: 'flex-start', borderRadius: 2, border: 1, borderColor: 'divider' }}
+        >
+            {status?.tone === 'good' ?
+                <CheckCircleOutlineIcon color='success' sx={{ mt: 0.25 }} /> :
+                <TranslateIcon sx={{ mt: 0.25, opacity: 0.7 }} />}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+                {current && <Typography>{current}</Typography>}
+                {canImprove && !running && (
+                    <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostReleasesCouldHave', bestText)}</Typography>
+                )}
+
+                {status && (status.tone !== 'progress' || running) && (
+                    <Typography variant='body2' sx={{ mt: 0.75 }} color={status.tone === 'good' ? 'success.main' : undefined}>
+                        {globalize.translate(status.key, ...status.args)}
                     </Typography>
-                    <Box component='ul' sx={{ m: 0, pl: 3 }}>
-                        {item.betterTiers.map(tier => (
-                            <li key={tier}><Typography variant='body2'>{tierLine(item, tier)}</Typography></li>
-                        ))}
-                    </Box>
-                </>
-            ) : (
-                <Typography variant='body2' color='text.secondary' sx={{ mt: 0.5 }}>
-                    {globalize.translate(item.summary.known > 0 && item.summary.unknown === 0 ? 'JellyboostReleasesBest' : 'JellyboostReleasesUnknown')}
-                </Typography>
-            )}
+                )}
+                {running && (
+                    <LinearProgress variant={progress === null ? 'indeterminate' : 'determinate'} value={progress ?? undefined} sx={{ mt: 0.75, borderRadius: 1 }} />
+                )}
+                {(search.error ?? cancel.error) && (
+                    <Typography variant='body2' sx={{ mt: 0.75 }}>{globalize.translate('JellyboostReleasesFailed')}</Typography>
+                )}
 
-            {line && (
-                <Box sx={{ mt: 1 }}>
-                    <Typography variant='body2'>{globalize.translate(line.key, ...line.args)}</Typography>
-                    {running && <LinearProgress variant={progress === null ? 'indeterminate' : 'determinate'} value={progress ?? undefined} sx={{ mt: 0.5 }} />}
-                </Box>
-            )}
-            {failure && <Alert severity='error' sx={{ mt: 1 }}>{failure.message}</Alert>}
-
-            {(item.summary.canImprove || running) && (
-                <Box sx={{ mt: 1.5, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                    <Button
-                        variant='contained'
-                        disabled={running || search.isPending}
-                        onClick={onSearch}
-                    >
-                        {globalize.translate(running ? 'JellyboostReleasesSearching' : 'JellyboostReleasesSearch')}
-                    </Button>
-                    {running && (
-                        <Button variant='outlined' color='inherit' disabled={cancel.isPending} onClick={onCancel}>
-                            {globalize.translate('ButtonCancel')}
+                <Box sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {canImprove && !running && (
+                        <Button variant='contained' size='small' onClick={onSearch}>
+                            {globalize.translate('JellyboostReleasesSearch')}
                         </Button>
                     )}
+                    {running && (
+                        <Button size='small' color='inherit' disabled={cancel.isPending} onClick={onCancel}>
+                            {globalize.translate('JellyboostReleasesStop')}
+                        </Button>
+                    )}
+                    {(canImprove || running) && (
+                        <Typography variant='caption' color='text.secondary'>
+                            {globalize.translate(running ? 'JellyboostReleasesKeepWatching' : 'JellyboostReleasesNoRisk')}
+                        </Typography>
+                    )}
                 </Box>
-            )}
-            {item.summary.canImprove && (
-                <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mt: 0.5 }}>
-                    {globalize.translate('JellyboostReleasesSafe')}
-                </Typography>
-            )}
+            </Box>
         </Box>
     );
 };
 
 /**
- * "Better version" on the details page of a movie, episode, season or series: the quality tier of the copy,
- * the better tiers that exist and a button to search for one. Renders nothing when the user has no right to
- * it, arr-releases is not set up or down, or nothing is known about the title: the page never shows an error for it.
+ * "Better version" on the details page of a movie, episode, season or series. Renders nothing when the user has
+ * no right to it, arr-releases is not set up or down, nothing is known about the title, or it is already the best:
+ * the page never shows an error for it.
  */
 const ReleasesPanel: FC<{ itemId: string }> = ({ itemId }) => {
     const { data, error } = useReleases(itemId);
