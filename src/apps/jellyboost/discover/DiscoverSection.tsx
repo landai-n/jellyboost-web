@@ -35,7 +35,8 @@ const DiscoverSection: FC<PropsWithChildren<DiscoverSectionProps>> = ({ title, u
             )}
             {subtitle && <span className='dscv-sub'>{subtitle}</span>}
         </div>
-        <Scroller>
+        {/* the wheel and trackpad scroll the row, as on jellyfin-web's own rows (emby-scroller's data-mousewheel defaults on, Scroller's off) */}
+        <Scroller isMouseWheelEnabled>
             <ItemsContainer
                 className='scrollSlider'
                 isContextMenuEnabled={false}
