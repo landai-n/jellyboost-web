@@ -1,5 +1,5 @@
 import { pascalKeys } from '../discover/config';
-import type { ArchiveConfiguration } from './types';
+import type { ArchiveConfiguration, PolicyMode } from './types';
 
 /** The named server configuration (`GET`/`POST /System/Configuration/jellyboost-archive`). */
 export const CONFIG_KEY = 'jellyboost-archive';
@@ -11,7 +11,12 @@ export const DEFAULT_CONFIG: ArchiveConfiguration = {
     StsFreeSpaceMarginGB: 20,
     LtsDeleteWindowStartHour: -1,
     LtsDeleteWindowEndHour: -1,
-    PrewarmMB: 4
+    PrewarmMB: 4,
+    PolicyEnabled: false,
+    PolicyMinAgeDays: 90,
+    PolicyUnplayedDays: 60,
+    PolicyMode: 'all',
+    PolicyTargetFreePercent: 20
 };
 
 export type NumberKey = {
@@ -35,6 +40,13 @@ export const NUMBER_FIELDS: readonly NumberField[] = [
     { key: 'PrewarmMB', min: 0, max: 1024, label: 'JellyboostArchiveCfgPrewarm' }
 ];
 
+/** The automatic archiving policy's numbers; they apply without a restart. */
+export const POLICY_NUMBER_FIELDS: readonly NumberField[] = [
+    { key: 'PolicyMinAgeDays', min: 0, max: 36_500, label: 'JellyboostArchivePolicyMinAge' },
+    { key: 'PolicyUnplayedDays', min: 0, max: 36_500, label: 'JellyboostArchivePolicyUnplayed' },
+    { key: 'PolicyTargetFreePercent', min: 1, max: 99, label: 'JellyboostArchivePolicyTargetFree' }
+];
+
 /** Numbers are edited as text, so that a field can be empty while typing. */
 export interface ConfigForm {
     Enabled: boolean
@@ -44,6 +56,11 @@ export interface ConfigForm {
     LtsDeleteWindowStartHour: string
     LtsDeleteWindowEndHour: string
     PrewarmMB: string
+    PolicyEnabled: boolean
+    PolicyMinAgeDays: string
+    PolicyUnplayedDays: string
+    PolicyMode: PolicyMode
+    PolicyTargetFreePercent: string
 }
 
 /** What the server sent, over the defaults. */
@@ -59,7 +76,12 @@ export function toForm(config: ArchiveConfiguration): ConfigForm {
         StsFreeSpaceMarginGB: String(config.StsFreeSpaceMarginGB),
         LtsDeleteWindowStartHour: String(config.LtsDeleteWindowStartHour),
         LtsDeleteWindowEndHour: String(config.LtsDeleteWindowEndHour),
-        PrewarmMB: String(config.PrewarmMB)
+        PrewarmMB: String(config.PrewarmMB),
+        PolicyEnabled: config.PolicyEnabled === true,
+        PolicyMinAgeDays: String(config.PolicyMinAgeDays),
+        PolicyUnplayedDays: String(config.PolicyUnplayedDays),
+        PolicyMode: config.PolicyMode === 'untilFree' ? 'untilFree' : 'all',
+        PolicyTargetFreePercent: String(config.PolicyTargetFreePercent)
     };
 }
 
@@ -77,6 +99,13 @@ export function validate(form: ConfigForm): ConfigErrors {
     for (const field of NUMBER_FIELDS) {
         const n = parseWhole(form[field.key]);
         if (n === null || n < field.min || n > field.max) errors[field.key] = errors[field.key] ?? 'range';
+    }
+
+    for (const field of POLICY_NUMBER_FIELDS) {
+        // the target only matters (and is only shown) in until-free mode
+        if (field.key === 'PolicyTargetFreePercent' && form.PolicyMode !== 'untilFree') continue;
+        const n = parseWhole(form[field.key]);
+        if (n === null || n < field.min || n > field.max) errors[field.key] = 'range';
     }
 
     // a daily window needs both ends (and -1 on both means "no window")
@@ -99,9 +128,11 @@ export function toPayload(latest: Record<string, unknown>, form: ConfigForm): Re
     const payload: Record<string, unknown> = {
         ...latest,
         Enabled: form.Enabled,
-        LtsRoot: form.LtsRoot.trim()
+        LtsRoot: form.LtsRoot.trim(),
+        PolicyEnabled: form.PolicyEnabled,
+        PolicyMode: form.PolicyMode
     };
-    for (const field of NUMBER_FIELDS) {
+    for (const field of [ ...NUMBER_FIELDS, ...POLICY_NUMBER_FIELDS ]) {
         const n = parseWhole(form[field.key]);
         if (n !== null) payload[field.key] = n;
     }

@@ -40,4 +40,30 @@ describe('archive config', () => {
         expect(needsRestart(saved, { ...toForm(saved), Enabled: false })).toBe(true);
         expect(needsRestart(saved, { ...toForm(saved), PrewarmMB: '8' })).toBe(false);
     });
+
+    it('has the policy off by default, and old configs without it still read', () => {
+        const c = readConfig({ Enabled: true, LtsRoot: '/lts', PrewarmMB: 8 });
+        expect(c).toMatchObject({ PolicyEnabled: false, PolicyMinAgeDays: 90, PolicyUnplayedDays: 60, PolicyMode: 'all', PolicyTargetFreePercent: 20 });
+        expect(toForm(c)).toMatchObject({ PolicyEnabled: false, PolicyMinAgeDays: '90', PolicyUnplayedDays: '60', PolicyMode: 'all', PolicyTargetFreePercent: '20' });
+        expect(toForm(readConfig({ PolicyMode: 'nonsense' })).PolicyMode).toBe('all');
+    });
+
+    it('validates the policy numbers; the target only in until-free mode', () => {
+        const form = toForm(readConfig({}));
+        expect(validate({ ...form, PolicyMinAgeDays: '-1' }).PolicyMinAgeDays).toBe('range');
+        expect(validate({ ...form, PolicyUnplayedDays: '' }).PolicyUnplayedDays).toBe('range');
+        expect(validate({ ...form, PolicyTargetFreePercent: '500' }).PolicyTargetFreePercent).toBeUndefined();
+        expect(validate({ ...form, PolicyMode: 'untilFree', PolicyTargetFreePercent: '100' }).PolicyTargetFreePercent).toBe('range');
+        expect(validate({ ...form, PolicyMode: 'untilFree', PolicyTargetFreePercent: '0' }).PolicyTargetFreePercent).toBe('range');
+        expect(isValid(validate({ ...form, PolicyMode: 'untilFree', PolicyTargetFreePercent: '15' }))).toBe(true);
+    });
+
+    it('saves the policy settings over the latest config, without asking for a restart', () => {
+        const saved = readConfig({ Enabled: true, LtsRoot: '/a' });
+        const form = { ...toForm(saved), PolicyEnabled: true, PolicyMinAgeDays: '120', PolicyMode: 'untilFree' as const, PolicyTargetFreePercent: '25' };
+        expect(toPayload({ Future: 1 }, form)).toMatchObject({
+            Future: 1, PolicyEnabled: true, PolicyMinAgeDays: 120, PolicyUnplayedDays: 60, PolicyMode: 'untilFree', PolicyTargetFreePercent: 25
+        });
+        expect(needsRestart(saved, form)).toBe(false);
+    });
 });

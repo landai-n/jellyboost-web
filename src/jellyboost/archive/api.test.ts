@@ -43,6 +43,23 @@ describe('archive API', () => {
         expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Jobs?state=failed&startIndex=50&limit=25');
     });
 
+    it('policy preview GETs with the excluded flag only when asked, and run POSTs', async () => {
+        const { api, last } = setup({ body: '{"candidates":[],"totalBytes":0}' });
+        await expect(api.policyPreview(false)).resolves.toMatchObject({ totalBytes: 0 });
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Policy/Preview');
+        expect(last().init.method).toBe('GET');
+        await api.policyPreview(true);
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Policy/Preview?includeExcluded=true');
+        await api.runPolicy();
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Policy/Run');
+        expect(last().init.method).toBe('POST');
+    });
+
+    it('policy run surfaces the 409 of a disabled policy', async () => {
+        const { api } = setup({ status: 409, body: '"The archiving policy is not enabled."' });
+        await expect(api.runPolicy()).rejects.toMatchObject({ status: 409, message: 'The archiving policy is not enabled.' });
+    });
+
     it('archive and restore POST with an optional resolution', async () => {
         const { api, last } = setup({ body: '{"queued":1}' });
         await expect(api.archive('i1')).resolves.toMatchObject({ queued: 1 });

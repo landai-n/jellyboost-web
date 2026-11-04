@@ -4,11 +4,13 @@ import {
     addSample,
     allowedActions,
     canCancel,
+    daysSince,
     diskLevel,
     etaSeconds,
     formatDuration,
     jobFraction,
     jobKind,
+    lastActivity,
     marginPosition,
     movingFiles,
     needsConfirmation,
@@ -114,5 +116,24 @@ describe('jobs', () => {
         expect(allowedActions('LTS')).toEqual({ archive: false, restore: true });
         expect(allowedActions('MIXED')).toEqual({ archive: true, restore: true });
         expect(allowedActions('MOVING')).toEqual({ archive: false, restore: false });
+    });
+});
+
+describe('policy preview', () => {
+    const now = Date.parse('2026-06-10T12:00:00Z');
+
+    it('counts whole days, null without a date', () => {
+        expect(daysSince('2026-06-07T12:00:00Z', now)).toBe(3);
+        expect(daysSince('2026-06-10T11:00:00Z', now)).toBe(0);
+        expect(daysSince('2026-06-11T12:00:00Z', now)).toBe(0);
+        expect(daysSince(null, now)).toBeNull();
+        expect(daysSince('nope', now)).toBeNull();
+    });
+
+    it('takes the latest of the last play and the last read from the archive', () => {
+        expect(lastActivity({ lastPlayedAt: null, lastAccessAt: null })).toBeNull();
+        expect(lastActivity({ lastPlayedAt: '2026-01-01T00:00:00Z', lastAccessAt: null })).toBe('2026-01-01T00:00:00Z');
+        expect(lastActivity({ lastPlayedAt: '2026-01-01T00:00:00Z', lastAccessAt: '2026-03-01T00:00:00Z' })).toBe('2026-03-01T00:00:00Z');
+        expect(lastActivity({ lastPlayedAt: '2026-05-01T00:00:00Z', lastAccessAt: '2026-03-01T00:00:00Z' })).toBe('2026-05-01T00:00:00Z');
     });
 });

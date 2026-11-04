@@ -1,4 +1,4 @@
-import type { ArchiveJob, FileTierState, JobState, TierSummary } from './types';
+import type { ArchiveJob, FileTierState, JobState, PolicyItem, TierSummary } from './types';
 
 /** Used space of a volume as a share of its size, 0..1. */
 export function usedFraction(totalBytes: number, freeBytes: number): number {
@@ -130,3 +130,17 @@ export function needsConfirmation(type: string, fileCount: number): boolean {
 
 /** The `types` an item picker looks for. */
 export const PICKER_TYPES = [ 'Movie', 'Series', 'Season' ] as const;
+
+/** Whole days from `iso` to `now`; null for a missing or invalid date. */
+export function daysSince(iso: string | null, now = Date.now()): number | null {
+    if (!iso) return null;
+    const t = new Date(iso).getTime();
+    return Number.isNaN(t) ? null : Math.max(0, Math.floor((now - t) / 86_400_000));
+}
+
+/** The latest of the dates that count as "somebody used it" (a play, a read from the archive); null if none. */
+export function lastActivity(item: Pick<PolicyItem, 'lastPlayedAt' | 'lastAccessAt'>): string | null {
+    const times = [ item.lastPlayedAt, item.lastAccessAt ].filter((d): d is string => !!d && !Number.isNaN(new Date(d).getTime()));
+    if (!times.length) return null;
+    return [ ...times ].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+}

@@ -5,7 +5,9 @@ import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormHelperText from '@mui/material/FormHelperText';
+import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import React, { type ChangeEvent, type FC, type FormEvent, useCallback, useState } from 'react';
@@ -21,6 +23,7 @@ import {
     isValid,
     needsRestart,
     NUMBER_FIELDS,
+    POLICY_NUMBER_FIELDS,
     readConfig,
     toForm,
     toPayload,
@@ -55,6 +58,7 @@ export const SettingsSection: FC<Props> = ({ raw }) => {
     const onText = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         setField({ [e.target.name]: e.target.value });
     }, [ setField ]);
+    const onPolicyEnabled = useCallback((e: ChangeEvent<HTMLInputElement>) => setField({ PolicyEnabled: e.target.checked }), [ setField ]);
     const onEnabled = useCallback((e: ChangeEvent<HTMLInputElement>) => setField({ Enabled: e.target.checked }), [ setField ]);
 
     const save = useMutation({
@@ -113,6 +117,39 @@ export const SettingsSection: FC<Props> = ({ raw }) => {
                         slotProps={{ htmlInput: { min: field.min, max: field.max, step: 1 } }}
                     />
                 ))}
+
+                <Typography variant='h3' sx={{ pt: 1 }}>{globalize.translate('JellyboostArchivePolicySettings')}</Typography>
+                <Box>
+                    <FormControlLabel
+                        label={globalize.translate('JellyboostArchiveCfgPolicyEnabled')}
+                        control={<Checkbox checked={form.PolicyEnabled} onChange={onPolicyEnabled} />}
+                    />
+                    <FormHelperText sx={{ ml: 4 }}>{globalize.translate('JellyboostArchiveCfgPolicyEnabledHelp')}</FormHelperText>
+                </Box>
+                {POLICY_NUMBER_FIELDS.filter(field => field.key !== 'PolicyTargetFreePercent' || form.PolicyMode === 'untilFree').map(field => (
+                    <TextField
+                        key={field.key}
+                        name={field.key}
+                        type='number'
+                        value={form[field.key]}
+                        onChange={onText}
+                        label={globalize.translate(field.label)}
+                        helperText={errorText(showErrors[field.key], field.min, field.max) ?? globalize.translate(`${field.label}Help`)}
+                        error={!!showErrors[field.key]}
+                        slotProps={{ htmlInput: { min: field.min, max: field.max, step: 1 } }}
+                    />
+                ))}
+                <TextField
+                    select
+                    name='PolicyMode'
+                    value={form.PolicyMode}
+                    onChange={onText}
+                    label={globalize.translate('JellyboostArchivePolicyMode')}
+                    helperText={globalize.translate('JellyboostArchivePolicyModeHelp')}
+                >
+                    <MenuItem value='all'>{globalize.translate('JellyboostArchivePolicyModeAll')}</MenuItem>
+                    <MenuItem value='untilFree'>{globalize.translate('JellyboostArchivePolicyModeUntilFree')}</MenuItem>
+                </TextField>
 
                 {(pendingRestart || restart) && <Alert severity='warning'>{globalize.translate('JellyboostArchiveRestartRequired')}</Alert>}
                 {save.isSuccess && <Alert severity='success'>{globalize.translate('SettingsSaved')}</Alert>}

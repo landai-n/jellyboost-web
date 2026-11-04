@@ -33,6 +33,23 @@ export const useItemTier = (itemId: string | null) => useQuery({
     refetchIntervalInBackground: false
 });
 
+/** The dry run of the policy. Not polled: it reads the whole library; refetch on demand. */
+export const usePolicyPreview = (includeExcluded: boolean) => useQuery({
+    queryKey: [ QUERY_KEY, 'policy', includeExcluded ],
+    queryFn: () => archiveApi.policyPreview(includeExcluded),
+    staleTime: 60_000,
+    placeholderData: keepPreviousData
+});
+
+/** Runs the policy now (when it is enabled). */
+export const useRunPolicy = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => archiveApi.runPolicy(),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
+    });
+};
+
 export const useCancelJob = () => {
     const queryClient = useQueryClient();
     return useMutation({
