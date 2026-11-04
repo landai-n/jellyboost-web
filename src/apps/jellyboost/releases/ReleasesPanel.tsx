@@ -4,10 +4,14 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
+import { useQuery } from '@tanstack/react-query';
 import React, { type FC, useCallback } from 'react';
 
+import { useApi } from 'hooks/useApi';
+import { getUserLanguages, type LanguagesApiClient } from 'jellyboost/languages/settings';
 import globalize from 'lib/globalize';
 
+import { forYou, personLanguages } from 'jellyboost/releases/forYou';
 import { describedTier, downloadProgress, hasTiers, isPreparing, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
 import { languageName, listOf, missingFor, type MissingTrack, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
@@ -64,6 +68,37 @@ function currentLine(item: ReleasesItem, tracks: Tracks | null): string | null {
     return improvable > 0 ? globalize.translate('JellyboostReleasesEpisodes', improvable, item.summary.known) : null;
 }
 
+/** The languages of the person looking: understood languages, else audio, subtitle or metadata language. */
+function usePersonLanguages(): string[] {
+    const { user, __legacyApiClient__: apiClient } = useApi();
+    const userId = user?.Id;
+    const { data, isPending } = useQuery({
+        queryKey: [ 'JellyboostUserLanguages', userId ],
+        queryFn: () => getUserLanguages(apiClient as unknown as LanguagesApiClient, userId!),
+        enabled: !!userId && !!apiClient,
+        retry: false,
+        staleTime: 5 * 60_000
+    });
+    // the understood languages come first: wait for them rather than show a line from the fallbacks that then changes
+    if (!user || (isPending && !!apiClient)) return [];
+    return personLanguages({
+        understood: data?.UnderstoodLanguages,
+        audioPreference: user.Configuration?.AudioLanguagePreference,
+        subtitlePreference: user.Configuration?.SubtitleLanguagePreference,
+        metadataLanguage: data?.MetadataLanguage
+    });
+}
+
+/** "For you: French audio", or "Nothing in your language yet", for the person looking; null when unknown. */
+function forYouLine(item: ReleasesItem, tracks: Tracks | null, personal: string[]): string | null {
+    if (!tracks || !singleTier(item)) return null;
+    const fit = forYou(tracks, personal);
+    if (!fit) return null;
+    if (fit.kind === 'nothing') return globalize.translate('JellyboostReleasesForYouNothing');
+    const name = languageName(fit.language, locale());
+    return globalize.translate(fit.kind === 'audio' ? 'JellyboostReleasesForYouAudio' : 'JellyboostReleasesForYouSubtitles', name);
+}
+
 type Outcome = { tone: 'progress' | 'good' | 'neutral', key: string, args: number[] };
 
 /** The search, in everyday words. Finished searches that changed nothing still say so: the person asked. */
@@ -88,6 +123,7 @@ function outcome(walk: ReleasesWalk | null, progress: number | null): Outcome | 
 const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | null }> = ({ itemId, item, tracks }) => {
     const search = useSearchRelease(itemId);
     const cancel = useCancelRelease(itemId);
+    const spoken = usePersonLanguages();
     const { mutate: startSearch } = search;
     const { mutate: stopSearch } = cancel;
     const onSearch = useCallback(() => startSearch(), [ startSearch ]);
@@ -100,6 +136,7 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
     const best = item.betterTiers[0];
     const bestText = best == null ? null : couldHaveLine(item, best, tracks);
     const current = currentLine(item, tracks);
+    const personal = forYouLine(item, tracks, spoken);
     const canImprove = item.summary.canImprove && !!bestText;
 
     // nothing to offer and nothing happening: stay out of the way
@@ -115,6 +152,7 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
                 <TranslateIcon sx={{ mt: 0.25, opacity: 0.7 }} />}
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 {current && <Typography>{current}</Typography>}
+                {personal && <Typography variant='body2'>{personal}</Typography>}
                 {canImprove && !running && (
                     <Typography variant='body2' color='text.secondary'>{bestText}</Typography>
                 )}

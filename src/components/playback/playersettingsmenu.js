@@ -3,6 +3,7 @@ import { playbackManager } from '../playback/playbackmanager';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import qualityoptions from '../qualityOptions';
+import { canReportOutOfSync } from 'jellyboost/releases/outOfSync'; // JELLYBOOST: out of sync
 
 function showQualityMenu(player, btn) {
     const videoStream = playbackManager.currentMediaSource(player).MediaStreams.filter(function (stream) {
@@ -240,6 +241,15 @@ function showWithUser(options, player, user) {
         });
     }
 
+    // JELLYBOOST: out of sync - put back a subtitle or dub Jellyboost added to this file
+    if (options.mediaType === 'Video' && canReportOutOfSync(playbackManager.currentItem(player))) {
+        menuItems.push({
+            name: globalize.translate('JellyboostOutOfSync'),
+            id: 'jellyboostoutofsync',
+            asideText: null
+        });
+    }
+
     return actionsheet.show({
         items: menuItems,
         positionTo: options.positionTo
@@ -282,6 +292,8 @@ function handleSelectedOption(id, options, player) {
                 options.onOption('suboffset');
             }
             return Promise.resolve();
+        case 'jellyboostoutofsync': // JELLYBOOST: out of sync
+            return import('jellyboost/releases/outOfSyncAction').then(({ confirmOutOfSync }) => confirmOutOfSync(playbackManager.currentItem(player)));
         default:
             break;
     }

@@ -53,6 +53,15 @@ describe('releases API', () => {
         expect(last().init.method).toBe('DELETE');
     });
 
+    it('outOfSync POSTs the OutOfSync resource, with the kind when given', async () => {
+        const { api, last } = setup({ body: '{"reverted":[{"kind":"subs","status":"reverted"}]}' });
+        await expect(api.outOfSync('i1')).resolves.toMatchObject({ reverted: [{ kind: 'subs' }] });
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Releases/i1/OutOfSync');
+        expect(last().init.method).toBe('POST');
+        await api.outOfSync('i1', 'dub');
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Releases/i1/OutOfSync?kind=dub');
+    });
+
     it('turns an error answer into a ReleasesApiError with status and reason', async () => {
         const { api } = setup({ status: 503, body: '{"reason":"unreachable","message":"arr-releases cannot be reached."}' });
         const error = await api.get('i1').catch((e: unknown) => e);

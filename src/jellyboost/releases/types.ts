@@ -77,5 +77,19 @@ export interface ReleasesCancelResult {
     cancelled: number
 }
 
+/** One thing "Out of sync" put back. */
+export interface ReleasesReverted {
+    /** subs: the added subtitle file was deleted; dub: the file from before the merge is being put back */
+    kind: 'subs' | 'dub' | string
+    /** english or french */
+    language?: string | null
+    /** reverted, reverting, no-backup or dry-run */
+    status: string
+}
+
+export interface ReleasesRevertResult {
+    reverted: ReleasesReverted[]
+}
+
 /** The server's reason codes of a failed request. */
-export type ReleasesReason = 'not-configured' | 'unreachable' | 'unauthorized' | 'not-found' | 'bad-request' | 'already-best' | 'no-files';
+export type ReleasesReason = 'not-configured' | 'unreachable' | 'unauthorized' | 'not-found' | 'bad-request' | 'already-best' | 'no-files' | 'nothing-to-undo';
