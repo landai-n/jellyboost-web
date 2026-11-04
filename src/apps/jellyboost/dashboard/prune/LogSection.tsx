@@ -16,8 +16,9 @@ import { formatBytes } from 'jellyboost/discover/format';
 import { reasonKey, stateKey } from 'jellyboost/prune/labels';
 import { displayNames } from 'jellyboost/prune/notices';
 import { usePruneLog } from 'jellyboost/prune/hooks';
+import { formatDateTime } from 'jellyboost/locale';
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
+const date = (iso: string | null) => formatDateTime(iso);
 
 /** The audit log: what was removed, kept or withdrawn, when, by whom, and how much space it freed. */
 export const LogSection: FC = () => {

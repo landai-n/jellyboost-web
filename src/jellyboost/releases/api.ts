@@ -1,4 +1,4 @@
-import type { ReleasesCancelResult, ReleasesItem, ReleasesSearchResult } from './types';
+import type { ReleasesCancelResult, ReleasesItem, ReleasesRevertResult, ReleasesSearchResult } from './types';
 
 export * from './types';
 
@@ -79,7 +79,10 @@ export function createReleasesApi(
         /** Starts the search for a better version; poll `get` for progress. */
         search: (itemId: string) => call<ReleasesSearchResult>('POST', `${base(itemId)}/Search`),
         /** Cancels the running searches; the files stay as they are. */
-        cancel: (itemId: string) => call<ReleasesCancelResult>('DELETE', `${base(itemId)}/Search`)
+        cancel: (itemId: string) => call<ReleasesCancelResult>('DELETE', `${base(itemId)}/Search`),
+        /** "Out of sync": puts back what Jellyboost added to the file (a subtitle file or a merged dub). */
+        outOfSync: (itemId: string, kind?: 'subs' | 'dub') =>
+            call<ReleasesRevertResult>('POST', `${base(itemId)}/OutOfSync` + (kind ? '?kind=' + kind : ''))
     };
 }
 

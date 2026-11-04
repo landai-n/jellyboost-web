@@ -19,6 +19,22 @@ import '../../elements/emby-button/emby-button';
 import '../../elements/emby-textarea/emby-textarea';
 import toast from '../toast/toast';
 import template from './displaySettings.template.html';
+import { queryClient } from 'utils/query/queryClient';
+// JELLYBOOST: per-user languages
+import confirm from '../confirm/confirm';
+import {
+    applyTrackLanguageOffer,
+    getUserLanguages,
+    libraryLanguageNames,
+    metadataLanguageOptions,
+    readUnderstood,
+    setUserLanguages,
+    trackLanguageOffer,
+    trackLanguageOfferKey,
+    understoodLanguagesHtml,
+    uniqueCultures
+} from '../../jellyboost/languages/settings';
+import { languageName } from '../../jellyboost/releases/tracks';
 
 function fillThemes(select, selectedTheme) {
     skinManager.getThemes().then(themes => {
@@ -142,6 +158,69 @@ function loadForm(context, user, userSettings) {
     loading.hide();
 }
 
+// JELLYBOOST: the metadata language and the languages understood live on the server, so every client follows them
+function loadLanguages(context, apiClient, userId) {
+    const fields = [ '.fldJellyboostMetadataLanguage', '.fldJellyboostUnderstoodLanguages' ].map(f => context.querySelector(f));
+    context.jellyboostLanguages = null;
+    return Promise.all([ apiClient.getCultures(), getUserLanguages(apiClient, userId) ]).then(([ allCultures, languages ]) => {
+        const cultures = uniqueCultures(allCultures, globalize.getCurrentLocale());
+        const select = context.querySelector('#selectJellyboostMetadataLanguage');
+        const libraryDefault = globalize.translate('JellyboostLibraryDefault', libraryLanguageNames(languages.LibraryLanguages, cultures));
+        select.innerHTML = metadataLanguageOptions(cultures, libraryDefault);
+        select.value = languages.MetadataLanguage || '';
+        context.querySelector('.jellyboostUnderstoodLanguages').innerHTML = understoodLanguagesHtml(cultures, languages.UnderstoodLanguages);
+        context.jellyboostLanguages = languages;
+        context.jellyboostCultures = allCultures;
+
+        // the interface language is per device: offered, never copied silently
+        const hint = context.querySelector('.jellyboostMetadataLanguageHint');
+        const showHint = () => {
+            const ui = (globalize.getCurrentLocale() || '').split('-')[0];
+            const current = select.value || languages.LibraryLanguages[0] || '';
+            const culture = cultures.find(c => c.TwoLetterISOLanguageName === ui);
+            hint.classList.toggle('hide', !culture || current.split('-')[0] === ui);
+            if (culture) hint.textContent = globalize.translate('JellyboostMetadataLanguageHint', culture.DisplayName.toLocaleLowerCase(globalize.getCurrentLocale()));
+        };
+        select.addEventListener('change', showHint);
+        showHint();
+        for (const f of fields) f.classList.remove('hide');
+    }).catch(err => {
+        console.warn('[Jellyboost] languages unavailable', err);
+        for (const f of fields) f.classList.add('hide');
+    });
+}
+
+function saveLanguages(context, apiClient, userId) {
+    const before = context.jellyboostLanguages;
+    if (!before) return Promise.resolve();
+    const metadataLanguage = context.querySelector('#selectJellyboostMetadataLanguage').value || null;
+    return setUserLanguages(apiClient, userId, metadataLanguage, readUnderstood(context)).then(saved => {
+        context.jellyboostLanguages = { ...before, ...saved };
+        if ((before.MetadataLanguage || null) !== metadataLanguage) {
+            // titles and their order changed: lists cached in this tab are stale
+            queryClient.clear();
+        }
+    });
+}
+
+// JELLYBOOST: a new metadata language offers itself for the audio and subtitle preferences left empty; never set silently
+function offerTrackLanguages(context, user, apiClient, previous) {
+    const offer = context.jellyboostLanguages && trackLanguageOffer(
+        context.jellyboostLanguages.MetadataLanguage, previous, user.Configuration, context.jellyboostCultures || []);
+    if (!offer) return Promise.resolve();
+    const locale = globalize.getCurrentLocale();
+    return confirm({
+        title: globalize.translate('JellyboostTrackLanguagesTitle'),
+        text: globalize.translate(trackLanguageOfferKey(offer), languageName(offer.language, locale)),
+        confirmText: globalize.translate('JellyboostTrackLanguagesYes'),
+        cancelText: globalize.translate('JellyboostTrackLanguagesNo')
+    }).then(() => {
+        applyTrackLanguageOffer(user.Configuration, offer);
+        return apiClient.updateUserConfiguration(user.Id, user.Configuration)
+            .then(() => toast(globalize.translate('JellyboostTrackLanguagesSaved')));
+    }, () => { /* declined: nothing changes */ });
+}
+
 function saveUser(context, user, userSettingsInstance, apiClient) {
     user.Configuration.DisplayMissingEpisodes = context.querySelector('.chkDisplayMissingEpisodes').checked;
 
@@ -178,19 +257,26 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     }
 
     layoutManager.setLayout(context.querySelector('.selectLayout').value);
-    return apiClient.updateUserConfiguration(user.Id, user.Configuration);
+    return Promise.all([
+        apiClient.updateUserConfiguration(user.Id, user.Configuration),
+        saveLanguages(context, apiClient, user.Id)
+    ]);
 }
 
 function save(instance, context, userId, userSettings, apiClient, enableSaveConfirmation) {
     loading.show();
 
     apiClient.getUser(userId).then(user => {
+        const previousMetadataLanguage = context.jellyboostLanguages?.MetadataLanguage || null; // JELLYBOOST
         saveUser(context, user, userSettings, apiClient).then(() => {
             loading.hide();
             if (enableSaveConfirmation) {
                 toast(globalize.translate('SettingsSaved'));
             }
-            Events.trigger(instance, 'saved');
+            // JELLYBOOST: offer the new metadata language for audio and subtitles, then report the save
+            offerTrackLanguages(context, user, apiClient, previousMetadataLanguage)
+                .catch(err => console.warn('[Jellyboost] track language preferences not saved', err))
+                .then(() => Events.trigger(instance, 'saved'));
         }, () => {
             loading.hide();
         });
@@ -244,6 +330,7 @@ class DisplaySettings {
             return userSettings.setUserInfo(userId, apiClient).then(() => {
                 self.dataLoaded = true;
                 loadForm(context, user, userSettings);
+                loadLanguages(context, apiClient, userId);
                 if (autoFocus) {
                     focusManager.autoFocus(context);
                 }

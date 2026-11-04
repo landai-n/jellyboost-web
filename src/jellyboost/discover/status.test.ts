@@ -55,8 +55,9 @@ describe('resolveBadge', () => {
 
 describe('formatPercent', () => {
     it('floors', () => {
-        expect(formatPercent(0.999)).toBe('99 %');
-        expect(formatPercent(1)).toBe('100 %');
+        expect(formatPercent(0.999, 'en-US')).toBe('99%');
+        expect(formatPercent(1, 'en-US')).toBe('100%');
+        expect(formatPercent(0.425, 'fr').replace(/\s/g, ' ')).toBe('42 %');
     });
 });
 

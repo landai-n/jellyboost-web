@@ -7,6 +7,7 @@ import { rowTitle } from 'jellyboost/discover/format';
 import { useLive, useRecommendations, useRowPage } from 'jellyboost/discover/hooks';
 import { itemKey } from 'jellyboost/discover/status';
 import type { DiscoverItem, MediaType, RowInfo } from 'jellyboost/discover/types';
+import { formatDateTime } from 'jellyboost/locale';
 
 import DiscoverCard from './DiscoverCard';
 import DiscoverSection from './DiscoverSection';
@@ -16,7 +17,7 @@ type OnOpen = (item: DiscoverItem) => void;
 /** "week of October 18" for the Top 10. */
 export function formatWeek(iso: string): string {
     const date = new Date(`${iso}T00:00:00`);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+    return Number.isNaN(date.getTime()) ? iso : formatDateTime(date, { day: 'numeric', month: 'long' });
 }
 
 interface TitleRowProps {

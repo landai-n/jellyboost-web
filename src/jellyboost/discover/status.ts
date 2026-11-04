@@ -34,8 +34,9 @@ export function resolveBadge(
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 
-/** "42 %" */
-export const formatPercent = (progress: number) => `${Math.floor(clamp01(progress) * 100)} %`;
+/** "42%", "42 %" in French: floored. Callers pass the interface language (`uiLocale()`). */
+export const formatPercent = (progress: number, locale: string | undefined) =>
+    new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(Math.floor(clamp01(progress) * 100) / 100);
 
 /** What the server knows right now, indexed by title key. */
 export interface LiveSnapshot {

@@ -19,5 +19,6 @@ export const JELLYBOOST_USER_ROUTES: RouteObject[] = [
 export const JELLYBOOST_DASHBOARD_ROUTES: RouteObject[] = [
     { path: 'jellyboost/discover', lazy: lazyPage(() => import('./dashboard/DiscoverSettingsPage')) },
     { path: 'jellyboost/archive', lazy: lazyPage(() => import('./dashboard/ArchivePage')) },
-    { path: 'jellyboost/prune', lazy: lazyPage(() => import('./dashboard/PrunePage')) }
+    { path: 'jellyboost/prune', lazy: lazyPage(() => import('./dashboard/PrunePage')) },
+    { path: 'jellyboost/languages', lazy: lazyPage(() => import('./dashboard/LanguagesPage')) }
 ];
