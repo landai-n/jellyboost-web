@@ -1,5 +1,6 @@
 import Explore from '@mui/icons-material/Explore';
 import Inventory2 from '@mui/icons-material/Inventory2';
+import Schedule from '@mui/icons-material/Schedule';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -34,6 +35,14 @@ const JellyboostDrawerSection = () => (
                     <Inventory2 />
                 </ListItemIcon>
                 <ListItemText primary={globalize.translate('JellyboostArchiveTitle')} />
+            </ListItemLink>
+        </ListItem>
+        <ListItem disablePadding>
+            <ListItemLink to='/dashboard/jellyboost/prune'>
+                <ListItemIcon>
+                    <Schedule />
+                </ListItemIcon>
+                <ListItemText primary={globalize.translate('JellyboostPruneTitle')} />
             </ListItemLink>
         </ListItem>
     </List>
