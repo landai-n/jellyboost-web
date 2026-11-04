@@ -5,6 +5,7 @@ import { blockedKey, noteKey, reasonKey, stateKey } from './labels';
 describe('labels', () => {
     it('words the reasons a title is left alone or withdrawn', () => {
         expect(reasonKey('space-recovered')).toBe('JellyboostPruneReasonSpaceRecovered');
+        expect(reasonKey('disabled')).toBe('JellyboostPruneReasonDisabled');
         expect(reasonKey('favorite-series')).toBe('JellyboostPruneReasonFavorite');
         expect(reasonKey('job-active')).toBe('JellyboostPruneReasonMoving');
         expect(reasonKey('something-new')).toBeNull();

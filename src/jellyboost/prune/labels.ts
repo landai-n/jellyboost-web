@@ -15,7 +15,8 @@ const REASON_KEYS: Record<string, string> = {
     gone: 'JellyboostPruneReasonGone',
     'arr-unreachable': 'JellyboostPruneReasonArr',
     'daily-limit': 'JellyboostPruneReasonDailyLimit',
-    'keep-undone': 'JellyboostPruneReasonKeepUndone'
+    'keep-undone': 'JellyboostPruneReasonKeepUndone',
+    disabled: 'JellyboostPruneReasonDisabled'
 };
 
 /** The i18n key of a reason code from the server, or null for a code this page does not know (shown as it is). */

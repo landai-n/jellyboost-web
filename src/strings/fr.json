@@ -2462,5 +2462,6 @@
     "JellyboostPruneReasonGone": "Plus dans la bibliothèque",
     "JellyboostPruneReasonArr": "Radarr ou Sonarr injoignable",
     "JellyboostPruneReasonDailyLimit": "En attente de confirmation",
+    "JellyboostPruneReasonDisabled": "Le nettoyage a été désactivé",
     "JellyboostPruneReasonKeepUndone": "Choix annulé"
 }

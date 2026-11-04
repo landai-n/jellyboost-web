@@ -2262,5 +2262,6 @@
     "JellyboostPruneReasonGone": "No longer in the library",
     "JellyboostPruneReasonArr": "Radarr or Sonarr cannot be reached",
     "JellyboostPruneReasonDailyLimit": "Waiting for confirmation",
+    "JellyboostPruneReasonDisabled": "Pruning was switched off",
     "JellyboostPruneReasonKeepUndone": "Keep undone"
 }
