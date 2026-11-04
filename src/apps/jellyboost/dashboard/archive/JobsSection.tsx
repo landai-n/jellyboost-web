@@ -24,6 +24,7 @@ import { useArchiveJobs, useCancelJob, useMoveItem } from 'jellyboost/archive/ho
 import {
     addSample,
     canCancel,
+    isWaitingForSpace,
     etaSeconds,
     formatDuration,
     jobFraction,
@@ -34,7 +35,7 @@ import {
 import { type ArchiveJob, type ArchiveStatus, JOB_STATES, type Resolution } from 'jellyboost/archive/types';
 import { formatBytes } from 'jellyboost/discover/format';
 
-import { kindLabel, originLabel, stateLabel, stateTone } from './labels';
+import { jobStateLabel, jobStateTone, kindLabel, originLabel, stateLabel } from './labels';
 
 const PAGE_SIZES = [ 10, 25, 50, 100 ];
 
@@ -65,7 +66,7 @@ const Progress: FC<{ job: ArchiveJob }> = ({ job }) => {
 };
 
 const StateChip: FC<{ job: ArchiveJob }> = ({ job }) => (
-    <Chip size='small' color={stateTone(job.state)} variant={job.state === 'running' ? 'filled' : 'outlined'} label={stateLabel(job.state)} />
+    <Chip size='small' color={jobStateTone(job)} variant={job.state === 'running' ? 'filled' : 'outlined'} label={jobStateLabel(job)} />
 );
 
 const CurrentJob: FC<{ status: ArchiveStatus, updatedAt: number }> = ({ status, updatedAt }) => {
@@ -180,7 +181,7 @@ const JobTable: FC<{ jobs: ArchiveJob[] } & Omit<RowProps, 'job'>> = ({ jobs, ..
                         <TableCell><Progress job={job} /></TableCell>
                         <TableCell align='right'>{job.attempts}</TableCell>
                         <TableCell sx={{ maxWidth: 280, overflowWrap: 'anywhere' }}>
-                            <Typography variant='caption' color={job.state === 'failed' ? 'error' : 'text.secondary'}>{job.lastError}</Typography>
+                            <Typography variant='caption' color={job.state === 'failed' ? 'error' : 'text.secondary'}>{isWaitingForSpace(job) ? null : job.lastError}</Typography>
                         </TableCell>
                         <TableCell><JobActions job={job} {...actions} /></TableCell>
                     </TableRow>
@@ -205,7 +206,7 @@ const JobCards: FC<{ jobs: ArchiveJob[] } & Omit<RowProps, 'job'>> = ({ jobs, ..
                         </Typography>
                     </Stack>
                     <Progress job={job} />
-                    {job.lastError && (
+                    {job.lastError && !isWaitingForSpace(job) && (
                         <Typography variant='caption' color={job.state === 'failed' ? 'error' : 'text.secondary'} sx={{ overflowWrap: 'anywhere' }}>
                             {job.lastError}
                         </Typography>

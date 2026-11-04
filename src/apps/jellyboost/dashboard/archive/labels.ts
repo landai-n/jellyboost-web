@@ -1,5 +1,9 @@
 import globalize from 'lib/globalize';
 
+import { isWaitingForSpace, parseLtsFullDetail } from 'jellyboost/archive/helpers';
+import { formatBytes } from 'jellyboost/discover/format';
+import type { ArchiveJob } from 'jellyboost/archive/types';
+
 const STATE_KEYS: Record<string, string> = {
     queued: 'JellyboostArchiveJobQueued',
     running: 'JellyboostArchiveJobRunning',
@@ -43,17 +47,26 @@ const POLICY_REASON_KEYS: Record<string, string> = {
     'recently-played': 'JellyboostArchiveReasonRecentlyPlayed',
     'recently-accessed': 'JellyboostArchiveReasonRecentlyAccessed',
     'free-space-ok': 'JellyboostArchiveReasonFreeSpaceOk',
-    'free-space-unknown': 'JellyboostArchiveReasonFreeSpaceUnknown'
+    'free-space-unknown': 'JellyboostArchiveReasonFreeSpaceUnknown',
+    'lts-full': 'JellyboostArchiveReasonLtsFull',
+    'lts-space-unknown': 'JellyboostArchiveReasonLtsSpaceUnknown'
 };
 
 const lookup = (map: Record<string, string>, value: string) => map[value] ? globalize.translate(map[value]) : value;
 
 export const stateLabel = (state: string) => lookup(STATE_KEYS, state.toLowerCase());
+/** The state of a job as an administrator reads it: a queued job that waits for disk room says so instead of "queued". */
+export const jobStateLabel = (job: Pick<ArchiveJob, 'state' | 'deferReason'>) =>
+    isWaitingForSpace(job) ? globalize.translate('JellyboostArchiveJobWaitingSpace') : stateLabel(job.state);
+export const jobStateTone = (job: Pick<ArchiveJob, 'state' | 'deferReason'>): Tone =>
+    isWaitingForSpace(job) ? 'warning' : stateTone(job.state);
 export const originLabel = (value: string) => lookup(ORIGIN_KEYS, value.toLowerCase());
 export const tierLabel = (tier: string) => lookup(TIER_KEYS, tier.toUpperCase());
 /** Why the policy archives a title or leaves it alone; `detail` is days (idle, too-new, recently-*) or a user name (request). */
 export const policyReasonLabel = (reason: string, detail: string | null) => {
     const label = lookup(POLICY_REASON_KEYS, reason);
+    const space = reason === 'lts-full' ? parseLtsFullDetail(detail) : null;
+    if (space) return globalize.translate('JellyboostArchiveReasonLtsFullDetail', label, formatBytes(space.needed), formatBytes(space.available));
     if (!detail) return label;
     return [ 'idle', 'too-new', 'recently-played', 'recently-accessed' ].includes(reason) ?
         globalize.translate('JellyboostArchiveReasonDays', label, detail) :
