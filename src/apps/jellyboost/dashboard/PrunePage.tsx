@@ -12,6 +12,7 @@ import globalize from 'lib/globalize';
 import { CONFIG_KEY, readConfig } from 'jellyboost/prune/config';
 
 import { Section } from './Section';
+import { KeptForeverSection } from './prune/KeptForeverSection';
 import { LogSection } from './prune/LogSection';
 import { NoticesSection } from './prune/NoticesSection';
 import { PreviewSection } from './prune/PreviewSection';
@@ -44,6 +45,9 @@ const PrunePage: FC = () => {
                     </Section>
                     <Section title={globalize.translate('JellyboostPruneNotices')}>
                         <NoticesSection />
+                    </Section>
+                    <Section title={globalize.translate('JellyboostKeptForeverTitle')}>
+                        <KeptForeverSection />
                     </Section>
                     <Section title={globalize.translate('JellyboostPruneLog')}>
                         <LogSection />

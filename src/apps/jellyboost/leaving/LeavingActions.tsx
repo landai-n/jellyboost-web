@@ -1,12 +1,14 @@
+import AllInclusive from '@mui/icons-material/AllInclusive';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import React, { type FC, type ReactNode, useCallback, useState } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { useKeepNotice, useUndoKeep } from 'jellyboost/prune/hooks';
-import { canKeep, countdownKey, daysLeft, displayNames } from 'jellyboost/prune/notices';
+import { useKeepNotice, useRemoveKeepForever, useSetKeepForever, useUndoKeep } from 'jellyboost/prune/hooks';
+import { canKeep, canKeepForever, countdownKey, daysLeft, displayNames } from 'jellyboost/prune/notices';
 import type { PruneNotice } from 'jellyboost/prune/types';
 
 import './leaving.scss';
@@ -43,14 +45,43 @@ export const KeepButton: FC<KeepButtonProps> = ({ notice, userMayKeep, onKeep, b
     );
 };
 
+interface KeepForeverButtonProps {
+    notice: PruneNotice
+    userMayKeep: boolean
+    onKeepForever: (notice: PruneNotice) => void
+    busy: boolean
+    size?: 'small' | 'medium'
+}
+
+/** The infinity icon next to "Keep it": the title is never removed. Nothing for people who may not keep. */
+export const KeepForeverButton: FC<KeepForeverButtonProps> = ({ notice, userMayKeep, onKeepForever, busy, size = 'small' }) => {
+    const onClick = useCallback(() => onKeepForever(notice), [ notice, onKeepForever ]);
+    if (!canKeepForever(notice, userMayKeep)) return null;
+
+    const label = globalize.translate('JellyboostKeepForever');
+    return (
+        <IconButton size={size} onClick={onClick} disabled={busy} title={label} aria-label={label} className='jellyboost-keepforever-button'>
+            <AllInclusive fontSize='inherit' />
+        </IconButton>
+    );
+};
+
 /**
  * Keeping a title with an undo for a misclick. The place that shows the notices renders `snackbar` once; the buttons call
  * `keep`. Shared by the home row and the details page, so both behave the same.
  */
-export function useKeepWithUndo(): { keep: (notice: PruneNotice) => void, busyId: string | null, snackbar: ReactNode } {
+export function useKeepWithUndo(): {
+    keep: (notice: PruneNotice) => void
+    keepForever: (notice: PruneNotice) => void
+    isBusy: (notice: PruneNotice) => boolean
+    snackbar: ReactNode
+} {
     const keepNotice = useKeepNotice();
     const undoKeep = useUndoKeep();
-    const [ message, setMessage ] = useState<{ id: string, text: string, undo: boolean } | null>(null);
+    const setForever = useSetKeepForever();
+    const removeForever = useRemoveKeepForever();
+    // `forever`: what undo releases is the title itself, not a notice
+    const [ message, setMessage ] = useState<{ id: string, text: string, undo: boolean, forever?: boolean } | null>(null);
 
     const keep = useCallback((notice: PruneNotice) => {
         keepNotice.mutate(notice.id, {
@@ -59,10 +90,18 @@ export function useKeepWithUndo(): { keep: (notice: PruneNotice) => void, busyId
         });
     }, [ keepNotice ]);
 
+    const keepForever = useCallback((notice: PruneNotice) => {
+        setForever.mutate(notice.itemId, {
+            onSuccess: () => setMessage({ id: notice.itemId, text: globalize.translate('JellyboostKeepForeverDone', displayNames(notice).title), undo: true, forever: true }),
+            onError: () => setMessage({ id: notice.id, text: globalize.translate('JellyboostKeepForeverFailed'), undo: false })
+        });
+    }, [ setForever ]);
+
     const undo = useCallback(() => {
-        if (message) undoKeep.mutate(message.id);
+        if (message?.forever) removeForever.mutate(message.id);
+        else if (message) undoKeep.mutate(message.id);
         setMessage(null);
-    }, [ message, undoKeep ]);
+    }, [ message, undoKeep, removeForever ]);
     const close = useCallback(() => setMessage(null), []);
 
     const action = message?.undo ? (
@@ -79,5 +118,9 @@ export function useKeepWithUndo(): { keep: (notice: PruneNotice) => void, busyId
         />
     );
 
-    return { keep, busyId: keepNotice.isPending ? keepNotice.variables : null, snackbar };
+    let busyId: string | null = null;
+    if (keepNotice.isPending) busyId = keepNotice.variables;
+    else if (setForever.isPending) busyId = setForever.variables;
+    const isBusy = (notice: PruneNotice) => busyId === notice.id || busyId === notice.itemId;
+    return { keep, keepForever, isBusy, snackbar };
 }

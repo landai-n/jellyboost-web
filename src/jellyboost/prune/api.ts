@@ -1,5 +1,5 @@
 import { ArchiveApiError, CAMEL_CASE_JSON, errorMessage, type FetchLike, type Query } from '../archive/api';
-import type { PruneKeepResult, PruneNotice, PruneNotices, PruneRunResult, PrunePreview } from './types';
+import type { PruneKeepForeverEntry, PruneKeepForeverState, PruneKeepResult, PruneNotice, PruneNotices, PruneRunResult, PrunePreview } from './types';
 
 export * from './types';
 
@@ -51,6 +51,14 @@ export function createPruneApi(
         keep: (id: string) => call<PruneKeepResult>('POST', `Notices/${encodeURIComponent(id)}/Keep`),
         /** Undo a recent keep. 409 when it is too late. */
         undoKeep: (id: string) => call<PruneNotice>('DELETE', `Notices/${encodeURIComponent(id)}/Keep`),
+        /** Where a movie, series, season or episode stands with "Keep forever". 404: nothing to show (no such title, or no pruning). */
+        keepForever: (itemId: string) => call<PruneKeepForeverState>('GET', `KeepForever/${encodeURIComponent(itemId)}`),
+        /** 403 not allowed. */
+        setKeepForever: (itemId: string) => call<PruneKeepForeverState>('POST', `KeepForever/${encodeURIComponent(itemId)}`),
+        /** 403 not allowed; 409 not kept, or only through its series. */
+        removeKeepForever: (itemId: string) => call<PruneKeepForeverState>('DELETE', `KeepForever/${encodeURIComponent(itemId)}`),
+        /** Administrators: the titles kept forever, and the ones released. */
+        keepForeverList: () => call<PruneKeepForeverEntry[]>('GET', 'KeepForever'),
         /** Administrators: the dry run. */
         preview: () => call<PrunePreview>('GET', 'Preview'),
         /** Administrators: the nightly pass now. 409 when pruning is off. `confirm` goes past the nightly limits. */

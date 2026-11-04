@@ -26,6 +26,45 @@ export const useKeepNotice = () => {
     });
 };
 
+const KEEP_FOREVER_TYPES = [ 'Movie', 'Series', 'Season' ];
+
+/** Whether the "Keep forever" button can exist on this kind of item (never on an episode: it follows its season). */
+export const supportsKeepForever = (type: string | null | undefined): boolean => KEEP_FOREVER_TYPES.includes(type ?? '');
+
+/** Where a title stands with "Keep forever". Errors (no pruning on this server, no such title) simply leave it without data. */
+export const useKeepForeverState = (itemId: string | null | undefined, type: string | null | undefined) => {
+    const userId = useApi().user?.Id;
+    return useQuery({
+        queryKey: [ QUERY_KEY, userId, 'keepForever', itemId ],
+        queryFn: () => pruneApi.keepForever(itemId!),
+        enabled: !!userId && !!itemId && supportsKeepForever(type),
+        staleTime: FIVE_MINUTES,
+        retry: false
+    });
+};
+
+export const useSetKeepForever = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (itemId: string) => pruneApi.setKeepForever(itemId),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
+    });
+};
+
+export const useRemoveKeepForever = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (itemId: string) => pruneApi.removeKeepForever(itemId),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: [ QUERY_KEY ] })
+    });
+};
+
+export const useKeepForeverList = () => useQuery({
+    queryKey: [ QUERY_KEY, 'keepForeverList' ],
+    queryFn: () => pruneApi.keepForeverList(),
+    staleTime: 30_000
+});
+
 export const useUndoKeep = () => {
     const queryClient = useQueryClient();
     return useMutation({

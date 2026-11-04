@@ -1,4 +1,4 @@
-import type { PruneNotice } from './types';
+import type { PruneKeepForeverState, PruneNotice } from './types';
 
 const DAY = 86_400_000;
 
@@ -62,4 +62,21 @@ export const canKeep = (notice: PruneNotice, userMayKeep: boolean): boolean =>
 export function displayNames(notice: PruneNotice): { title: string, seasonNumber: number | null } {
     if (notice.kind === 'season') return { title: notice.seriesName ?? notice.title, seasonNumber: notice.seasonNumber };
     return { title: notice.title, seasonNumber: null };
+}
+
+/** Whether the person may press "Keep forever" on this notice (the server also checks). */
+export const canKeepForever = (notice: PruneNotice, userMayKeep: boolean): boolean =>
+    userMayKeep && notice.canKeepForever && notice.state === 'pending';
+
+/**
+ * What the details page shows for "Keep forever": a `toggle` for people who may change it, a read-only `label` for
+ * everybody else when the title is kept, and `hidden` when pruning is off, the answer is missing, or there is nothing to say.
+ */
+export type KeepForeverView = 'hidden' | 'toggle' | 'label';
+
+export function keepForeverView(state: PruneKeepForeverState | undefined): KeepForeverView {
+    if (!state?.enabled) return 'hidden';
+    // a season kept through its series is released with the series, so it only reads
+    if (state.canChange && !(state.kept && state.inherited)) return 'toggle';
+    return state.kept ? 'label' : 'hidden';
 }

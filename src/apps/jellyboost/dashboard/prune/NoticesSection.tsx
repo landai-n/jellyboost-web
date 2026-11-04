@@ -12,7 +12,7 @@ import React, { type FC } from 'react';
 import globalize from 'lib/globalize';
 
 import { formatBytes } from 'jellyboost/discover/format';
-import { KeepButton, countdownText, useKeepWithUndo } from '../../leaving/LeavingActions';
+import { KeepButton, KeepForeverButton, countdownText, useKeepWithUndo } from '../../leaving/LeavingActions';
 import { noteKey } from 'jellyboost/prune/labels';
 import { displayNames, pending, sortedBySoonest } from 'jellyboost/prune/notices';
 import { usePrunePreview } from 'jellyboost/prune/hooks';
@@ -20,7 +20,7 @@ import { usePrunePreview } from 'jellyboost/prune/hooks';
 /** The titles announced now, with the countdown people see; an administrator can keep one from here. */
 export const NoticesSection: FC = () => {
     const preview = usePrunePreview();
-    const { keep, busyId, snackbar } = useKeepWithUndo();
+    const { keep, keepForever, isBusy, snackbar } = useKeepWithUndo();
     const notices = sortedBySoonest(pending(preview.data?.pending));
 
     if (preview.data && !notices.length) return <Typography color='text.secondary'>{globalize.translate('JellyboostPruneNoNotices')}</Typography>;
@@ -52,7 +52,8 @@ export const NoticesSection: FC = () => {
                                     <TableCell align='right'>{formatBytes(notice.bytes)}</TableCell>
                                     <TableCell>{countdownText(notice)}</TableCell>
                                     <TableCell align='right'>
-                                        <KeepButton notice={notice} userMayKeep onKeep={keep} busy={busyId === notice.id} />
+                                        <KeepButton notice={notice} userMayKeep onKeep={keep} busy={isBusy(notice)} />
+                                        <KeepForeverButton notice={notice} userMayKeep onKeepForever={keepForever} busy={isBusy(notice)} />
                                     </TableCell>
                                 </TableRow>
                             );

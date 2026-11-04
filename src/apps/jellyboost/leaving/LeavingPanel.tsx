@@ -7,7 +7,7 @@ import globalize from 'lib/globalize';
 import { useLeavingNotices } from 'jellyboost/prune/hooks';
 import { canKeep, noticesForItem } from 'jellyboost/prune/notices';
 
-import { countdownText, KeepButton, useKeepWithUndo } from './LeavingActions';
+import { countdownText, KeepButton, KeepForeverButton, useKeepWithUndo } from './LeavingActions';
 
 interface Props {
     item: { Id?: string | null, Type?: string | null, SeasonId?: string | null }
@@ -19,7 +19,7 @@ interface Props {
  */
 const LeavingPanel: FC<Props> = ({ item }) => {
     const { data } = useLeavingNotices();
-    const { keep, busyId, snackbar } = useKeepWithUndo();
+    const { keep, keepForever, isBusy, snackbar } = useKeepWithUndo();
     const notices = noticesForItem(item, data?.notices);
     const userMayKeep = data?.canKeep === true;
 
@@ -34,7 +34,8 @@ const LeavingPanel: FC<Props> = ({ item }) => {
                         {item.Type === 'Series' && notice.seasonNumber !== null ? `${globalize.translate('JellyboostLeavingSeasonNumber', notice.seasonNumber)} · ` : ''}
                         {countdownText(notice)}
                     </Typography>
-                    <KeepButton notice={notice} userMayKeep={userMayKeep} onKeep={keep} busy={busyId === notice.id} size='medium' />
+                    <KeepButton notice={notice} userMayKeep={userMayKeep} onKeep={keep} busy={isBusy(notice)} size='medium' />
+                    <KeepForeverButton notice={notice} userMayKeep={userMayKeep} onKeepForever={keepForever} busy={isBusy(notice)} size='medium' />
                 </div>
             ))}
             <Typography variant='body2' color='text.secondary'>

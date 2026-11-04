@@ -2263,5 +2263,16 @@
     "JellyboostPruneReasonArr": "Radarr or Sonarr cannot be reached",
     "JellyboostPruneReasonDailyLimit": "Waiting for confirmation",
     "JellyboostPruneReasonDisabled": "Pruning was switched off",
-    "JellyboostPruneReasonKeepUndone": "Keep undone"
+    "JellyboostPruneReasonKeepUndone": "Keep undone",
+    "JellyboostKeepForever": "Keep forever",
+    "JellyboostKeptForever": "Kept forever",
+    "JellyboostKeptForeverWithSeries": "Kept forever with its series",
+    "JellyboostKeepForeverDone": "{0} will never be removed.",
+    "JellyboostKeepForeverFailed": "Could not keep this title forever. Please try again.",
+    "JellyboostKeptForeverTitle": "Kept forever",
+    "JellyboostKeptForeverNone": "No title is kept forever.",
+    "JellyboostKeptForeverRemove": "Remove",
+    "JellyboostKeptForeverRemoveFailed": "Could not let this title go. Please try again.",
+    "JellyboostKeptForeverReleased": "No longer kept forever (by {0}, {1})",
+    "JellyboostPruneReasonKeptForever": "Kept forever"
 }

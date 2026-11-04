@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { canKeep, countdownKey, daysLeft, displayNames, hasLeavingRow, noticesForItem, pending, sortedBySoonest } from './notices';
-import type { PruneNotice } from './types';
+import { canKeep, canKeepForever, countdownKey, daysLeft, displayNames, hasLeavingRow, keepForeverView, noticesForItem, pending, sortedBySoonest } from './notices';
+import type { PruneKeepForeverState, PruneNotice } from './types';
 
 const NOW = Date.parse('2026-11-10T12:00:00Z');
 const days = (n: number) => new Date(NOW + (n * 86_400_000)).toISOString();
@@ -26,6 +26,8 @@ const notice = (patch: Partial<PruneNotice> = {}): PruneNotice => ({
     note: null,
     freedBytes: 0,
     replacesNoticeId: null,
+    canKeepForever: true,
+    keptForever: false,
     ...patch
 });
 
@@ -107,5 +109,40 @@ describe('displayNames', () => {
         expect(displayNames(notice())).toEqual({ title: 'A Movie', seasonNumber: null });
         expect(displayNames(notice({ kind: 'season', title: 'Show S01', seriesName: 'Show', seasonNumber: 1 }))).toEqual({ title: 'Show', seasonNumber: 1 });
         expect(displayNames(notice({ kind: 'season', title: 'Show S01' }))).toEqual({ title: 'Show S01', seasonNumber: null });
+    });
+});
+
+describe('keep forever', () => {
+    const state = (patch: Partial<PruneKeepForeverState> = {}): PruneKeepForeverState => ({
+        itemId: 'm1',
+        kind: 'movie',
+        enabled: true,
+        kept: false,
+        inherited: false,
+        canChange: true,
+        keptByName: null,
+        keptAt: null,
+        replacements: [],
+        ...patch
+    });
+
+    it('offers the button on a notice only to people who may, while it is pending and not kept yet', () => {
+        expect(canKeepForever(notice(), true)).toBe(true);
+        expect(canKeepForever(notice(), false)).toBe(false);
+        expect(canKeepForever(notice({ canKeepForever: false }), true)).toBe(false);
+        expect(canKeepForever(notice({ state: 'kept' }), true)).toBe(false);
+    });
+
+    it('shows a toggle to people who may change it, a quiet label to the others when the title is kept, else nothing', () => {
+        expect(keepForeverView(undefined)).toBe('hidden');
+        expect(keepForeverView(state({ enabled: false }))).toBe('hidden');
+        expect(keepForeverView(state())).toBe('toggle');
+        expect(keepForeverView(state({ kept: true }))).toBe('toggle');
+        expect(keepForeverView(state({ canChange: false }))).toBe('hidden');
+        expect(keepForeverView(state({ canChange: false, kept: true }))).toBe('label');
+    });
+
+    it('only reads a season kept through its series', () => {
+        expect(keepForeverView(state({ kind: 'season', kept: true, inherited: true }))).toBe('label');
     });
 });

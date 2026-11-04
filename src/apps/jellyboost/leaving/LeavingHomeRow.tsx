@@ -13,7 +13,7 @@ import type { PruneNotice } from 'jellyboost/prune/types';
 
 import DiscoverSection from '../discover/DiscoverSection';
 import { HomeRowHost } from '../homesections/HomeRows';
-import { KeepButton, LeavingBadge, useKeepWithUndo } from './LeavingActions';
+import { KeepButton, KeepForeverButton, LeavingBadge, useKeepWithUndo } from './LeavingActions';
 
 const posterUrl = (id: string): string | undefined =>
     ServerConnections.currentApiClient()?.getScaledImageUrl(id, { type: 'Primary', maxWidth: 400, quality: 90 });
@@ -22,11 +22,12 @@ interface LeavingCardProps {
     notice: PruneNotice
     userMayKeep: boolean
     onKeep: (notice: PruneNotice) => void
+    onKeepForever: (notice: PruneNotice) => void
     busy: boolean
 }
 
 /** A poster with the countdown on it and, for people who may, "Keep it" below. */
-const LeavingCard: FC<LeavingCardProps> = ({ notice, userMayKeep, onKeep, busy }) => {
+const LeavingCard: FC<LeavingCardProps> = ({ notice, userMayKeep, onKeep, onKeepForever, busy }) => {
     const names = displayNames(notice);
     // a season without a poster of its own shows its series'
     const [ fallback, setFallback ] = useState(false);
@@ -71,6 +72,7 @@ const LeavingCard: FC<LeavingCardProps> = ({ notice, userMayKeep, onKeep, busy }
                 )}
                 <div className='jellyboost-leaving-keep'>
                     <KeepButton notice={notice} userMayKeep={userMayKeep} onKeep={onKeep} busy={busy} />
+                    <KeepForeverButton notice={notice} userMayKeep={userMayKeep} onKeepForever={onKeepForever} busy={busy} />
                 </div>
             </div>
         </CardWrapper>
@@ -80,7 +82,7 @@ const LeavingCard: FC<LeavingCardProps> = ({ notice, userMayKeep, onKeep, busy }
 /** "Leaving Jellyboost soon": the first row of the home page, only when something the user can see is leaving. */
 export const LeavingHomeRow: FC = () => {
     const { data } = useLeavingNotices();
-    const { keep, busyId, snackbar } = useKeepWithUndo();
+    const { keep, keepForever, isBusy, snackbar } = useKeepWithUndo();
 
     const notices = sortedBySoonest(pending(data?.notices));
     // the snackbar stays mounted after the last card is kept, so the undo is still there
@@ -95,7 +97,8 @@ export const LeavingHomeRow: FC = () => {
                         notice={notice}
                         userMayKeep={data?.canKeep === true}
                         onKeep={keep}
-                        busy={busyId === notice.id}
+                        onKeepForever={keepForever}
+                        busy={isBusy(notice)}
                     />
                 ))}
             </DiscoverSection>

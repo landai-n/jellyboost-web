@@ -41,6 +41,26 @@ describe('prune API', () => {
         expect(last().init.method).toBe('DELETE');
     });
 
+    it('reads and changes keep forever on its own routes', async () => {
+        const { api, last } = setup();
+        await api.keepForever('a b');
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Prune/KeepForever/a%20b');
+        expect(last().init.method).toBe('GET');
+        await api.setKeepForever('abc');
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Prune/KeepForever/abc');
+        expect(last().init.method).toBe('POST');
+        await api.removeKeepForever('abc');
+        expect(last().init.method).toBe('DELETE');
+        await api.keepForeverList();
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Prune/KeepForever');
+        expect(last().init.headers).toEqual({ Authorization: AUTH, Accept: 'application/json; profile="CamelCase"' });
+    });
+
+    it('treats a missing feature (404) as an error the button hides on', async () => {
+        const { api } = setup({ status: 404, body: '' });
+        await expect(api.keepForever('x')).rejects.toMatchObject({ status: 404 });
+    });
+
     it('has the administrator calls', async () => {
         const { api, last } = setup();
         await api.preview();

@@ -2463,5 +2463,16 @@
     "JellyboostPruneReasonArr": "Radarr ou Sonarr injoignable",
     "JellyboostPruneReasonDailyLimit": "En attente de confirmation",
     "JellyboostPruneReasonDisabled": "Le nettoyage a été désactivé",
-    "JellyboostPruneReasonKeepUndone": "Choix annulé"
+    "JellyboostPruneReasonKeepUndone": "Choix annulé",
+    "JellyboostKeepForever": "Garder pour toujours",
+    "JellyboostKeptForever": "Gardé pour toujours",
+    "JellyboostKeptForeverWithSeries": "Gardée pour toujours avec sa série",
+    "JellyboostKeepForeverDone": "{0} ne sera jamais retiré.",
+    "JellyboostKeepForeverFailed": "Impossible de garder ce titre pour toujours. Veuillez réessayer.",
+    "JellyboostKeptForeverTitle": "Gardés pour toujours",
+    "JellyboostKeptForeverNone": "Aucun titre n'est gardé pour toujours.",
+    "JellyboostKeptForeverRemove": "Retirer",
+    "JellyboostKeptForeverRemoveFailed": "Impossible de lever la protection de ce titre. Veuillez réessayer.",
+    "JellyboostKeptForeverReleased": "N'est plus gardé pour toujours (par {0}, {1})",
+    "JellyboostPruneReasonKeptForever": "Gardé pour toujours"
 }

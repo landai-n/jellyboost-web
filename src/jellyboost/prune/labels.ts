@@ -9,6 +9,7 @@ const REASON_KEYS: Record<string, string> = {
     'next-up': 'JellyboostPruneReasonNextUp',
     request: 'JellyboostPruneReasonRequest',
     kept: 'JellyboostPruneReasonKept',
+    'kept-forever': 'JellyboostPruneReasonKeptForever',
     'too-new': 'JellyboostPruneReasonTooNew',
     moving: 'JellyboostPruneReasonMoving',
     'job-active': 'JellyboostPruneReasonMoving',

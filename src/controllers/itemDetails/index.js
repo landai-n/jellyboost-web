@@ -33,6 +33,7 @@ import * as userSettings from 'scripts/settings/userSettings';
 import { getPortraitShape, getSquareShape } from 'utils/card';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
+import { destroyJellyboostKeepForever, loadJellyboostKeepForever } from 'apps/jellyboost/keepforever'; // JELLYBOOST: "Keep forever" button next to the favourite heart
 import { destroyJellyboostLeaving, loadJellyboostLeaving } from 'apps/jellyboost/leaving'; // JELLYBOOST: "leaving soon" countdown and Keep it
 import { destroyJellyboostReleases, loadJellyboostReleases } from 'apps/jellyboost/releases'; // JELLYBOOST: native "better version" panel
 import { getItemBackdropImageUrl } from 'utils/jellyfin-apiclient/backdropImage';
@@ -566,6 +567,7 @@ function reloadFromItem(instance, page, params, item, user) {
     // Render the main information for the item
     renderName(item, page.querySelector('.nameContainer'), params.context);
     renderDetails(page, item, apiClient, params.context);
+    loadJellyboostKeepForever(page.querySelector('.jellyboostKeepForever'), item); // JELLYBOOST
     loadJellyboostLeaving(page.querySelector('.jellyboostLeaving'), item); // JELLYBOOST: countdown and Keep it for a title leaving soon
     loadJellyboostReleases(page.querySelector('.jellyboostReleases'), item); // JELLYBOOST: quality tier and search for a better version
     renderTrackSelections(page, instance, item);
@@ -2145,6 +2147,7 @@ export default function (view, params) {
             libraryMenu.setTransparentMenu(false);
         });
         view.addEventListener('viewdestroy', function () {
+            destroyJellyboostKeepForever(view); // JELLYBOOST
             destroyJellyboostLeaving(view); // JELLYBOOST
             destroyJellyboostReleases(view); // JELLYBOOST
             currentItem = null;
