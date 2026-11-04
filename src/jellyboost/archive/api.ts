@@ -4,6 +4,7 @@ import type {
     ArchiveRequestResult,
     ArchiveStatus,
     MigrationReport,
+    MigrationStatus,
     Resolution
 } from './types';
 
@@ -91,6 +92,10 @@ export function createArchiveApi(
         /** Archiverr migration; `dryRun` only reports (the server defaults to a dry run too, but this always says it). */
         migrateArchiverr: async (dryRun: boolean) =>
             (await call<MigrationReport>('POST', 'Migration/Archiverr', { dryRun })) as MigrationReport,
+        /** Starts the migration in the background (202); 409 when a run is already in progress. Follow it with `migrationStatus`. */
+        startArchiverrMigration: async (dryRun: boolean) =>
+            (await call<MigrationStatus>('POST', 'Migration/Archiverr', { dryRun, wait: false })) as MigrationStatus,
+        migrationStatus: () => get<MigrationStatus>('Migration/Archiverr/Status'),
         status: () => get<ArchiveStatus>('Status'),
         jobs: (state: string | null, startIndex: number, limit: number) =>
             get<ArchiveJobPage>('Jobs', { state, startIndex, limit }),

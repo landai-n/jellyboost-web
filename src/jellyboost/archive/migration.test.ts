@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { canRunMigration, canSimulateMigration, countWarnings, filterTitles, migrationSucceeded, statusCounts, WARNINGS_FILTER } from './migration';
-import type { MigrationReport, MigrationTitle } from './types';
+import { canRunMigration, canSimulateMigration, countWarnings, dryRunDone, filterTitles, migrationProgress, migrationSucceeded, statusCounts, WARNINGS_FILTER } from './migration';
+import type { MigrationReport, MigrationStatus, MigrationTitle } from './types';
 
 const title = (key: string, status: string, warnings: string[] = []): MigrationTitle =>
     ({ key, kind: 'movie', status, reason: null, files: 1, items: 1, bytes: 10, match: null, warnings });
@@ -40,5 +40,29 @@ describe('migration report helpers', () => {
         expect(migrationSucceeded({ ran: true, failed: 0 } as MigrationReport)).toBe(true);
         expect(migrationSucceeded({ ran: true, failed: 2 } as MigrationReport)).toBe(false);
         expect(migrationSucceeded({ ran: false, failed: 0 } as MigrationReport)).toBe(false);
+    });
+});
+
+describe('migration status helpers', () => {
+    const status = (over: Partial<MigrationStatus>): MigrationStatus =>
+        ({ running: false, dryRun: true, ...over });
+    const report = (over: Partial<MigrationReport>) => ({ dryRun: true, ran: true, ...over }) as MigrationReport;
+
+    it('unlocks the real run only for a finished dry run that this page started', () => {
+        expect(dryRunDone(status({ lastReport: report({}) }), true)).toBe(true);
+        expect(dryRunDone(status({ lastReport: report({}) }), false)).toBe(false); // found on page load
+        expect(dryRunDone(status({ lastReport: report({ ran: false }) }), true)).toBe(false);
+        expect(dryRunDone(status({ lastReport: report({ dryRun: false }) }), true)).toBe(false); // a real run used it up
+        expect(dryRunDone(status({ running: true, lastReport: report({}) }), true)).toBe(false);
+        expect(dryRunDone(status({}), true)).toBe(false);
+        expect(dryRunDone(undefined, true)).toBe(false);
+    });
+
+    it('reports progress only while running, with a counter only when there is one', () => {
+        expect(migrationProgress(undefined)).toBeNull();
+        expect(migrationProgress(status({ phase: 'probing', done: 3, total: 4 }))).toBeNull();
+        expect(migrationProgress(status({ running: true, phase: 'probing', done: 340, total: 1066 }))).toEqual({ phase: 'probing', done: 340, total: 1066 });
+        expect(migrationProgress(status({ running: true, phase: 'listing' }))).toEqual({ phase: 'listing', done: 0, total: 0 });
+        expect(migrationProgress(status({ running: true }))).toEqual({ phase: '', done: 0, total: 0 });
     });
 });

@@ -68,6 +68,25 @@ describe('archive API', () => {
         expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr?dryRun=false');
     });
 
+    it('starts the Archiverr migration in the background and reads its status', async () => {
+        const { api, last } = setup({ status: 202, body: '{"running":true,"dryRun":false}' });
+        await expect(api.startArchiverrMigration(false)).resolves.toMatchObject({ running: true });
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr?dryRun=false&wait=false');
+        expect(last().init.method).toBe('POST');
+        await api.startArchiverrMigration(true);
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr?dryRun=true&wait=false');
+
+        const status = setup({ body: '{"running":false,"lastReport":{"dryRun":true}}' });
+        await expect(status.api.migrationStatus()).resolves.toMatchObject({ running: false, lastReport: { dryRun: true } });
+        expect(status.last().url).toBe('http://jf:8096/Jellyboost/Archive/Migration/Archiverr/Status');
+        expect(status.last().init.method).toBe('GET');
+    });
+
+    it('reports a run already in progress as a 409', async () => {
+        const { api } = setup({ status: 409, body: '{"running":true}' });
+        await expect(api.startArchiverrMigration(false)).rejects.toMatchObject({ status: 409 });
+    });
+
     it('Tier', async () => {
         const { api, last } = setup({ body: '{"summary":"LTS","files":[]}' });
         await expect(api.tier('a b')).resolves.toMatchObject({ summary: 'LTS' });

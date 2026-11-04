@@ -7,6 +7,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import LinearProgress from '@mui/material/LinearProgress';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
@@ -22,19 +23,21 @@ import React, { type ChangeEvent, type FC, useCallback, useState } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { useArchiverrMigration } from 'jellyboost/archive/hooks';
+import { useArchiverrMigrationStatus, useStartArchiverrMigration } from 'jellyboost/archive/hooks';
 import {
     canRunMigration,
     canSimulateMigration,
     countWarnings,
+    dryRunDone as isDryRunDone,
     filterTitles,
+    migrationProgress,
     statusCounts,
     WARNINGS_FILTER
 } from 'jellyboost/archive/migration';
 import type { MigrationReport } from 'jellyboost/archive/types';
 import { formatBytes } from 'jellyboost/discover/format';
 
-import { migrationStatusLabel, migrationTone } from './labels';
+import { migrationPhaseLabel, migrationStatusLabel, migrationTone } from './labels';
 
 const PAGE_SIZES = [ 25, 50, 100 ];
 
@@ -190,25 +193,39 @@ interface Props {
     dirty: boolean
 }
 
-/** Simulate and run the Archiverr migration (POST /Jellyboost/Archive/Migration/Archiverr). */
+/**
+ * Simulate and run the Archiverr migration. The run starts in the background (POST /Jellyboost/Archive/Migration/Archiverr?wait=false)
+ * and the page follows it (GET .../Archiverr/Status), because a real run outlasts a proxy's timeout.
+ */
 export const MigrationPanel: FC<Props> = ({ archiveEnabled, savedDatabasePath, dirty }) => {
-    const migration = useArchiverrMigration();
-    const { mutate } = migration;
-    const [ dryRunDone, setDryRunDone ] = useState(false);
+    const start = useStartArchiverrMigration();
+    const { mutate } = start;
+    const { data: status, error: statusError } = useArchiverrMigrationStatus();
+    // a run found on page load (or started elsewhere) does not unlock the real run: only a dry run started from this page does
+    const [ startedHere, setStartedHere ] = useState(false);
     const [ confirming, setConfirming ] = useState(false);
 
-    const onSimulate = useCallback(() => mutate(true, { onSuccess: report => setDryRunDone(report.ran) }), [ mutate ]);
+    const onSimulate = useCallback(() => mutate(true, { onSuccess: started => started && setStartedHere(true) }), [ mutate ]);
     const onAskRun = useCallback(() => setConfirming(true), []);
     const onCancel = useCallback(() => setConfirming(false), []);
     const onRun = useCallback(() => {
         setConfirming(false);
-        // the dry run described the state before this run: ask for another one before running again
-        mutate(false, { onSuccess: () => setDryRunDone(false) });
+        // the dry run described the state before this run: its report is replaced by the real run's, so another dry run is needed before running again
+        mutate(false, { onSuccess: started => started && setStartedHere(true) });
     }, [ mutate ]);
 
+    const running = !!status?.running || start.isPending;
+    const progress = migrationProgress(status);
+    let progressText = globalize.translate('JellyboostArchiveMigWorking');
+    if (progress?.phase) {
+        const label = migrationPhaseLabel(progress.phase);
+        progressText = progress.total > 0 ? globalize.translate('JellyboostArchiveMigProgress', label, progress.done, progress.total) : label;
+    }
+
+    const dryRunDone = isDryRunDone(status, startedHere);
     const state = { archiveEnabled, savedDatabasePath, dirty };
-    const canSimulate = canSimulateMigration(state) && !migration.isPending;
-    const canRun = canRunMigration({ ...state, dryRunDone }) && !migration.isPending;
+    const canSimulate = canSimulateMigration(state) && !running;
+    const canRun = canRunMigration({ ...state, dryRunDone }) && !running;
 
     return (
         <Stack spacing={2}>
@@ -220,9 +237,21 @@ export const MigrationPanel: FC<Props> = ({ archiveEnabled, savedDatabasePath, d
                 <Button variant='contained' disabled={!canRun} onClick={onAskRun}>{globalize.translate('JellyboostArchiveMigRun')}</Button>
             </Stack>
             {!dryRunDone && canSimulate && <Typography variant='caption' color='text.secondary'>{globalize.translate('JellyboostArchiveMigSimulateFirst')}</Typography>}
-            {migration.isPending && <Typography color='text.secondary'>{globalize.translate('JellyboostArchiveMigWorking')}</Typography>}
-            {migration.isError && <Alert severity='error'>{migration.error.message}</Alert>}
-            {migration.data && <Report report={migration.data} />}
+            {running && (
+                <Stack spacing={1}>
+                    <Typography color='text.secondary'>
+                        {progressText}
+                    </Typography>
+                    <LinearProgress
+                        variant={progress && progress.total > 0 ? 'determinate' : 'indeterminate'}
+                        value={progress && progress.total > 0 ? (100 * progress.done) / progress.total : 0}
+                    />
+                </Stack>
+            )}
+            {start.isError && <Alert severity='error'>{start.error.message}</Alert>}
+            {statusError && <Alert severity='error'>{statusError.message}</Alert>}
+            {!running && status?.lastError && <Alert severity='error'>{globalize.translate('JellyboostArchiveMigError', status.lastError)}</Alert>}
+            {!running && status?.lastReport && <Report report={status.lastReport} />}
 
             <Dialog open={confirming} onClose={onCancel}>
                 <DialogTitle>{globalize.translate('JellyboostArchiveMigConfirmTitle')}</DialogTitle>

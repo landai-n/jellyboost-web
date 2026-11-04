@@ -157,3 +157,18 @@ export interface MigrationReport {
     files: number
     bytes: number
 }
+
+/** State of the Archiverr migration (`GET Migration/Archiverr/Status`): the run in progress and the last finished report. */
+export interface MigrationStatus {
+    running: boolean
+    dryRun: boolean
+    // the server leaves null properties out
+    startedAt?: string
+    /** reading, listing, migrating, probing, cleaning */
+    phase?: string
+    done?: number
+    total?: number
+    lastReport?: MigrationReport
+    /** Message of the exception that ended the last background run. */
+    lastError?: string
+}

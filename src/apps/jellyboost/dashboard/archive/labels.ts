@@ -66,6 +66,16 @@ const MIGRATION_KEYS: Record<string, string> = {
     'failed': 'JellyboostArchiveMigFailed'
 };
 
+const MIGRATION_PHASE_KEYS: Record<string, string> = {
+    'reading': 'JellyboostArchiveMigPhaseReading',
+    'listing': 'JellyboostArchiveMigPhaseListing',
+    'migrating': 'JellyboostArchiveMigPhaseMigrating',
+    'probing': 'JellyboostArchiveMigPhaseProbing',
+    'cleaning': 'JellyboostArchiveMigPhaseCleaning'
+};
+
+export const migrationPhaseLabel = (phase: string) => lookup(MIGRATION_PHASE_KEYS, phase);
+
 export const migrationStatusLabel = (status: string) => lookup(MIGRATION_KEYS, status);
 
 export const migrationTone = (status: string): Tone => {

@@ -1,4 +1,4 @@
-import { type MigrationReport, type MigrationTitle, TITLE_STATUSES } from './types';
+import { type MigrationReport, type MigrationStatus, type MigrationTitle, TITLE_STATUSES } from './types';
 
 /** The filter value that keeps the titles carrying warnings. */
 export const WARNINGS_FILTER = 'warnings';
@@ -34,3 +34,14 @@ export const canSimulateMigration = (opts: { archiveEnabled: boolean, savedDatab
 
 /** Did the run do its job: it ran and nothing failed. */
 export const migrationSucceeded = (report: MigrationReport) => report.ran && report.failed === 0;
+
+/** Is the earlier dry run of this page session finished, and did it run (the status holds the report of the last run, whoever started it). */
+export const dryRunDone = (status: MigrationStatus | undefined, startedHere: boolean) =>
+    startedHere && !!status && !status.running && !!status.lastReport?.dryRun && status.lastReport.ran;
+
+/** The step of the run in progress, with its counter when it has one; null when there is none. */
+export function migrationProgress(status: MigrationStatus | undefined): { phase: string, done: number, total: number } | null {
+    if (!status?.running) return null;
+    const counted = status.done !== undefined && status.total !== undefined && status.total > 0;
+    return { phase: status.phase ?? '', done: counted ? status.done! : 0, total: counted ? status.total! : 0 };
+}
