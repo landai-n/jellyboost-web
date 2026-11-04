@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
     applyTrackLanguageOffer,
+    baseLanguage,
     initialUnderstood,
+    interfaceLanguageFor,
     libraryLanguageNames,
     metadataLanguageOptions,
     readUnderstood,
@@ -47,6 +49,15 @@ describe('languages settings', () => {
         expect(initialUnderstood([], 'fr-FR', cultures)).toEqual([ 'fr' ]);
         expect(initialUnderstood([ 'en' ], 'fr', cultures)).toEqual([ 'en' ]);
         expect(initialUnderstood([], 'ja', cultures)).toEqual([]);
+    });
+
+    it('picks the interface translation of a language', () => {
+        const available = [ '', 'en-GB', 'en-US', 'fr', 'fr-CA', 'pt-BR', 'pt-PT' ];
+        expect(interfaceLanguageFor('fr', available)).toBe('fr');
+        expect(interfaceLanguageFor('en', available)).toBe('en-US');
+        expect(interfaceLanguageFor('pt', available)).toBe('pt-BR');
+        expect(interfaceLanguageFor('de', available)).toBeNull();
+        expect(baseLanguage('pt_BR')).toBe('pt');
     });
 
     it('names the library languages', () => {
