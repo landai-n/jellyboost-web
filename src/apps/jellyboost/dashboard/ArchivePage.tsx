@@ -17,7 +17,7 @@ import { ItemActionsSection } from './archive/ItemActionsSection';
 import { JobsSection } from './archive/JobsSection';
 import { PolicyPreviewSection } from './archive/PolicyPreviewSection';
 import { SettingsSection } from './archive/SettingsSection';
-import { StatusSection } from './archive/StatusSection';
+import { LtsFullBanner, StatusSection } from './archive/StatusSection';
 
 /** Dashboard > Jellyboost > Archive: state of the tiered storage, its jobs, its settings and manual moves. */
 const ArchivePage: FC = () => {
@@ -47,6 +47,7 @@ const ArchivePage: FC = () => {
 
                     {status.data && enabled && (
                         <>
+                            <LtsFullBanner status={status.data} />
                             <Section title={globalize.translate('JellyboostArchiveStatus')}>
                                 <StatusSection status={status.data} marginGB={marginGB} />
                             </Section>

@@ -1,4 +1,4 @@
-import type { ArchiveJob, FileTierState, JobState, PolicyItem, TierSummary } from './types';
+import type { ArchiveJob, ArchiveStatus, ArchiveWaitingForSpace, FileTierState, JobState, PolicyItem, TierSummary } from './types';
 
 /** Used space of a volume as a share of its size, 0..1. */
 export function usedFraction(totalBytes: number, freeBytes: number): number {
@@ -143,4 +143,22 @@ export function lastActivity(item: Pick<PolicyItem, 'lastPlayedAt' | 'lastAccess
     const times = [ item.lastPlayedAt, item.lastAccessAt ].filter((d): d is string => !!d && !Number.isNaN(new Date(d).getTime()));
     if (!times.length) return null;
     return [ ...times ].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+}
+
+/** A queued job held back because the archive disk has no room (it has not failed, and retries by itself). */
+export function isWaitingForSpace(job: Pick<ArchiveJob, 'state' | 'deferReason'>): boolean {
+    return job.state === 'queued' && (job.deferReason === 'lts-space' || job.deferReason === 'sts-space');
+}
+
+/** What the "archive disk is full" banner says, or null when nothing waits for room or the disk has enough now. */
+export function ltsFullBanner(status: Pick<ArchiveStatus, 'ltsFull' | 'waitingForSpace'>): (ArchiveWaitingForSpace & { freeBytes: number }) | null {
+    const waiting = status.waitingForSpace;
+    if (!status.ltsFull || !waiting || waiting.jobs <= 0 || typeof waiting.freeBytes !== 'number') return null;
+    return { ...waiting, freeBytes: waiting.freeBytes };
+}
+
+/** Reads the policy detail of an lts-full title, "bytes needed/bytes available". */
+export function parseLtsFullDetail(detail: string | null): { needed: number, available: number } | null {
+    const match = /^(\d+)\/(\d+)$/.exec(detail ?? '');
+    return match ? { needed: Number(match[1]), available: Number(match[2]) } : null;
 }

@@ -38,6 +38,8 @@ export interface ArchiveJob {
     startedAt: string | null
     finishedAt: string | null
     nextAttemptAt: string | null
+    /** Why a queued job waits without having failed: lts-space (archive disk full) or sts-space (library disk full). */
+    deferReason?: string | null
 }
 
 export interface ArchiveJobPage {
@@ -57,6 +59,17 @@ export interface ArchiveStatus {
     ltsAwake: boolean
     pendingLtsDeletes: number
     activeReaders: number
+    /** Archive jobs wait for room and the archive disk still has less than they need. */
+    ltsFull?: boolean
+    /** Archive jobs deferred because the archive disk is full (absent when none). */
+    waitingForSpace?: ArchiveWaitingForSpace | null
+}
+
+export interface ArchiveWaitingForSpace {
+    jobs: number
+    bytesNeeded: number
+    /** Free on the archive disk beyond the safety margin; null when unknown. */
+    freeBytes: number | null
 }
 
 export interface ArchiveRequestResult {
@@ -128,7 +141,7 @@ export interface PolicyItem {
     /**
      * Candidates: never-played or idle. Left alone: moving or job-active (already being handled), favorite, favorite-season,
      * favorite-series, in-progress, next-up, request (somebody's watchlist), too-new, recently-played, recently-accessed
-     * (read from or restored from the archive), free-space-ok or free-space-unknown (until-free mode).
+     * (read from or restored from the archive), free-space-ok or free-space-unknown (until-free mode), lts-full (the archive disk has no room; detail is "bytes needed/bytes available") or lts-space-unknown.
      */
     reason: string
     /** Days since the last activity, or the requesting user, depending on the reason. */

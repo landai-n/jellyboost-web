@@ -1,3 +1,4 @@
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
@@ -8,7 +9,7 @@ import React, { type FC } from 'react';
 import globalize from 'lib/globalize';
 
 import { formatBytes } from 'jellyboost/discover/format';
-import { type DiskLevel, diskLevel, marginPosition, usedFraction } from 'jellyboost/archive/helpers';
+import { type DiskLevel, diskLevel, ltsFullBanner, marginPosition, usedFraction } from 'jellyboost/archive/helpers';
 import { type ArchiveStatus, type ArchiveVolume, FILE_STATES } from 'jellyboost/archive/types';
 
 import { tierLabel } from './labels';
@@ -91,6 +92,23 @@ const Stat: FC<{ label: string, value: number, dim?: boolean }> = ({ label, valu
 const Dot: FC<{ on: boolean, tone?: string }> = ({ on, tone = 'var(--jb-primary, #00a4dc)' }) => (
     <Box component='span' aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', ml: 1, bgcolor: on ? tone : 'var(--jb-outline, #888)' }} />
 );
+
+/** Shown while archiving waits for room on the archive disk. Plain words: nothing is wrong with playback. */
+export const LtsFullBanner: FC<{ status: ArchiveStatus }> = ({ status }) => {
+    const banner = ltsFullBanner(status);
+    if (!banner) return null;
+
+    return (
+        <Alert severity='warning'>
+            {globalize.translate(
+                banner.jobs === 1 ? 'JellyboostArchiveLtsFullOne' : 'JellyboostArchiveLtsFull',
+                banner.jobs,
+                formatBytes(banner.bytesNeeded),
+                formatBytes(banner.freeBytes)
+            )}
+        </Alert>
+    );
+};
 
 interface Props {
     status: ArchiveStatus
