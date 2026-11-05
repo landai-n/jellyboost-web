@@ -10,6 +10,11 @@ on:
       - "canary/**"
   pull_request:
   workflow_dispatch:
+    inputs:
+      force_cloud:
+        description: Use GitHub-hosted Ubuntu instead of a local VM
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -19,10 +24,17 @@ permissions:
   contents: read
 
 jobs:
+  runner:
+    name: Select execution environment
+    uses: ./.github/workflows/runner-routing.yml
+    with:
+      force_cloud: ${{ inputs.force_cloud || false }}
+
   build:
     name: Lint, test, build
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'sync/')
-    runs-on: ubuntu-24.04
+    needs: runner
+    runs-on: ${{ needs.runner.outputs.runner }}
     timeout-minutes: 30
     steps:
       - name: Checkout
