@@ -44,3 +44,5 @@ describe('services api', () => {
         expect(versionDiffers(service({ version: null }))).toBe(false);
     });
 });
+
+/* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */
