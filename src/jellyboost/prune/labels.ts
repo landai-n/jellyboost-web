@@ -14,7 +14,9 @@ const REASON_KEYS: Record<string, string> = {
     moving: 'JellyboostPruneReasonMoving',
     'job-active': 'JellyboostPruneReasonMoving',
     gone: 'JellyboostPruneReasonGone',
-    'arr-unreachable': 'JellyboostPruneReasonArr',
+    'grab-unreachable': 'JellyboostPruneReasonGrab',
+    // notes written before jellyboost-grab
+    'arr-unreachable': 'JellyboostPruneReasonGrab',
     'daily-limit': 'JellyboostPruneReasonDailyLimit',
     'keep-undone': 'JellyboostPruneReasonKeepUndone',
     disabled: 'JellyboostPruneReasonDisabled'

@@ -11,7 +11,7 @@ export interface Badge {
     progress?: number
 }
 
-/** A download that needs attention (Radarr/Sonarr report a warning or a failure). */
+/** A download that needs attention (jellyboost-grab reports a failure). */
 export const isStalled = (download: Pick<DownloadInfo, 'status'>) => download.status === 'warning' || download.status === 'failed';
 
 /**

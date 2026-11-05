@@ -27,7 +27,7 @@ export function noFrenchDub(item: ReleasesItem): boolean {
 
 /**
  * The tier whose requirements an effective tier stands for. Without a French dub the standard tiers 3 to 5
- * count as 1 to 3 (arr-releases `effective`), so effective 1 to 3 describe tiers 3 to 5.
+ * count as 1 to 3 (the effective tier), so effective 1 to 3 describe tiers 3 to 5.
  */
 export function describedTier(ladder: TierLadder, effective: number, dubNone: boolean): number {
     return ladder === 'standard' && dubNone && effective >= 1 && effective <= 3 ? effective + 2 : effective;

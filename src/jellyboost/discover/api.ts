@@ -1,7 +1,5 @@
 import { pascalKeys } from './config';
 import type {
-    ArrOptions,
-    ArrService,
     CatalogSort,
     DetailsResponse,
     EffectiveConfig,
@@ -117,9 +115,7 @@ export function createDiscoverApi(
         // admin only
         effective: () => call<unknown>('GET', 'Config/Effective').then(e => pascalKeys<EffectiveConfig>(e)),
         test: (service: TestService, body: TestBody) =>
-            call<MessageResponse>('POST', `Test/${service}`, undefined, body),
-        arrOptions: (service: ArrService, body: TestBody) =>
-            call<ArrOptions>('POST', `Arr/${service}/Options`, undefined, body)
+            call<MessageResponse>('POST', `Test/${service}`, undefined, body)
     };
 }
 

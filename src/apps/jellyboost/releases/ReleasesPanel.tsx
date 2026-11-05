@@ -193,7 +193,7 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
 
 /**
  * "Better version" on the details page of a movie, episode, season or series. Renders nothing when the user has
- * no right to it, arr-releases is not set up or down, nothing is known about the title, or it is already the best:
+ * no right to it, jellyboost-grab is not set up or down, nothing is known about the title, or it is already the best:
  * the page never shows an error for it.
  */
 const ReleasesPanel: FC<{ itemId: string, streams?: StreamLike[] | null }> = ({ itemId, streams }) => {

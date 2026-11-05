@@ -26,7 +26,8 @@ describe('labels', () => {
     });
 
     it('words the note of a postponed title', () => {
-        expect(noteKey('arr-unreachable')).toBe('JellyboostPruneReasonArr');
+        expect(noteKey('grab-unreachable')).toBe('JellyboostPruneReasonGrab');
+        expect(noteKey('arr-unreachable')).toBe('JellyboostPruneReasonGrab');
         expect(noteKey('daily-limit')).toBe('JellyboostPruneReasonDailyLimit');
         expect(noteKey(null)).toBeNull();
     });

@@ -89,7 +89,7 @@ describe('discover API URLs and parameters', () => {
         expect(last().body).toEqual({ mediaType: 'tv', tmdbId: 1, seasons: null });
     });
 
-    it('admin: Config/Effective, Test/{service}, Arr/{service}/Options', async () => {
+    it('admin: Config/Effective, Test/{service}', async () => {
         const { api, last } = setup({ body: { services: [ { providerId: 8, name: 'Netflix', enabled: true } ], rows: [], defaultRows: [] } });
         const effective = await api.effective();
         expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Config/Effective');
@@ -100,14 +100,10 @@ describe('discover API URLs and parameters', () => {
         expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Test/tmdb');
         expect(last().body).toEqual({ apiKey: 'k' });
 
-        await api.test('radarr', { url: 'http://radarr', apiKey: 'k' });
-        expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Test/radarr');
-        expect(last().body).toEqual({ url: 'http://radarr', apiKey: 'k' });
-
-        await api.arrOptions('sonarr', { url: 'http://sonarr', apiKey: 'k2' });
-        expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Arr/sonarr/Options');
+        await api.test('grab', { url: 'http://grab', apiKey: 'k', tokenFile: '/run/secrets/t' });
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Test/grab');
         expect(last().init.method).toBe('POST');
-        expect(last().body).toEqual({ url: 'http://sonarr', apiKey: 'k2' });
+        expect(last().body).toEqual({ url: 'http://grab', apiKey: 'k', tokenFile: '/run/secrets/t' });
     });
 });
 

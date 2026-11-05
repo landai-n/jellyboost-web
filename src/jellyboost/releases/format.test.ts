@@ -4,7 +4,7 @@ import { ACTIVE_POLL_MS, describedTier, downloadProgress, hasTiers, isPreparing,
 import type { ReleasesItem, ReleasesTier, ReleasesWalk } from './types';
 
 const walk = (over: Partial<ReleasesWalk> = {}): ReleasesWalk => ({ id: 1, status: 'queued', active: true, ...over });
-const tier = (over: Partial<ReleasesTier> = {}): ReleasesTier => ({ app: 'radarr', tier: 4, effectiveTier: 4, dubStatus: 'yes', fromSnapshot: false, ...over });
+const tier = (over: Partial<ReleasesTier> = {}): ReleasesTier => ({ kind: 'movie', tier: 4, effectiveTier: 4, dubStatus: 'yes', fromSnapshot: false, ...over });
 const item = (over: Partial<ReleasesItem> = {}): ReleasesItem => ({
     itemId: 'i1',
     fileCount: 1,
@@ -54,7 +54,7 @@ describe('polling', () => {
     });
 
     it('polls while the files get ready, then until the search runs', () => {
-        expect(pollInterval(item({ preparing: { phase: 'waiting-for-arr', files: 1, filesReady: 1 } }))).toBe(ACTIVE_POLL_MS);
+        expect(pollInterval(item({ preparing: { phase: 'waiting-for-grab', files: 1, filesReady: 1 } }))).toBe(ACTIVE_POLL_MS);
         expect(pollInterval(item({ preparing: null }))).toBe(0);
     });
 });

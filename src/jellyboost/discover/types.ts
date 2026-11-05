@@ -1,6 +1,5 @@
 /**
- * DTOs of the Jellyboost Discover API (`/Jellyboost/Discover/*`), typed from the server's `Models.cs` and
- * `ArrModels.cs`. The property names are the JSON names (camelCase) the controller serializes.
+ * DTOs of the Jellyboost Discover API (`/Jellyboost/Discover/*`), typed from the server's `Models.cs`. The property names are the JSON names (camelCase) the controller serializes.
  */
 
 export type MediaType = 'movie' | 'tv';
@@ -20,7 +19,7 @@ export interface RequestInfo {
 /** Progress of one download (a movie file, a season pack, an episode...). */
 export interface DownloadEntry {
     title: string | null
-    /** downloading, paused, queued, completed, delay, warning, failed... */
+    /** queued, downloading, completed or failed */
     status: string
     /** 0..1 */
     progress: number
@@ -139,25 +138,21 @@ export interface RequestBody {
     seasons?: number[] | null
 }
 
-/** Body of `POST Test/{service}` and `POST Arr/{service}/Options` (values typed in the form, not saved yet). */
+/** Body of `POST Test/{service}` (values typed in the form, not saved yet). */
 export interface TestBody {
-    /** Radarr/Sonarr only. */
+    /** jellyboost-grab only. */
     url?: string
-    /** Radarr/Sonarr API key, or the TMDB token. */
+    /** jellyboost-grab token, or the TMDB token. */
     apiKey: string
+    /** jellyboost-grab only: a file holding the token, read by the server. */
+    tokenFile?: string
 }
 
 export interface MessageResponse {
     message: string
 }
 
-export interface ArrOptions {
-    profiles: { id: number, name: string }[]
-    rootFolders: string[]
-}
-
-export type ArrService = 'radarr' | 'sonarr';
-export type TestService = 'tmdb' | ArrService;
+export type TestService = 'tmdb' | 'grab';
 
 // Admin configuration (`jellyboost-discover`, PascalCase like `PluginConfiguration.cs`).
 
@@ -178,16 +173,6 @@ export interface RowConfig {
 export interface DiscoverConfiguration {
     TmdbToken: string
     MetadataLanguage: string
-    RadarrUrl: string
-    RadarrApiKey: string
-    RadarrQualityProfileId: number
-    RadarrRootFolder: string
-    /** announced, inCinemas or released. */
-    RadarrMinimumAvailability: string
-    SonarrUrl: string
-    SonarrApiKey: string
-    SonarrQualityProfileId: number
-    SonarrRootFolder: string
     /** Jellyfin user ids allowed to request; empty = everyone. */
     RequestUsers: string[]
     Region: string

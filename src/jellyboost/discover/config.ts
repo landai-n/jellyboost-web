@@ -5,7 +5,6 @@ export const CONFIG_KEY = 'jellyboost-discover';
 
 export const ROW_KINDS: readonly RowConfig['Kind'][] = [ 'top10', 'new', 'recent', 'popular' ];
 export const ROW_MEDIA_TYPES: readonly RowConfig['MediaType'][] = [ 'all', 'movie', 'tv' ];
-export const RADARR_AVAILABILITIES = [ 'announced', 'inCinemas', 'released' ] as const;
 
 /** Capitalizes the first letter of every key, whatever the casing the server serialized with. */
 export function pascalKeys<T = unknown>(value: unknown): T {
@@ -22,15 +21,6 @@ export function pascalKeys<T = unknown>(value: unknown): T {
 export const DEFAULT_CONFIG: DiscoverConfiguration = {
     TmdbToken: '',
     MetadataLanguage: '',
-    RadarrUrl: '',
-    RadarrApiKey: '',
-    RadarrQualityProfileId: 0,
-    RadarrRootFolder: '',
-    RadarrMinimumAvailability: 'released',
-    SonarrUrl: '',
-    SonarrApiKey: '',
-    SonarrQualityProfileId: 0,
-    SonarrRootFolder: '',
     RequestUsers: [],
     Region: 'FR',
     NewReleaseDays: 90,
@@ -99,15 +89,6 @@ export function toPayload(latest: Record<string, unknown>, form: ConfigForm): Re
         ...latest,
         TmdbToken: form.TmdbToken.trim(),
         MetadataLanguage: form.MetadataLanguage.trim(),
-        RadarrUrl: form.RadarrUrl.trim(),
-        RadarrApiKey: form.RadarrApiKey.trim(),
-        RadarrQualityProfileId: form.RadarrQualityProfileId || 0,
-        RadarrRootFolder: form.RadarrRootFolder,
-        RadarrMinimumAvailability: form.RadarrMinimumAvailability,
-        SonarrUrl: form.SonarrUrl.trim(),
-        SonarrApiKey: form.SonarrApiKey.trim(),
-        SonarrQualityProfileId: form.SonarrQualityProfileId || 0,
-        SonarrRootFolder: form.SonarrRootFolder,
         RequestUsers: form.RequestUsers,
         Region: (form.Region.trim() || 'FR').toUpperCase(),
         NewReleaseDays: parseIntOr(form.NewReleaseDays, 0) || 90,

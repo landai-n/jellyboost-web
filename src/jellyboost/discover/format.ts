@@ -6,7 +6,7 @@ import { formatPercent } from './status';
 import { formatBytesIn } from './units';
 import type { DownloadEntry, MediaType, RequestInfo, RowInfo } from './types';
 
-/** Decimal units, like Radarr and Sonarr show them, in the current UI language: 1.4 GB, 1,4 Go. */
+/** Decimal units, as download managers show them, in the current UI language: 1.4 GB, 1,4 Go. */
 export function formatBytes(bytes: number, locale?: string): string {
     return formatBytesIn(bytes, locale ?? uiLocale());
 }

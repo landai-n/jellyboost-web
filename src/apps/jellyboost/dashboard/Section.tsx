@@ -19,19 +19,13 @@ export const Section: FC<{ title: string, children: ReactNode }> = ({ title, chi
 interface TestButtonProps {
     service: TestService
     label: string
-    credentials: () => { url?: string, apiKey: string }
-    /** Called after a successful test of Radarr/Sonarr, to load its profiles and root folders. */
-    onTested?: () => Promise<void>
+    credentials: () => { url?: string, apiKey: string, tokenFile?: string }
 }
 
 /** "Test" with what is typed in the form (not saved yet). */
-export const TestButton: FC<TestButtonProps> = ({ service, label, credentials, onTested }) => {
+export const TestButton: FC<TestButtonProps> = ({ service, label, credentials }) => {
     const test = useMutation({
-        mutationFn: async () => {
-            const result = await discoverApi.test(service, credentials());
-            await onTested?.();
-            return result;
-        }
+        mutationFn: () => discoverApi.test(service, credentials())
     });
     const { mutate } = test;
     const onClick = useCallback(() => mutate(), [ mutate ]);

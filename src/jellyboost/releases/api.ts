@@ -16,7 +16,7 @@ export interface ReleasesApiTransport {
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-/** 403 not allowed; 404 unknown item (or arr-releases does not know the file); 409 nothing to improve; 503 arr-releases not configured or down. */
+/** 403 not allowed; 404 unknown item (or jellyboost-grab does not know the file); 409 nothing to improve; 503 jellyboost-grab not configured or down. */
 export class ReleasesApiError extends Error {
     constructor(public status: number, public reason: string | undefined, message: string) {
         super(message);

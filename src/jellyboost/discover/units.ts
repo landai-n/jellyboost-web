@@ -1,6 +1,6 @@
 const UNITS = [ 'byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte' ] as const;
 
-/** Decimal units, like Radarr and Sonarr show them, written the way the language writes them: 1.8 GB, 1,8 Go, 1,8 GB. */
+/** Decimal units, as download managers show them, written the way the language writes them: 1.8 GB, 1,8 Go, 1,8 GB. */
 export function formatBytesIn(bytes: number, locale: string | undefined): string {
     let value = Math.max(0, bytes);
     let unit = 0;

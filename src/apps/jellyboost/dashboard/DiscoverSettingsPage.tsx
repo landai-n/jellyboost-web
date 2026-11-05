@@ -35,8 +35,8 @@ import {
 } from 'jellyboost/discover/config';
 import type { EffectiveConfig } from 'jellyboost/discover/types';
 
-import ArrSection from './ArrSection';
 import { CheckInput, TextInput } from './FormFields';
+import ServicesSection from './ServicesSection';
 import { RowEditor, ServiceEditor, UserCheckbox } from './ListEditors';
 import { Section, TestButton } from './Section';
 
@@ -142,8 +142,7 @@ const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) =>
                     <TestButton service='tmdb' label={globalize.translate('JellyboostAdminTest')} credentials={tmdbCredentials} />
                 </Section>
 
-                <ArrSection kind='Radarr' form={form} onField={setForm} />
-                <ArrSection kind='Sonarr' form={form} onField={setForm} />
+                <ServicesSection />
 
                 <Section title={globalize.translate('JellyboostAdminWho')}>
                     <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 3 }}>
