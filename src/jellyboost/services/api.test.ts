@@ -1,3 +1,4 @@
+/* eslint-disable compat/compat, sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and Response runs in jsdom */
 import { describe, expect, it } from 'vitest';
 
 import { createServicesApi, type ServiceInfo, versionDiffers } from './api';
