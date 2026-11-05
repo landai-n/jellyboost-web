@@ -196,13 +196,3 @@ export interface EffectiveConfig {
     Rows: RowConfig[]
     DefaultRows: RowConfig[]
 }
-
-/** The connection to jellyboost-grab (`jellyboost-grab`, PascalCase). */
-export interface GrabConfiguration {
-    /** Base URL as the Jellyfin server reaches it; empty = not configured. */
-    Url: string
-    /** A file holding the bearer token (a mounted secret); preferred to `Token`. */
-    TokenFile: string
-    /** The bearer token itself, used when the token file does not exist. */
-    Token: string
-}

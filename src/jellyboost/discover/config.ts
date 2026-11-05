@@ -1,22 +1,7 @@
-import type { DiscoverConfiguration, GrabConfiguration, RowConfig, ServiceConfig } from './types';
+import type { DiscoverConfiguration, RowConfig, ServiceConfig } from './types';
 
 /** The named server configuration (`GET`/`POST /System/Configuration/jellyboost-discover`). */
 export const CONFIG_KEY = 'jellyboost-discover';
-
-/** The named server configuration of the jellyboost-grab connection. */
-export const GRAB_CONFIG_KEY = 'jellyboost-grab';
-
-export const DEFAULT_GRAB_CONFIG: GrabConfiguration = { Url: '', TokenFile: '', Token: '' };
-
-/** What the server sent, over the defaults. */
-export function readGrabConfig(raw: unknown): GrabConfiguration {
-    return { ...DEFAULT_GRAB_CONFIG, ...pascalKeys<Partial<GrabConfiguration>>(raw) };
-}
-
-/** The jellyboost-grab configuration to save: the latest one from the server with the form laid over it. */
-export function toGrabPayload(latest: Record<string, unknown>, form: GrabConfiguration): Record<string, unknown> {
-    return { ...latest, Url: form.Url.trim(), TokenFile: form.TokenFile.trim(), Token: form.Token.trim() };
-}
 
 export const ROW_KINDS: readonly RowConfig['Kind'][] = [ 'top10', 'new', 'recent', 'popular' ];
 export const ROW_MEDIA_TYPES: readonly RowConfig['MediaType'][] = [ 'all', 'movie', 'tv' ];
