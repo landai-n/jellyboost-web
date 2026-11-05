@@ -2,12 +2,12 @@
 
 export type TierLadder = 'standard' | 'french';
 
-/** Where the tiers come from: arr-releases now, an earlier record, worked out from the file's tracks, or nothing known. The panel treats them all alike. */
+/** Where the tiers come from: jellyboost-grab now, an earlier record, worked out from the file's tracks, or nothing known. The panel treats them all alike. */
 export type ReleasesSource = 'live' | 'snapshot' | 'measured' | 'none';
 
 export interface ReleasesWalk {
     id: number
-    /** queued, searching, downloading, verifying, importing, done, exhausted, cancelled or failed */
+    /** queued, downloading, verifying or importing */
     status: string
     active: boolean
     startTier?: number | null
@@ -19,12 +19,12 @@ export interface ReleasesWalk {
 }
 
 export interface ReleasesTier {
-    /** radarr or sonarr */
-    app: string
+    /** movie or series */
+    kind: string
     title?: string | null
     /** 1 (best) to 6 (below the floor); null: unknown */
     tier?: number | null
-    /** The tier relative to what exists: without a French dub the French-audio tiers do not count. */
+    /** The tier relative to what exists (the same as `tier` for a file jellyboost-grab reports). */
     effectiveTier?: number | null
     /** yes, none or unknown */
     dubStatus?: string | null
@@ -47,7 +47,7 @@ export interface ReleasesSummary {
 
 /** The search has been asked for and is getting its files ready; it starts by itself. */
 export interface ReleasesPreparing {
-    /** restoring or waiting-for-arr: both show as "getting ready" */
+    /** restoring or waiting-for-grab: both show as "getting ready" */
     phase: string
     files: number
     filesReady: number
@@ -70,6 +70,8 @@ export interface ReleasesItem {
 export interface ReleasesSearchResult {
     started: number
     alreadyRunning: number
+    /** Searches that found nothing better. */
+    nothingBetter?: number
     item: ReleasesItem
 }
 
@@ -79,11 +81,11 @@ export interface ReleasesCancelResult {
 
 /** One thing "Out of sync" put back. */
 export interface ReleasesReverted {
-    /** subs: the added subtitle file was deleted; dub: the file from before the merge is being put back */
+    /** The kind the player named (subs, dub), or file: the file from before the merge was put back */
     kind: 'subs' | 'dub' | string
-    /** english or french */
+    /** Not known any more. */
     language?: string | null
-    /** reverted, reverting, no-backup or dry-run */
+    /** reverted */
     status: string
 }
 

@@ -7,7 +7,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import FormHelperText from '@mui/material/FormHelperText';
 import IconButton from '@mui/material/IconButton';
 import TextField, { type TextFieldProps } from '@mui/material/TextField';
-import React, { type ChangeEvent, type FC, type ReactNode, useCallback } from 'react';
+import React, { type ChangeEvent, type FC, useCallback } from 'react';
 
 import globalize from 'lib/globalize';
 
@@ -52,28 +52,6 @@ export const CheckInput: FC<CheckInputProps> = ({ field, checked, label, help, o
             <FormControlLabel label={label} control={<Checkbox checked={checked} onChange={onChange} />} />
             {help && <FormHelperText sx={{ ml: 4 }}>{help}</FormHelperText>}
         </Box>
-    );
-};
-
-interface NumberSelectProps {
-    field: 'RadarrQualityProfileId' | 'SonarrQualityProfileId'
-    value: number
-    label: string
-    help?: string
-    onField: OnField
-    children: ReactNode
-}
-
-/** A select whose value is a number (a quality profile id). */
-export const NumberSelect: FC<NumberSelectProps> = ({ field, value, label, help, onField, children }) => {
-    const onChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-        onField({ [field]: Number(e.target.value) });
-    }, [ field, onField ]);
-
-    return (
-        <TextField select label={label} value={value} onChange={onChange} helperText={help}>
-            {children}
-        </TextField>
     );
 };
 

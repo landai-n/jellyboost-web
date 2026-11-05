@@ -22,7 +22,7 @@ const HINT_KEYS: Partial<Record<RequestInfo['state'], string>> = {
     unreleased: 'JellyboostRqUnreleasedHint'
 };
 
-/** "requested by X on 3 October", or without X when Radarr/Sonarr did not record who asked. */
+/** "requested by X on 3 October", or without X when nobody asked through Discover. */
 function requestedBy(request: RequestInfo): string | null {
     if (!request.requestedAt) return null;
 

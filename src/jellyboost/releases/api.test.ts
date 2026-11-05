@@ -25,8 +25,8 @@ describe('buildUrl', () => {
 
 describe('parseError', () => {
     it('reads the server error, problem details, a JSON string and plain text', () => {
-        expect(parseError('{"reason":"not-configured","message":"arr-releases is not configured."}', 503))
-            .toEqual({ reason: 'not-configured', message: 'arr-releases is not configured.' });
+        expect(parseError('{"reason":"not-configured","message":"jellyboost-grab is not configured."}', 503))
+            .toEqual({ reason: 'not-configured', message: 'jellyboost-grab is not configured.' });
         expect(parseError('{"title":"Forbidden","status":403}', 403)).toEqual({ reason: undefined, message: 'Forbidden' });
         expect(parseError('"nope"', 400)).toEqual({ message: 'nope' });
         expect(parseError('boom', 500)).toEqual({ message: 'boom' });
@@ -63,10 +63,10 @@ describe('releases API', () => {
     });
 
     it('turns an error answer into a ReleasesApiError with status and reason', async () => {
-        const { api } = setup({ status: 503, body: '{"reason":"unreachable","message":"arr-releases cannot be reached."}' });
+        const { api } = setup({ status: 503, body: '{"reason":"unreachable","message":"jellyboost-grab cannot be reached."}' });
         const error = await api.get('i1').catch((e: unknown) => e);
         expect(error).toBeInstanceOf(ReleasesApiError);
-        expect(error).toMatchObject({ status: 503, reason: 'unreachable', message: 'arr-releases cannot be reached.' });
+        expect(error).toMatchObject({ status: 503, reason: 'unreachable', message: 'jellyboost-grab cannot be reached.' });
     });
 
     it('fails with 401 when nobody is signed in, without calling the server', async () => {

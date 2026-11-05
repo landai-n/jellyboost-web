@@ -6,7 +6,7 @@ import { isUnavailable, QUERY_KEY } from './hooks';
 vi.mock('./client', () => ({ releasesApi: {} }));
 
 describe('isUnavailable', () => {
-    it('treats "not allowed", "no such item" and "arr-releases not usable" as the feature being absent', () => {
+    it('treats "not allowed", "no such item" and "jellyboost-grab not usable" as the feature being absent', () => {
         for (const status of [ 401, 403, 404, 503 ]) {
             expect(isUnavailable(new ReleasesApiError(status, undefined, 'x'))).toBe(true);
         }

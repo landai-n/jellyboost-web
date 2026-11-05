@@ -25,6 +25,9 @@ import {
     CONFIG_KEY,
     type ConfigForm,
     DEFAULT_CONFIG,
+    GRAB_CONFIG_KEY,
+    readGrabConfig,
+    toGrabPayload,
     isUserAllowed,
     moveItem,
     pascalKeys,
@@ -33,10 +36,10 @@ import {
     toggleUser,
     toPayload
 } from 'jellyboost/discover/config';
-import type { EffectiveConfig } from 'jellyboost/discover/types';
+import type { EffectiveConfig, GrabConfiguration } from 'jellyboost/discover/types';
 
-import ArrSection from './ArrSection';
 import { CheckInput, TextInput } from './FormFields';
+import GrabSection from './GrabSection';
 import { RowEditor, ServiceEditor, UserCheckbox } from './ListEditors';
 import { Section, TestButton } from './Section';
 
@@ -47,12 +50,15 @@ interface FormProps {
     initial: ConfigForm
     users: { Id?: string | null, Name?: string | null }[]
     defaultRows: EffectiveConfig['DefaultRows']
+    initialGrab: GrabConfiguration
 }
 
-const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) => {
+const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows, initialGrab }) => {
     const { api } = useApi();
     const queryClient = useQueryClient();
     const [ form, setFormState ] = useState<ConfigForm>(initial);
+    const [ grab, setGrabState ] = useState<GrabConfiguration>(initialGrab);
+    const setGrab = useCallback((update: Partial<GrabConfiguration>) => setGrabState(prev => ({ ...prev, ...update })), []);
     const setForm = useCallback((update: Partial<ConfigForm>) => setFormState(prev => ({ ...prev, ...update })), []);
 
     const updateService = useCallback((index: number, update: Partial<ServiceForm>) => {
@@ -103,8 +109,16 @@ const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) =>
             const { data: latest } = await configApi.getNamedConfiguration({ key: CONFIG_KEY });
             const payload = toPayload(pascalKeys<Record<string, unknown>>(latest), form);
             await configApi.updateNamedConfiguration({ key: CONFIG_KEY, body: JSON.stringify(payload) });
+            const { data: latestGrab } = await configApi.getNamedConfiguration({ key: GRAB_CONFIG_KEY });
+            await configApi.updateNamedConfiguration({
+                key: GRAB_CONFIG_KEY,
+                body: JSON.stringify(toGrabPayload(pascalKeys<Record<string, unknown>>(latestGrab), grab))
+            });
         },
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: [ NAMED_CONFIGURATION_KEY, CONFIG_KEY ] })
+        onSuccess: () => Promise.all([
+            queryClient.invalidateQueries({ queryKey: [ NAMED_CONFIGURATION_KEY, CONFIG_KEY ] }),
+            queryClient.invalidateQueries({ queryKey: [ NAMED_CONFIGURATION_KEY, GRAB_CONFIG_KEY ] })
+        ])
     });
     const { mutate } = save;
     const onSubmit = useCallback((e: FormEvent) => {
@@ -142,8 +156,7 @@ const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) =>
                     <TestButton service='tmdb' label={globalize.translate('JellyboostAdminTest')} credentials={tmdbCredentials} />
                 </Section>
 
-                <ArrSection kind='Radarr' form={form} onField={setForm} />
-                <ArrSection kind='Sonarr' form={form} onField={setForm} />
+                <GrabSection form={grab} onChange={setGrab} />
 
                 <Section title={globalize.translate('JellyboostAdminWho')}>
                     <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', columnGap: 3 }}>
@@ -301,6 +314,7 @@ const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) =>
 /** Dashboard > Jellyboost > Discover: the `jellyboost-discover` configuration. */
 const DiscoverSettingsPage: FC = () => {
     const { data: rawConfig, isPending: isConfigPending, isError: isConfigError } = useNamedConfiguration(CONFIG_KEY);
+    const { data: rawGrab, isPending: isGrabPending } = useNamedConfiguration(GRAB_CONFIG_KEY);
     const { data: users, isPending: isUsersPending } = useUsers();
     const { data: effective, isPending: isEffectivePending, isError: isEffectiveError } = useQuery({
         queryKey: [ 'JellyboostDiscover', 'effective' ],
@@ -310,7 +324,7 @@ const DiscoverSettingsPage: FC = () => {
         gcTime: 0
     });
 
-    if (isConfigPending || isUsersPending || isEffectivePending) return <Loading />;
+    if (isConfigPending || isGrabPending || isUsersPending || isEffectivePending) return <Loading />;
 
     const content = isConfigError || isEffectiveError ? (
         <Alert severity='error'>{globalize.translate('JellyboostError', CONFIG_KEY)}</Alert>
@@ -319,6 +333,7 @@ const DiscoverSettingsPage: FC = () => {
             initial={toForm(readConfig(rawConfig), effective.Services, effective.Rows)}
             users={users ?? []}
             defaultRows={effective.DefaultRows}
+            initialGrab={readGrabConfig(rawGrab)}
         />
     );
 
