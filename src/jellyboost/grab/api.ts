@@ -107,8 +107,9 @@ export function createGrabApi(
         cancelUpgrade: (titleId: number) => call<{ items: number }>('DELETE', `titles/${id(titleId)}/upgrade`),
         searchTitle: (titleId: number, options: GrabSearchOptions = {}) =>
             call<unknown>('POST', `titles/${id(titleId)}/search`, undefined, options),
-        /** Newest last when `after` is given. */
-        events: (after?: number, limit?: number) => call<GrabEvent[]>('GET', 'events', { after, limit })
+        /** Oldest first: after a cursor, or the newest `latest`. */
+        events: (after?: number, limit?: number) => call<GrabEvent[]>('GET', 'events', { after, limit }),
+        latestEvents: (latest: number) => call<GrabEvent[]>('GET', 'events', { latest })
     };
 }
 

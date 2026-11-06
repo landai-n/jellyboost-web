@@ -51,11 +51,11 @@ export const useGrabTitle = (titleId: number, enabled: boolean) => useQuery({
 });
 
 /** The server does not say which end `limit` keeps without `after`: ask for more than shown and sort. */
-export const EVENTS_FETCH = 200;
+export const EVENTS_FETCH = 100;
 
 export const useGrabEvents = () => useQuery({
     queryKey: [ QUERY_KEY, 'events' ],
-    queryFn: () => grabApi.events(undefined, EVENTS_FETCH),
+    queryFn: () => grabApi.latestEvents(EVENTS_FETCH),
     ...polled
 });
 

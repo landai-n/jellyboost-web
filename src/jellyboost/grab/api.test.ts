@@ -118,6 +118,8 @@ describe('grab API', () => {
         expect(last().url).toBe(`${ROOT}/events?limit=200`);
         await api.events(5);
         expect(last().url).toBe(`${ROOT}/events?after=5`);
+        await api.latestEvents(100);
+        expect(last().url).toBe(`${ROOT}/events?latest=100`);
     });
 
     it('turns HTTP errors into ArchiveApiError with the message of grab', async () => {
