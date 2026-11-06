@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { grabApi } from './client';
-import type { GrabFrenchDubMark, GrabSearchOptions, GrabSettings, GrabSettingsPatch, GrabStopOptions, GrabUpgradeOptions } from './types';
+import type { GrabDubMark, GrabLadderPreviewRequest, GrabSearchOptions, GrabSettings, GrabSettingsPatch, GrabStopOptions, GrabUpgradeOptions } from './types';
 
 export const QUERY_KEY = 'JellyboostGrab';
 
@@ -128,18 +128,24 @@ export const useUpgradeTitle = () => {
     });
 };
 
-export interface MarkFrenchDubRequest {
+export interface MarkDubRequest {
     id: number
-    mark: GrabFrenchDubMark
+    language: string
+    mark: GrabDubMark
 }
 
-export const useMarkFrenchDub = () => {
+export const useMarkDub = () => {
     const invalidate = useInvalidate();
     return useMutation({
-        mutationFn: ({ id, mark }: MarkFrenchDubRequest) => grabApi.markFrenchDub(id, mark),
+        mutationFn: ({ id, language, mark }: MarkDubRequest) => grabApi.markDub(id, language, mark),
         onSettled: invalidate
     });
 };
+
+/** Nothing is saved: the answer only says what the lists would change. */
+export const usePreviewLadder = () => useMutation({
+    mutationFn: (lists: GrabLadderPreviewRequest) => grabApi.previewLadder(lists)
+});
 
 export const useCancelUpgrade = () => {
     const invalidate = useInvalidate();

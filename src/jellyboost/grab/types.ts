@@ -5,10 +5,10 @@ export type GrabDownloadState = 'queued' | 'downloading' | 'completed' | 'import
 export type GrabPurpose = 'missing' | 'upgrade' | 'donor';
 export type GrabConnection = 'ok' | 'waiting' | 'down';
 export type GrabSettingType = 'bool' | 'int' | 'float' | 'text';
-export type GrabSettingGroup = 'downloads' | 'upgrades' | 'private' | 'library';
+export type GrabSettingGroup = 'languages' | 'downloads' | 'upgrades' | 'private' | 'library';
 
 /** The order of the sections of the settings form. */
-export const SETTING_GROUPS: readonly GrabSettingGroup[] = [ 'downloads', 'upgrades', 'private', 'library' ];
+export const SETTING_GROUPS: readonly GrabSettingGroup[] = [ 'languages', 'downloads', 'upgrades', 'private', 'library' ];
 
 export interface GrabHealth {
     ok: boolean
@@ -44,6 +44,34 @@ export interface GrabSetting {
 
 export interface GrabSettings {
     settings: GrabSetting[]
+    /** The tiers the language lists make, for a film not in a dub language. Absent from a grab before 1.6.0. */
+    ladder?: GrabLadderTier[]
+}
+
+/** What one tier needs: the original audio (or not), audio and subtitles in these languages (grab's names). */
+export interface GrabLadderTier {
+    tier: number
+    label: string
+    original: boolean
+    audio: string[]
+    subs: string[]
+}
+
+/** Body of `settings/preview`: the lists as typed (comma-separated). */
+export interface GrabLadderPreviewRequest {
+    dubLanguages?: string
+    subLanguages?: string
+}
+
+/** What the lists would change: files whose tier changes, files below the ladder and titles below their best, now and then. */
+export interface GrabLadderPreview {
+    files: number
+    titles: number
+    floor: number
+    floorNow: number
+    belowBest: number
+    belowBestNow: number
+    ladder: GrabLadderTier[]
 }
 
 /** PATCH body: a value sets a key, null resets it to its default. */
@@ -160,18 +188,21 @@ export interface GrabTitleSummary {
     upgradeRequested: number
     /** Relative to what exists: without a French dub, T3 to T5 count as T1 to T3. Null from a grab before 1.5.5. */
     effectiveTier?: number | null
-    frenchDub?: GrabFrenchDub
+    /** Each dub language the title can lack (not its original language). Absent from a grab before 1.6.0. */
+    dubs?: GrabDub[]
 }
 
-/** Whether a French dub exists: an administrator's mark wins over what the searches saw. */
-export interface GrabFrenchDub {
+/** Whether a dub exists in one language: an administrator's mark wins over what the searches saw. */
+export interface GrabDub {
+    /** grab's name: 'french', 'spanish'… */
+    language: string
     value: 'yes' | 'none' | 'unknown'
-    mark: GrabFrenchDubMark
+    mark: GrabDubMark
     seen: 'yes' | 'none' | null
 }
 
-/** `none`: no French dub exists; `exists`; null: the searches decide. */
-export type GrabFrenchDubMark = 'none' | 'exists' | null;
+/** `none`: no dub exists in that language; `exists`; null: the searches decide. */
+export type GrabDubMark = 'none' | 'exists' | null;
 
 export interface GrabEpisodeFile {
     tier: number

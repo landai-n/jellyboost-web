@@ -2,7 +2,9 @@ import { ArchiveApiError, CAMEL_CASE_JSON, errorMessage as archiveErrorMessage, 
 import type {
     GrabDownload,
     GrabEvent,
-    GrabFrenchDubMark,
+    GrabDubMark,
+    GrabLadderPreview,
+    GrabLadderPreviewRequest,
     GrabHealth,
     GrabSearchOptions,
     GrabSeeding,
@@ -92,6 +94,8 @@ export function createGrabApi(
         /** Only queued, downloading, completed and importing can be cancelled (409 otherwise). `blocklist` never takes the release again. */
         cancelDownload: (downloadId: number, blocklist = false) =>
             call<GrabDownload>('DELETE', `downloads/${id(downloadId)}`, { blocklist: blocklist ? 1 : null }),
+        /** What new language lists would change, without saving them. 400 for lists that make no ladder. */
+        previewLadder: (lists: GrabLadderPreviewRequest) => call<GrabLadderPreview>('POST', 'settings/preview', undefined, lists),
         seeding: () => call<GrabSeeding>('GET', 'seeding'),
         /** Removes the torrent and its downloaded copy from Deluge; the library file stays. */
         stopSeeding: (downloadId: number) => call<{ removed: boolean }>('DELETE', `seeding/${id(downloadId)}`),
@@ -105,9 +109,9 @@ export function createGrabApi(
         /** Asks for a better version of the title, a season or an episode. 409 when everything is already tier 1. */
         upgradeTitle: (titleId: number, options: GrabUpgradeOptions = {}) =>
             call<{ items: number }>('POST', `titles/${id(titleId)}/upgrade`, undefined, options),
-        /** Marks whether a French dub exists; null lets the searches decide. Answers the title. */
-        markFrenchDub: (titleId: number, mark: GrabFrenchDubMark) =>
-            call<GrabTitle>('POST', `titles/${id(titleId)}/french-dub`, undefined, { mark }),
+        /** Marks whether a dub exists in a dub language; null lets the searches decide. Answers the title. */
+        markDub: (titleId: number, language: string, mark: GrabDubMark) =>
+            call<GrabTitle>('POST', `titles/${id(titleId)}/dub`, undefined, { language, mark }),
         cancelUpgrade: (titleId: number) => call<{ items: number }>('DELETE', `titles/${id(titleId)}/upgrade`),
         searchTitle: (titleId: number, options: GrabSearchOptions = {}) =>
             call<unknown>('POST', `titles/${id(titleId)}/search`, undefined, options),

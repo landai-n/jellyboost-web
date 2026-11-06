@@ -14,9 +14,12 @@ import globalize from 'lib/globalize';
 
 import { buildPatch, groupSettings, inputText, type SettingEdit, type SettingError } from 'jellyboost/grab/helpers';
 import { useSaveGrabSettings } from 'jellyboost/grab/hooks';
-import type { GrabSetting } from 'jellyboost/grab/types';
+import type { GrabLadderPreviewRequest, GrabLadderTier, GrabSetting } from 'jellyboost/grab/types';
+
+import { LadderView } from './LadderView';
 
 const GROUP_KEYS: Record<string, string> = {
+    languages: 'JellyboostGrabGroupLanguages',
     downloads: 'JellyboostGrabGroupDownloads',
     upgrades: 'JellyboostGrabGroupUpgrades',
     private: 'JellyboostGrabGroupPrivate',
@@ -93,7 +96,21 @@ const SettingField: FC<FieldProps> = ({ setting, edit, error, onEdit }) => {
 };
 
 /** The form of the grab settings, drawn from the list the server sends; one Save sends the changed keys only. */
-export const SettingsForm: FC<{ settings: GrabSetting[] }> = ({ settings }) => {
+const LADDER_KEYS = [ 'dubLanguages', 'subLanguages' ] as const;
+
+/** The two lists as edited (a reset sends the default), or null when neither is. */
+function editedLists(settings: GrabSetting[], edits: Record<string, SettingEdit>): GrabLadderPreviewRequest | null {
+    if (!LADDER_KEYS.some(k => k in edits)) return null;
+    const value = (key: string) => {
+        const setting = settings.find(s => s.key === key);
+        const edit = edits[key];
+        const v = edit === null ? setting?.default : edit ?? setting?.value;
+        return typeof v === 'string' ? v : '';
+    };
+    return { dubLanguages: value('dubLanguages'), subLanguages: value('subLanguages') };
+}
+
+export const SettingsForm: FC<{ settings: GrabSetting[], ladder?: GrabLadderTier[] }> = ({ settings, ladder }) => {
     const [ edits, setEdits ] = useState<Record<string, SettingEdit>>({});
     const [ errors, setErrors ] = useState<Record<string, SettingError>>({});
     const save = useSaveGrabSettings();
@@ -126,6 +143,7 @@ export const SettingsForm: FC<{ settings: GrabSetting[] }> = ({ settings }) => {
                         {inGroup.map(setting => (
                             <SettingField key={setting.key} setting={setting} edit={edits[setting.key]} error={errors[setting.key]} onEdit={onEdit} />
                         ))}
+                        {group === 'languages' && ladder && <LadderView ladder={ladder} edited={editedLists(settings, edits)} />}
                     </Stack>
                 ))}
                 {save.isSuccess && <Alert severity='success'>{globalize.translate('SettingsSaved')}</Alert>}

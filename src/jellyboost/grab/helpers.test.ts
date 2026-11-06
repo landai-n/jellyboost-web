@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     bestThatExists,
-    dubbable,
+    languageName,
     buildPatch,
     canCancelDownload,
     groupSettings,
@@ -52,7 +52,7 @@ describe('upgradeCandidates', () => {
     });
 });
 
-describe('French dub', () => {
+describe('dubs', () => {
     it('a file below T1 is the best that exists when grab says so', () => {
         expect(bestThatExists({ tier: 3, effectiveTier: 1 })).toBe(true);
         expect(bestThatExists({ tier: 4, effectiveTier: 2 })).toBe(false);
@@ -60,9 +60,10 @@ describe('French dub', () => {
         expect(bestThatExists({ tier: 1, effectiveTier: 1 })).toBe(false);
     });
 
-    it('a French original has nothing to dub', () => {
-        expect(['fr', 'fra', 'French', 'french (France)'].map(dubbable)).toEqual([ false, false, false, false ]);
-        expect([ 'en', 'english', 'ja', null ].map(dubbable)).toEqual([ true, true, true, true ]);
+    it('language names people read', () => {
+        expect(languageName('french')).toBe('French');
+        expect(languageName('french', 'fr')).toBe('Français');
+        expect(languageName('klingon')).toBe('Klingon');
     });
 });
 

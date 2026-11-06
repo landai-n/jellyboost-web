@@ -31,7 +31,7 @@ const GrabSettingsPage: FC = () => {
 
                     {settings.isPending && <Loading />}
                     {settings.isError && <Alert severity='error'>{settings.error.message}</Alert>}
-                    {settings.data && <SettingsForm settings={settings.data.settings} />}
+                    {settings.data && <SettingsForm settings={settings.data.settings} ladder={settings.data.ladder} />}
                 </Stack>
             </Box>
         </Page>

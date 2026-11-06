@@ -18,9 +18,9 @@ import React, { type ChangeEvent, type FC, useCallback, useMemo, useState } from
 
 import globalize from 'lib/globalize';
 
-import { bestThatExists, dubbable, seasonTiers, upgradeCandidates } from 'jellyboost/grab/helpers';
-import { useCancelUpgrade, useGrabTitle, useGrabTitles, useMarkFrenchDub, useUpgradeTitle } from 'jellyboost/grab/hooks';
-import type { GrabFrenchDubMark, GrabKind, GrabTitleSummary } from 'jellyboost/grab/types';
+import { bestThatExists, languageName, seasonTiers, upgradeCandidates } from 'jellyboost/grab/helpers';
+import { useCancelUpgrade, useGrabTitle, useGrabTitles, useMarkDub, useUpgradeTitle } from 'jellyboost/grab/hooks';
+import type { GrabDub, GrabDubMark, GrabKind, GrabTitleSummary } from 'jellyboost/grab/types';
 
 import { kindLabel, titleWithYear } from './labels';
 
@@ -28,31 +28,42 @@ interface Actions {
     busy: boolean
     onUpgrade: (title: GrabTitleSummary, season?: number) => void
     onCancel: (title: GrabTitleSummary) => void
-    onMark: (title: GrabTitleSummary, mark: GrabFrenchDubMark) => void
+    onMark: (title: GrabTitleSummary, language: string, mark: GrabDubMark) => void
 }
 
-const SEEN_KEYS = { yes: 'JellyboostGrabFrenchDubSeenYes', none: 'JellyboostGrabFrenchDubSeenNone' } as const;
+const SEEN_KEYS = { yes: 'JellyboostGrabDubSeenYes', none: 'JellyboostGrabDubSeenNone' } as const;
 const AUTO = 'auto';
 
-/** Whether a French dub exists: what the searches saw, or the administrator's mark. */
-const FrenchDubSelect: FC<{ title: GrabTitleSummary } & Pick<Actions, 'busy' | 'onMark'>> = ({ title, busy, onMark }) => {
-    const dub = title.frenchDub;
+/** Whether a dub exists in one language: what the searches saw, or the administrator's mark. */
+const DubSelect: FC<{ title: GrabTitleSummary, dub: GrabDub, labelled: boolean } & Pick<Actions, 'busy' | 'onMark'>> = ({ title, dub, labelled, busy, onMark }) => {
     const onChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
-        onMark(title, value === AUTO ? null : value as GrabFrenchDubMark);
-    }, [ title, onMark ]);
+        onMark(title, dub.language, value === AUTO ? null : value as GrabDubMark);
+    }, [ title, dub.language, onMark ]);
 
-    if (!dub || !dubbable(title.originalLanguage)) return null;
-    const seen = globalize.translate(dub.seen ? SEEN_KEYS[dub.seen] : 'JellyboostGrabFrenchDubSeenUnknown');
+    const name = languageName(dub.language, globalize.getCurrentLocale());
+    const seen = globalize.translate(dub.seen ? SEEN_KEYS[dub.seen] : 'JellyboostGrabDubSeenUnknown');
     return (
         <TextField
             select size='small' variant='standard' disabled={busy} value={dub.mark ?? AUTO} onChange={onChange}
-            slotProps={{ htmlInput: { 'aria-label': globalize.translate('JellyboostGrabColFrenchDub') } }}
+            label={labelled ? name : undefined}
+            slotProps={{ htmlInput: { 'aria-label': globalize.translate('JellyboostGrabDubOf', name) } }}
         >
-            <MenuItem value={AUTO}>{globalize.translate('JellyboostGrabFrenchDubAuto', seen)}</MenuItem>
-            <MenuItem value='exists'>{globalize.translate('JellyboostGrabFrenchDubExists')}</MenuItem>
-            <MenuItem value='none'>{globalize.translate('JellyboostGrabFrenchDubNone')}</MenuItem>
+            <MenuItem value={AUTO}>{globalize.translate('JellyboostGrabDubAuto', seen)}</MenuItem>
+            <MenuItem value='exists'>{globalize.translate('JellyboostGrabDubExists')}</MenuItem>
+            <MenuItem value='none'>{globalize.translate('JellyboostGrabDubNone')}</MenuItem>
         </TextField>
+    );
+};
+
+const DubSelects: FC<{ title: GrabTitleSummary } & Pick<Actions, 'busy' | 'onMark'>> = ({ title, busy, onMark }) => {
+    const dubs = title.dubs ?? [];
+    return (
+        <Stack spacing={1}>
+            {dubs.map(dub => (
+                <DubSelect key={dub.language} title={title} dub={dub} labelled={dubs.length > 1} busy={busy} onMark={onMark} />
+            ))}
+        </Stack>
     );
 };
 
@@ -117,7 +128,7 @@ const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, on
                 <TableCell sx={{ maxWidth: 320, overflowWrap: 'anywhere' }}>{titleWithYear(title.name, title.year)}</TableCell>
                 <TableCell>{kindLabel(title.kind)}</TableCell>
                 <TableCell>{best ? globalize.translate('JellyboostGrabBestThatExists', title.tierLabel) : title.tierLabel}</TableCell>
-                <TableCell><FrenchDubSelect title={title} busy={busy} onMark={onMark} /></TableCell>
+                <TableCell><DubSelects title={title} busy={busy} onMark={onMark} /></TableCell>
                 <TableCell>
                     {title.upgradeRequested > 0 && (
                         <Typography variant='caption' color='text.secondary'>
@@ -160,16 +171,16 @@ export const UpgradesSection: FC = () => {
     const titles = useGrabTitles();
     const upgrade = useUpgradeTitle();
     const cancel = useCancelUpgrade();
-    const mark = useMarkFrenchDub();
+    const mark = useMarkDub();
     const { mutate: upgradeTitle } = upgrade;
-    const { mutate: markFrenchDub } = mark;
+    const { mutate: markDub } = mark;
     const { mutate: cancelTitleUpgrade } = cancel;
 
     const onKind = useCallback((e: ChangeEvent<HTMLInputElement>) => setKind(e.target.value as GrabKind | ''), []);
     const onQuery = useCallback((e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value), []);
     const onUpgrade = useCallback((title: GrabTitleSummary, season?: number) => upgradeTitle({ id: title.id, season }), [ upgradeTitle ]);
     const onCancel = useCallback((title: GrabTitleSummary) => cancelTitleUpgrade(title.id), [ cancelTitleUpgrade ]);
-    const onMark = useCallback((title: GrabTitleSummary, value: GrabFrenchDubMark) => markFrenchDub({ id: title.id, mark: value }), [ markFrenchDub ]);
+    const onMark = useCallback((title: GrabTitleSummary, language: string, value: GrabDubMark) => markDub({ id: title.id, language, mark: value }), [ markDub ]);
 
     const rows = useMemo(() => upgradeCandidates(titles.data ?? [], kind, query), [ titles.data, kind, query ]);
     const busy = upgrade.isPending || cancel.isPending || mark.isPending;
@@ -178,7 +189,7 @@ export const UpgradesSection: FC = () => {
     return (
         <Stack spacing={2}>
             <Typography color='text.secondary'>{globalize.translate('JellyboostGrabUpgradesHelp')}</Typography>
-            <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostGrabFrenchDubHelp')}</Typography>
+            <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostGrabDubHelp')}</Typography>
             <Stack direction='row' spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
                 <TextField select size='small' label={globalize.translate('LabelType')} value={kind} onChange={onKind} sx={{ minWidth: 160 }}>
                     <MenuItem value=''>{globalize.translate('All')}</MenuItem>
@@ -201,7 +212,7 @@ export const UpgradesSection: FC = () => {
                                 <TableCell>{globalize.translate('LabelName')}</TableCell>
                                 <TableCell>{globalize.translate('LabelType')}</TableCell>
                                 <TableCell>{globalize.translate('JellyboostGrabColQuality')}</TableCell>
-                                <TableCell>{globalize.translate('JellyboostGrabColFrenchDub')}</TableCell>
+                                <TableCell>{globalize.translate('JellyboostGrabColDubs')}</TableCell>
                                 <TableCell>{globalize.translate('LabelStatus')}</TableCell>
                                 <TableCell />
                             </TableRow>

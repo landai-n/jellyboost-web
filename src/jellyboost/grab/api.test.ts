@@ -112,14 +112,22 @@ describe('grab API', () => {
         expect(last().init.body).toBeUndefined();
     });
 
-    it('marks whether a French dub exists with POST', async () => {
+    it('marks whether a dub exists with POST', async () => {
         const { api, last } = setup({ body: '{"id":12}' });
-        await api.markFrenchDub(12, 'none');
-        expect(last().url).toBe(`${ROOT}/titles/12/french-dub`);
+        await api.markDub(12, 'french', 'none');
+        expect(last().url).toBe(`${ROOT}/titles/12/dub`);
         expect(last().init.method).toBe('POST');
-        expect(JSON.parse(last().init.body as string)).toEqual({ mark: 'none' });
-        await api.markFrenchDub(12, null);
-        expect(JSON.parse(last().init.body as string)).toEqual({ mark: null });
+        expect(JSON.parse(last().init.body as string)).toEqual({ language: 'french', mark: 'none' });
+        await api.markDub(12, 'spanish', null);
+        expect(JSON.parse(last().init.body as string)).toEqual({ language: 'spanish', mark: null });
+    });
+
+    it('previews language lists with POST', async () => {
+        const { api, last } = setup({ body: '{"files":3}' });
+        await api.previewLadder({ dubLanguages: 'french, spanish', subLanguages: 'english' });
+        expect(last().url).toBe(`${ROOT}/settings/preview`);
+        expect(last().init.method).toBe('POST');
+        expect(JSON.parse(last().init.body as string)).toEqual({ dubLanguages: 'french, spanish', subLanguages: 'english' });
     });
 
     it('events', async () => {

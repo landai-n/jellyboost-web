@@ -31,9 +31,25 @@ export function bestThatExists(t: Pick<GrabTitleSummary, 'tier' | 'effectiveTier
     return t.tier > 1 && t.effectiveTier === 1;
 }
 
-/** A French dub can be missing: the original language is not French (any form grab stores: fr, fra, French…). */
-export function dubbable(originalLanguage: string | null): boolean {
-    return !/^(fr|fra|fre|french)\b/i.test(originalLanguage ?? '');
+/** grab's language names and their ISO 639-1 codes, for the names people read. */
+const LANGUAGE_CODES: Record<string, string> = {
+    english: 'en', french: 'fr', japanese: 'ja', korean: 'ko', spanish: 'es', romanian: 'ro', thai: 'th', german: 'de',
+    italian: 'it', portuguese: 'pt', dutch: 'nl', chinese: 'zh', russian: 'ru', hindi: 'hi', telugu: 'te', tamil: 'ta',
+    bengali: 'bn', swedish: 'sv', danish: 'da', norwegian: 'no', finnish: 'fi', polish: 'pl', turkish: 'tr', arabic: 'ar',
+    hebrew: 'he', greek: 'el', czech: 'cs', hungarian: 'hu', ukrainian: 'uk', vietnamese: 'vi', indonesian: 'id',
+    persian: 'fa', icelandic: 'is'
+};
+
+/** 'french' -> 'French' (or 'français' in French). Falls back to the name itself, capitalized. */
+export function languageName(language: string, locale = 'en'): string {
+    const code = LANGUAGE_CODES[language.toLowerCase()];
+    try {
+        const name = code ? new Intl.DisplayNames([ locale ], { type: 'language' }).of(code) : undefined;
+        if (name) return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+    } catch {
+        // an unknown locale: the plain name
+    }
+    return language.charAt(0).toUpperCase() + language.slice(1);
 }
 
 export interface SeasonTier {
