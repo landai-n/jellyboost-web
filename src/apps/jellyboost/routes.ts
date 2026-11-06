@@ -18,6 +18,8 @@ export const JELLYBOOST_USER_ROUTES: RouteObject[] = [
 /** Dashboard app, admins: `#/dashboard/jellyboost/discover`. */
 export const JELLYBOOST_DASHBOARD_ROUTES: RouteObject[] = [
     { path: 'jellyboost/discover', lazy: lazyPage(() => import('./dashboard/DiscoverSettingsPage')) },
+    { path: 'jellyboost/grab', lazy: lazyPage(() => import('./dashboard/GrabPage')) },
+    { path: 'jellyboost/grab/settings', lazy: lazyPage(() => import('./dashboard/GrabSettingsPage')) },
     { path: 'jellyboost/archive', lazy: lazyPage(() => import('./dashboard/ArchivePage')) },
     { path: 'jellyboost/prune', lazy: lazyPage(() => import('./dashboard/PrunePage')) },
     { path: 'jellyboost/languages', lazy: lazyPage(() => import('./dashboard/LanguagesPage')) }

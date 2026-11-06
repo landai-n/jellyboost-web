@@ -1,6 +1,8 @@
+import Download from '@mui/icons-material/Download';
 import Explore from '@mui/icons-material/Explore';
 import Inventory2 from '@mui/icons-material/Inventory2';
 import Translate from '@mui/icons-material/Translate';
+import Tune from '@mui/icons-material/Tune';
 import Schedule from '@mui/icons-material/Schedule';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -28,6 +30,22 @@ const JellyboostDrawerSection = () => (
                     <Explore />
                 </ListItemIcon>
                 <ListItemText primary={globalize.translate('JellyboostAdminDiscoverTitle')} />
+            </ListItemLink>
+        </ListItem>
+        <ListItem disablePadding>
+            <ListItemLink to='/dashboard/jellyboost/grab'>
+                <ListItemIcon>
+                    <Download />
+                </ListItemIcon>
+                <ListItemText primary={globalize.translate('JellyboostGrabTitle')} />
+            </ListItemLink>
+        </ListItem>
+        <ListItem disablePadding>
+            <ListItemLink to='/dashboard/jellyboost/grab/settings'>
+                <ListItemIcon>
+                    <Tune />
+                </ListItemIcon>
+                <ListItemText primary={globalize.translate('JellyboostGrabSettingsTitle')} />
             </ListItemLink>
         </ListItem>
         <ListItem disablePadding>
