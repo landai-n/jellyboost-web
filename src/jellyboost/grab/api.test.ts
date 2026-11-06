@@ -112,6 +112,16 @@ describe('grab API', () => {
         expect(last().init.body).toBeUndefined();
     });
 
+    it('marks whether a French dub exists with POST', async () => {
+        const { api, last } = setup({ body: '{"id":12}' });
+        await api.markFrenchDub(12, 'none');
+        expect(last().url).toBe(`${ROOT}/titles/12/french-dub`);
+        expect(last().init.method).toBe('POST');
+        expect(JSON.parse(last().init.body as string)).toEqual({ mark: 'none' });
+        await api.markFrenchDub(12, null);
+        expect(JSON.parse(last().init.body as string)).toEqual({ mark: null });
+    });
+
     it('events', async () => {
         const { api, last } = setup({ body: '[]' });
         await api.events(undefined, 200);

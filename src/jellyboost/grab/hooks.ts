@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { grabApi } from './client';
-import type { GrabSearchOptions, GrabSettings, GrabSettingsPatch, GrabStopOptions, GrabUpgradeOptions } from './types';
+import type { GrabFrenchDubMark, GrabSearchOptions, GrabSettings, GrabSettingsPatch, GrabStopOptions, GrabUpgradeOptions } from './types';
 
 export const QUERY_KEY = 'JellyboostGrab';
 
@@ -124,6 +124,19 @@ export const useUpgradeTitle = () => {
     const invalidate = useInvalidate();
     return useMutation({
         mutationFn: ({ id, ...options }: UpgradeTitleRequest) => grabApi.upgradeTitle(id, options),
+        onSettled: invalidate
+    });
+};
+
+export interface MarkFrenchDubRequest {
+    id: number
+    mark: GrabFrenchDubMark
+}
+
+export const useMarkFrenchDub = () => {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: ({ id, mark }: MarkFrenchDubRequest) => grabApi.markFrenchDub(id, mark),
         onSettled: invalidate
     });
 };

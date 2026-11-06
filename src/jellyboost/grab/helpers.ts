@@ -26,6 +26,16 @@ export function upgradeCandidates(titles: GrabTitleSummary[], kind: GrabKind | '
         .sort((a, b) => b.tier - a.tier || a.name.localeCompare(b.name));
 }
 
+/** No French dub exists, so the file is the best there is although below T1 (grab's effective tier). */
+export function bestThatExists(t: Pick<GrabTitleSummary, 'tier' | 'effectiveTier'>): boolean {
+    return t.tier > 1 && t.effectiveTier === 1;
+}
+
+/** A French dub can be missing: the original language is not French (any form grab stores: fr, fra, French…). */
+export function dubbable(originalLanguage: string | null): boolean {
+    return !/^(fr|fra|fre|french)\b/i.test(originalLanguage ?? '');
+}
+
 export interface SeasonTier {
     season: number
     tier: number

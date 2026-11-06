@@ -18,9 +18,9 @@ import React, { type ChangeEvent, type FC, useCallback, useMemo, useState } from
 
 import globalize from 'lib/globalize';
 
-import { seasonTiers, upgradeCandidates } from 'jellyboost/grab/helpers';
-import { useCancelUpgrade, useGrabTitle, useGrabTitles, useUpgradeTitle } from 'jellyboost/grab/hooks';
-import type { GrabKind, GrabTitleSummary } from 'jellyboost/grab/types';
+import { bestThatExists, dubbable, seasonTiers, upgradeCandidates } from 'jellyboost/grab/helpers';
+import { useCancelUpgrade, useGrabTitle, useGrabTitles, useMarkFrenchDub, useUpgradeTitle } from 'jellyboost/grab/hooks';
+import type { GrabFrenchDubMark, GrabKind, GrabTitleSummary } from 'jellyboost/grab/types';
 
 import { kindLabel, titleWithYear } from './labels';
 
@@ -28,7 +28,33 @@ interface Actions {
     busy: boolean
     onUpgrade: (title: GrabTitleSummary, season?: number) => void
     onCancel: (title: GrabTitleSummary) => void
+    onMark: (title: GrabTitleSummary, mark: GrabFrenchDubMark) => void
 }
+
+const SEEN_KEYS = { yes: 'JellyboostGrabFrenchDubSeenYes', none: 'JellyboostGrabFrenchDubSeenNone' } as const;
+const AUTO = 'auto';
+
+/** Whether a French dub exists: what the searches saw, or the administrator's mark. */
+const FrenchDubSelect: FC<{ title: GrabTitleSummary } & Pick<Actions, 'busy' | 'onMark'>> = ({ title, busy, onMark }) => {
+    const dub = title.frenchDub;
+    const onChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        onMark(title, value === AUTO ? null : value as GrabFrenchDubMark);
+    }, [ title, onMark ]);
+
+    if (!dub || !dubbable(title.originalLanguage)) return null;
+    const seen = globalize.translate(dub.seen ? SEEN_KEYS[dub.seen] : 'JellyboostGrabFrenchDubSeenUnknown');
+    return (
+        <TextField
+            select size='small' variant='standard' disabled={busy} value={dub.mark ?? AUTO} onChange={onChange}
+            slotProps={{ htmlInput: { 'aria-label': globalize.translate('JellyboostGrabColFrenchDub') } }}
+        >
+            <MenuItem value={AUTO}>{globalize.translate('JellyboostGrabFrenchDubAuto', seen)}</MenuItem>
+            <MenuItem value='exists'>{globalize.translate('JellyboostGrabFrenchDubExists')}</MenuItem>
+            <MenuItem value='none'>{globalize.translate('JellyboostGrabFrenchDubNone')}</MenuItem>
+        </TextField>
+    );
+};
 
 const SeasonUpgrades: FC<{ title: GrabTitleSummary } & Pick<Actions, 'busy' | 'onUpgrade'>> = ({ title, busy, onUpgrade }) => {
     const detail = useGrabTitle(title.id, true);
@@ -70,12 +96,13 @@ const SeasonUpgradeRow: FC<SeasonUpgradeRowProps> = ({ title, season, tierLabel,
     );
 };
 
-const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, onUpgrade, onCancel }) => {
+const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, onUpgrade, onCancel, onMark }) => {
     const [ open, setOpen ] = useState(false);
     const toggle = useCallback(() => setOpen(prev => !prev), []);
     const upgrade = useCallback(() => onUpgrade(title), [ title, onUpgrade ]);
     const cancel = useCallback(() => onCancel(title), [ title, onCancel ]);
     const series = title.kind === 'series';
+    const best = bestThatExists(title);
 
     return (
         <>
@@ -89,7 +116,8 @@ const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, on
                 </TableCell>
                 <TableCell sx={{ maxWidth: 320, overflowWrap: 'anywhere' }}>{titleWithYear(title.name, title.year)}</TableCell>
                 <TableCell>{kindLabel(title.kind)}</TableCell>
-                <TableCell>{title.tierLabel}</TableCell>
+                <TableCell>{best ? globalize.translate('JellyboostGrabBestThatExists', title.tierLabel) : title.tierLabel}</TableCell>
+                <TableCell><FrenchDubSelect title={title} busy={busy} onMark={onMark} /></TableCell>
                 <TableCell>
                     {title.upgradeRequested > 0 && (
                         <Typography variant='caption' color='text.secondary'>
@@ -99,9 +127,11 @@ const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, on
                 </TableCell>
                 <TableCell>
                     <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-                        <Button size='small' variant='outlined' disabled={busy} onClick={upgrade}>
-                            {globalize.translate('JellyboostGrabFindBetter')}
-                        </Button>
+                        {!best && (
+                            <Button size='small' variant='outlined' disabled={busy} onClick={upgrade}>
+                                {globalize.translate('JellyboostGrabFindBetter')}
+                            </Button>
+                        )}
                         {title.upgradeRequested > 0 && (
                             <Button size='small' variant='outlined' disabled={busy} onClick={cancel}>
                                 {globalize.translate('ButtonCancel')}
@@ -112,7 +142,7 @@ const UpgradeRow: FC<{ title: GrabTitleSummary } & Actions> = ({ title, busy, on
             </TableRow>
             {series && (
                 <TableRow>
-                    <TableCell colSpan={6} sx={{ py: 0 }}>
+                    <TableCell colSpan={7} sx={{ py: 0 }}>
                         <Collapse in={open} timeout='auto' unmountOnExit>
                             <SeasonUpgrades title={title} busy={busy} onUpgrade={onUpgrade} />
                         </Collapse>
@@ -130,21 +160,25 @@ export const UpgradesSection: FC = () => {
     const titles = useGrabTitles();
     const upgrade = useUpgradeTitle();
     const cancel = useCancelUpgrade();
+    const mark = useMarkFrenchDub();
     const { mutate: upgradeTitle } = upgrade;
+    const { mutate: markFrenchDub } = mark;
     const { mutate: cancelTitleUpgrade } = cancel;
 
     const onKind = useCallback((e: ChangeEvent<HTMLInputElement>) => setKind(e.target.value as GrabKind | ''), []);
     const onQuery = useCallback((e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value), []);
     const onUpgrade = useCallback((title: GrabTitleSummary, season?: number) => upgradeTitle({ id: title.id, season }), [ upgradeTitle ]);
     const onCancel = useCallback((title: GrabTitleSummary) => cancelTitleUpgrade(title.id), [ cancelTitleUpgrade ]);
+    const onMark = useCallback((title: GrabTitleSummary, value: GrabFrenchDubMark) => markFrenchDub({ id: title.id, mark: value }), [ markFrenchDub ]);
 
     const rows = useMemo(() => upgradeCandidates(titles.data ?? [], kind, query), [ titles.data, kind, query ]);
-    const busy = upgrade.isPending || cancel.isPending;
-    const error = upgrade.error ?? cancel.error ?? (titles.isError ? titles.error : null);
+    const busy = upgrade.isPending || cancel.isPending || mark.isPending;
+    const error = upgrade.error ?? cancel.error ?? mark.error ?? (titles.isError ? titles.error : null);
 
     return (
         <Stack spacing={2}>
             <Typography color='text.secondary'>{globalize.translate('JellyboostGrabUpgradesHelp')}</Typography>
+            <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostGrabFrenchDubHelp')}</Typography>
             <Stack direction='row' spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
                 <TextField select size='small' label={globalize.translate('LabelType')} value={kind} onChange={onKind} sx={{ minWidth: 160 }}>
                     <MenuItem value=''>{globalize.translate('All')}</MenuItem>
@@ -167,13 +201,14 @@ export const UpgradesSection: FC = () => {
                                 <TableCell>{globalize.translate('LabelName')}</TableCell>
                                 <TableCell>{globalize.translate('LabelType')}</TableCell>
                                 <TableCell>{globalize.translate('JellyboostGrabColQuality')}</TableCell>
+                                <TableCell>{globalize.translate('JellyboostGrabColFrenchDub')}</TableCell>
                                 <TableCell>{globalize.translate('LabelStatus')}</TableCell>
                                 <TableCell />
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {rows.map(title => (
-                                <UpgradeRow key={title.id} title={title} busy={busy} onUpgrade={onUpgrade} onCancel={onCancel} />
+                                <UpgradeRow key={title.id} title={title} busy={busy} onUpgrade={onUpgrade} onCancel={onCancel} onMark={onMark} />
                             ))}
                         </TableBody>
                     </Table>

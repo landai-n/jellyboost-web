@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    bestThatExists,
+    dubbable,
     buildPatch,
     canCancelDownload,
     groupSettings,
@@ -47,6 +49,20 @@ describe('upgradeCandidates', () => {
     it('filters by kind and by name', () => {
         expect(upgradeCandidates(titles, 'series', '').map(t => t.id)).toEqual([ 5 ]);
         expect(upgradeCandidates(titles, '', ' ALP ').map(t => t.id)).toEqual([ 2 ]);
+    });
+});
+
+describe('French dub', () => {
+    it('a file below T1 is the best that exists when grab says so', () => {
+        expect(bestThatExists({ tier: 3, effectiveTier: 1 })).toBe(true);
+        expect(bestThatExists({ tier: 4, effectiveTier: 2 })).toBe(false);
+        expect(bestThatExists({ tier: 3 })).toBe(false); // a grab before 1.5.5
+        expect(bestThatExists({ tier: 1, effectiveTier: 1 })).toBe(false);
+    });
+
+    it('a French original has nothing to dub', () => {
+        expect(['fr', 'fra', 'French', 'french (France)'].map(dubbable)).toEqual([ false, false, false, false ]);
+        expect([ 'en', 'english', 'ja', null ].map(dubbable)).toEqual([ true, true, true, true ]);
     });
 });
 

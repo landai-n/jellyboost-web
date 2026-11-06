@@ -2,6 +2,7 @@ import { ArchiveApiError, CAMEL_CASE_JSON, errorMessage as archiveErrorMessage, 
 import type {
     GrabDownload,
     GrabEvent,
+    GrabFrenchDubMark,
     GrabHealth,
     GrabSearchOptions,
     GrabSeeding,
@@ -104,6 +105,9 @@ export function createGrabApi(
         /** Asks for a better version of the title, a season or an episode. 409 when everything is already tier 1. */
         upgradeTitle: (titleId: number, options: GrabUpgradeOptions = {}) =>
             call<{ items: number }>('POST', `titles/${id(titleId)}/upgrade`, undefined, options),
+        /** Marks whether a French dub exists; null lets the searches decide. Answers the title. */
+        markFrenchDub: (titleId: number, mark: GrabFrenchDubMark) =>
+            call<GrabTitle>('POST', `titles/${id(titleId)}/french-dub`, undefined, { mark }),
         cancelUpgrade: (titleId: number) => call<{ items: number }>('DELETE', `titles/${id(titleId)}/upgrade`),
         searchTitle: (titleId: number, options: GrabSearchOptions = {}) =>
             call<unknown>('POST', `titles/${id(titleId)}/search`, undefined, options),

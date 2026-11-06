@@ -158,7 +158,20 @@ export interface GrabTitleSummary {
     searching: boolean
     downloading: boolean
     upgradeRequested: number
+    /** Relative to what exists: without a French dub, T3 to T5 count as T1 to T3. Null from a grab before 1.5.5. */
+    effectiveTier?: number | null
+    frenchDub?: GrabFrenchDub
 }
+
+/** Whether a French dub exists: an administrator's mark wins over what the searches saw. */
+export interface GrabFrenchDub {
+    value: 'yes' | 'none' | 'unknown'
+    mark: GrabFrenchDubMark
+    seen: 'yes' | 'none' | null
+}
+
+/** `none`: no French dub exists; `exists`; null: the searches decide. */
+export type GrabFrenchDubMark = 'none' | 'exists' | null;
 
 export interface GrabEpisodeFile {
     tier: number
