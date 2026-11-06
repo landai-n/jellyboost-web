@@ -2327,6 +2327,7 @@
     "JellyboostGrabConnWaiting": "waiting",
     "JellyboostGrabConnDown": "unreachable",
     "JellyboostGrabConnOff": "not set up",
+    "JellyboostGrabAlignWorker": "Align worker",
     "JellyboostGrabDegradedDelugePassword": "no Deluge password, so nothing is downloaded (searches and plans only)",
     "JellyboostGrabDegradedDownloadsFolder": "no downloads folder, so nothing is downloaded (searches and plans only)",
     "JellyboostGrabDryRun": "Dry run",

@@ -21,6 +21,8 @@ export interface GrabHealth {
     dryRun: boolean
     degraded: string[]
     version: string
+    /** The align worker's last heartbeat (dubs); null when it never started. Absent before grab 1.5.0. */
+    align?: { at: number, version: string, alive: boolean } | null
 }
 
 export type GrabSettingValue = boolean | number | string;

@@ -36,6 +36,7 @@ export const StatusSection: FC = () => {
                 {/* without its password grab does not use Deluge at all (staging): not set up, not down */}
                 {service('Deluge', data.degraded.includes('deluge-password') ? 'off' : up(data.deluge))}
                 {service('Jellyboost', data.jellyboost)}
+                {data.align !== undefined && service(globalize.translate('JellyboostGrabAlignWorker'), data.align == null ? 'off' : up(data.align.alive))}
                 {data.dryRun && <Chip size='small' color='warning' label={globalize.translate('JellyboostGrabDryRun')} />}
                 <Typography variant='body2' color='text.secondary'>
                     {globalize.translate('JellyboostGrabVersion', data.version)}
