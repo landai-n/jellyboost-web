@@ -19,11 +19,21 @@ const PURPOSE_KEYS: Record<GrabPurpose, string> = {
     donor: 'JellyboostGrabPurposeDonor'
 };
 
-const CONNECTION_KEYS: Record<GrabConnection, string> = {
+const CONNECTION_KEYS: Record<GrabConnection | 'off', string> = {
     ok: 'JellyboostGrabConnOk',
     waiting: 'JellyboostGrabConnWaiting',
-    down: 'JellyboostGrabConnDown'
+    down: 'JellyboostGrabConnDown',
+    off: 'JellyboostGrabConnOff'
 };
+
+/** Why grab runs with less than all its parts (`health.degraded`), for people; an unknown reason as it is. */
+const DEGRADED_KEYS: Record<string, string> = {
+    // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- grab's reason name, not a secret
+    'deluge-password': 'JellyboostGrabDegradedDelugePassword',
+    'downloads-folder': 'JellyboostGrabDegradedDownloadsFolder'
+};
+
+export const degradedLabel = (reason: string): string => DEGRADED_KEYS[reason] ? globalize.translate(DEGRADED_KEYS[reason]) : reason;
 
 type Tone = 'default' | 'primary' | 'success' | 'warning' | 'error';
 
@@ -44,10 +54,14 @@ export const downloadStateTone = (state: string): Tone => {
 
 export const purposeLabel = (purpose: string): string => PURPOSE_KEYS[purpose as GrabPurpose] ? globalize.translate(PURPOSE_KEYS[purpose as GrabPurpose]) : purpose;
 
-export const connectionLabel = (state: string): string => CONNECTION_KEYS[state as GrabConnection] ? globalize.translate(CONNECTION_KEYS[state as GrabConnection]) : state;
+export const connectionLabel = (state: string): string => {
+    const key = CONNECTION_KEYS[state as GrabConnection | 'off'];
+    return key ? globalize.translate(key) : state;
+};
 
 export const connectionTone = (state: string): Tone => {
     if (state === 'ok') return 'success';
+    if (state === 'off') return 'default';
     return state === 'waiting' ? 'warning' : 'error';
 };
 

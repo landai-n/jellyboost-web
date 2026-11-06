@@ -8,7 +8,7 @@ import globalize from 'lib/globalize';
 
 import { useGrabHealth } from 'jellyboost/grab/hooks';
 
-import { connectionLabel, connectionTone } from './labels';
+import { connectionLabel, connectionTone, degradedLabel } from './labels';
 
 const up = (ok: boolean) => ok ? 'ok' : 'down';
 
@@ -33,7 +33,8 @@ export const StatusSection: FC = () => {
         <Stack spacing={1.5}>
             <Stack direction='row' useFlexGap sx={{ flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
                 {service('Prowlarr', up(data.prowlarr))}
-                {service('Deluge', up(data.deluge))}
+                {/* without its password grab does not use Deluge at all (staging): not set up, not down */}
+                {service('Deluge', data.degraded.includes('deluge-password') ? 'off' : up(data.deluge))}
                 {service('Jellyboost', data.jellyboost)}
                 {data.dryRun && <Chip size='small' color='warning' label={globalize.translate('JellyboostGrabDryRun')} />}
                 <Typography variant='body2' color='text.secondary'>
@@ -45,7 +46,7 @@ export const StatusSection: FC = () => {
             </Typography>
             {data.degraded.length > 0 && (
                 <Alert severity='warning'>
-                    {globalize.translate('JellyboostGrabDegraded', data.degraded.join(', '))}
+                    {globalize.translate('JellyboostGrabDegraded', data.degraded.map(degradedLabel).join(', '))}
                 </Alert>
             )}
             {data.dryRun && <Typography variant='body2' color='text.secondary'>{globalize.translate('JellyboostGrabDryRunHelp')}</Typography>}
