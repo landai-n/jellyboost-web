@@ -349,19 +349,14 @@ $desktop: tokens.$bp-expanded;
             display: none;
         }
 
+        // The app's top bar is transparent: once the band is stuck under it, the band fills the strip
+        // behind the bar too, so rows don't scroll through the gap above it. Shadows, not a
+        // pseudo-element: the band scrolls sideways, and its overflow would clip one.
         &.stuck {
             border-bottom: 1px solid $hairline;
-        }
-
-        // Tablets and desktop keep the app's top bar, which is transparent: once the band is stuck under
-        // it, the band fills the strip behind the bar too, so rows don't scroll through the gap above it.
-        // Shadows, not a pseudo-element: the band scrolls sideways, and its overflow would clip one.
-        @media (min-width: tokens.$bp-medium) {
-            &.stuck {
-                box-shadow:
-                    0 calc(-0.5 * var(--jbd-top, 64px)) 0 $background,
-                    0 calc(-1 * var(--jbd-top, 64px)) 0 $background;
-            }
+            box-shadow:
+                0 calc(-0.5 * var(--jbd-top, 64px)) 0 $background,
+                0 calc(-1 * var(--jbd-top, 64px)) 0 $background;
         }
     }
 
@@ -847,6 +842,11 @@ $desktop: tokens.$bp-expanded;
 // phones scrolling down Discover: the header slides away and the chip band takes the top edge (condensedHeader.ts)
 body.dscv-condensed .skinHeader {
     transform: translateY(-100%);
+}
+
+body.dscv-condensed .jbd .jbd-chip-band {
+    top: env(safe-area-inset-top, 0);
+    box-shadow: none;
 }
 
 body:has(.jbd-chip-band) .skinHeader {
