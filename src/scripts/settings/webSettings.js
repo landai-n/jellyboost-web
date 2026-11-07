@@ -6,7 +6,8 @@ let data;
 async function getConfig() {
     if (data) return Promise.resolve(data);
     try {
-        const response = await fetchLocal('config.json', {
+        // JELLYBOOST: the build hash on the URL: a browser's old copy (stock Jellyfin sends no Cache-Control) never answers
+        const response = await fetchLocal(`config.json?${__webpack_hash__}`, { // eslint-disable-line no-undef -- webpack defines it
             cache: 'no-store'
         });
 

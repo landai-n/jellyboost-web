@@ -13,7 +13,8 @@ export const WebConfigProvider: FC<PropsWithChildren<unknown>> = ({ children }) 
     useEffect(() => {
         const fetchConfig = async () => {
             try {
-                const response = await fetchLocal('config.json', { cache: 'no-store' });
+                // JELLYBOOST: the build hash on the URL: a browser's old copy (stock Jellyfin sends no Cache-Control) never answers
+                const response = await fetchLocal(`config.json?${__webpack_hash__}`, { cache: 'no-store' });
 
                 if (!response.ok) {
                     throw new Error('network response was not ok');
