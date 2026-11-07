@@ -22,4 +22,7 @@ export declare global {
     const __PACKAGE_JSON_VERSION__: string;
     const __USE_SYSTEM_FONTS__: boolean;
     const __WEBPACK_SERVE__: boolean;
+    // JELLYBOOST: webpack's build hash (ThemeCss puts it on the theme URLs); the name is webpack's
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const __webpack_hash__: string;
 }

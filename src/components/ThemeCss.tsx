@@ -7,7 +7,8 @@ interface ThemeCssProps {
     dashboard?: boolean
 }
 
-const getThemeUrl = (id: string) => `themes/${id}/theme.css`;;
+// JELLYBOOST: the theme files keep a fixed name, so the build hash goes on the URL: a release's new theme is fetched, not the cached one
+const getThemeUrl = (id: string) => `themes/${id}/theme.css?${__webpack_hash__}`;
 
 const DEFAULT_THEME_URL = getThemeUrl(getDefaultTheme().id);
 
