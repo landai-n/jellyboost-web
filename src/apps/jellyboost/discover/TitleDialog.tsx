@@ -167,7 +167,7 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
             open
             fullScreen={sheet}
             onClose={onClose}
-            className='jbd-dialog-root'
+            className={classNames('jbd-dialog-root', { sheet })}
             slotProps={{ paper: { className: classNames('jbd-dialog', { sheet }) } }}
         >
             <div className='jbd-dialog-hero' style={backdrop ? { backgroundImage: `url('${backdrop}')` } : undefined}>
