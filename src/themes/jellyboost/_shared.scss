@@ -318,18 +318,20 @@ body:has(.itemDetailPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
     border: 0;
 }
 
-/* ScreenTitle: 24px/700, 8px after Back; desktop pushed screens take the 32px title. */
+/* The header title, 8px after Back: 20px on phones and tablets, 24px on desktop. Smaller than the design
+   system's ScreenTitle (24 / 32), which read too big in the 64px bar beside the glass buttons. */
 .skinHeader .pageTitle {
     margin-inline-start: 0;
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    line-height: 28px;
+    letter-spacing: -0.01em;
 }
 
 @media (min-width: tokens.$bp-expanded) {
     .skinHeader .pageTitle {
-        font-size: 32px;
-        line-height: 40px;
+        font-size: 24px;
+        line-height: 32px;
     }
 }
 
@@ -1085,6 +1087,15 @@ body:has(.itemDetailPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
 .actionSheet .listItem,
 .actionSheetMenuItem {
     border-radius: var(--jb-radius-card);
+}
+
+/* A menu's heading (SyncPlay's "Join a group", Cast's "Play on"): a menu head, not a screen title. */
+.actionSheet .actionSheetTitle {
+    margin: 0.5em 0.75em 0.25em;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: -0.01em;
 }
 
 .dialogBackdrop,
