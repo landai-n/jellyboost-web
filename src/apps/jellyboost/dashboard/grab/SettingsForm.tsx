@@ -75,6 +75,22 @@ const SettingField: FC<FieldProps> = ({ setting, edit, error, onEdit }) => {
         );
     }
 
+    if (setting.type === 'secret') {
+        const saved = setting.isSet && edit === undefined ? globalize.translate('JellyboostGrabSecretSaved') : null;
+        return (
+            <TextField
+                name={setting.key}
+                type='password'
+                autoComplete='new-password'
+                value={typeof edit === 'string' ? edit : ''}
+                onChange={onText}
+                label={setting.label}
+                placeholder={saved ?? undefined}
+                helperText={<>{saved && <>{saved} </>}{help}</>}
+            />
+        );
+    }
+
     return (
         <TextField
             name={setting.key}

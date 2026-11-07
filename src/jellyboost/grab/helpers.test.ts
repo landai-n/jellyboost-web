@@ -134,6 +134,14 @@ describe('buildPatch', () => {
         expect(patch).toEqual({ maxDownloads: 5, privateIndexers: null });
     });
 
+    it('sends a typed key, never an untouched one, and null to clear it', () => {
+        const key = setting({ key: 'privateTrackerApiKey', type: 'secret', value: '', default: '', overridden: true, isSet: true, min: null, max: null });
+        expect(buildPatch([ key ], { privateTrackerApiKey: 'ptk_new' }).patch).toEqual({ privateTrackerApiKey: 'ptk_new' });
+        expect(buildPatch([ key ], { privateTrackerApiKey: '' }).patch).toEqual({});
+        expect(buildPatch([ key ], {}).patch).toEqual({});
+        expect(buildPatch([ key ], { privateTrackerApiKey: null }).patch).toEqual({ privateTrackerApiKey: null });
+    });
+
     it('reports a bad number and leaves it out', () => {
         const { patch, errors } = buildPatch(settings, { maxDownloads: '99', autoUpgrade: true });
         expect(patch).toEqual({ autoUpgrade: true });

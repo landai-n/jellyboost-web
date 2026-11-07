@@ -131,6 +131,7 @@ export function validateNumber(setting: Pick<GrabSetting, 'type' | 'min' | 'max'
 function changed(setting: GrabSetting, edit: string | boolean): boolean {
     if (setting.type === 'bool') return edit !== setting.value;
     if (setting.type === 'text') return edit !== inputText(setting.value);
+    if (setting.type === 'secret') return edit !== ''; // never sent back: anything typed replaces it
     return Number(edit) !== setting.value;
 }
 

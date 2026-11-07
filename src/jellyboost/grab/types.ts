@@ -4,7 +4,8 @@ export type GrabKind = 'movie' | 'series';
 export type GrabDownloadState = 'queued' | 'downloading' | 'completed' | 'importing' | 'imported' | 'rejected' | 'failed' | 'removed';
 export type GrabPurpose = 'missing' | 'upgrade' | 'donor';
 export type GrabConnection = 'ok' | 'waiting' | 'down';
-export type GrabSettingType = 'bool' | 'int' | 'float' | 'text';
+/** secret: a key grab keeps and never sends back (its value is always empty; isSet says whether one is saved). */
+export type GrabSettingType = 'bool' | 'int' | 'float' | 'text' | 'secret';
 export type GrabSettingGroup = 'languages' | 'downloads' | 'upgrades' | 'private' | 'library';
 
 /** The order of the sections of the settings form. */
@@ -40,6 +41,8 @@ export interface GrabSetting {
     min: number | null
     max: number | null
     unit: string | null
+    /** A secret only: whether a value is saved. */
+    isSet?: boolean
 }
 
 export interface GrabSettings {

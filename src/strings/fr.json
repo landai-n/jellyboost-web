@@ -2526,6 +2526,7 @@
     "JellyboostGrabTitle": "Téléchargements",
     "JellyboostGrabIntro": "Ce que jellyboost-grab télécharge, cherche encore, améliore et partage. La page se rafraîchit toutes les 10 secondes.",
     "JellyboostGrabSettingsTitle": "Réglages de Grab",
+    "JellyboostGrabSecretSaved": "Une clé est enregistrée ; elle n’est jamais affichée. Saisissez-en une autre pour la remplacer.",
     "JellyboostGrabSettingsIntro": "Réglages de jellyboost-grab. Une valeur modifiée ici remplace celle de l’environnement ; Réinitialiser remet la valeur par défaut.",
     "JellyboostGrabGroupDownloads": "Téléchargements",
     "JellyboostGrabGroupUpgrades": "Améliorations",

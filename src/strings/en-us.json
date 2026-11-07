@@ -2326,6 +2326,7 @@
     "JellyboostGrabTitle": "Downloads",
     "JellyboostGrabIntro": "What jellyboost-grab downloads, still looks for, upgrades and seeds. The page refreshes every 10 seconds.",
     "JellyboostGrabSettingsTitle": "Grab settings",
+    "JellyboostGrabSecretSaved": "A key is saved; it is never shown. Type a new one to replace it.",
     "JellyboostGrabSettingsIntro": "Settings of jellyboost-grab. A value you change here replaces the default from its environment; Reset puts the default back.",
     "JellyboostGrabGroupDownloads": "Downloads",
     "JellyboostGrabGroupUpgrades": "Upgrades",
