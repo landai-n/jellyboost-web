@@ -332,6 +332,7 @@ html[data-theme^="jellyboost"] {
         }
 
         &.jbNav .skinHeader .pageTitleWithDefaultLogo,
+        &.jbNav body:has(#jellyboostDiscoverPage:not(.hide)) .skinHeader .pageTitle,
         &.jbNav .skinHeader .headerUserButton {
             display: none !important;
         }

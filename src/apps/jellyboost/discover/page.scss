@@ -301,11 +301,6 @@ $desktop: tokens.$bp-expanded;
     padding-top: var(--jbd-top, 64px) !important;
 }
 
-// the screen title is the page's own (it carries Movies | Series): the header does not repeat it
-body:has(#jellyboostDiscoverPage:not(.hide)) .skinHeader .pageTitle:not(.pageTitleWithLogo, .pageTitleWithDefaultLogo) {
-    display: none;
-}
-
 .jbd {
     @include parts;
 
