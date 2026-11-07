@@ -36,5 +36,23 @@ self.addEventListener('notificationclick', function (event) {
     event.waitUntil(executeAction(action, data, serverId));
 }, false);
 
+// JELLYBOOST: replace a caching worker left by jellyfin-web 10.9 or older. That worker (Workbox) kept the
+// whole app on the device and served it instead of the server's; this one would otherwise wait until
+// every tab of the site is closed, which phones never do, so they kept running the old app. Take over at
+// once, drop its caches and, only when there were some, reload the open pages onto the current app.
 /* eslint-disable-next-line no-restricted-globals -- self is valid in a serviceworker environment */
-self.addEventListener('activate', () => self.clients.claim());
+self.addEventListener('install', () => self.skipWaiting());
+
+/* eslint-disable-next-line no-restricted-globals -- self is valid in a serviceworker environment */
+self.addEventListener('activate', event => event.waitUntil((async () => {
+    // every browser with service workers has the Cache API
+    const stale = await caches.keys(); // eslint-disable-line compat/compat
+    await Promise.all(stale.map(key => caches.delete(key))); // eslint-disable-line compat/compat
+    /* eslint-disable-next-line no-restricted-globals -- self is valid in a serviceworker environment */
+    await self.clients.claim();
+    if (!stale.length) return;
+
+    /* eslint-disable-next-line no-restricted-globals -- self is valid in a serviceworker environment */
+    const pages = await self.clients.matchAll({ type: 'window' });
+    await Promise.all(pages.map(page => page.navigate(page.url).catch(() => undefined)));
+})()));
