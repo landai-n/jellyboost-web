@@ -1,5 +1,3 @@
-import type { TierLadder } from './types';
-
 /** The parts of a Jellyfin media stream the panel reads. */
 export interface StreamLike {
     Type?: string | null
@@ -57,49 +55,6 @@ export function tracksOf(streams: readonly StreamLike[] | null | undefined): Tra
         audio: unique(streams.filter(s => s.Type === 'Audio').map(s => languageCode(s.Language))),
         subtitles: unique(streams.filter(s => s.Type === 'Subtitle').map(s => languageCode(s.Language)))
     };
-}
-
-/** What a tier asks for that the panel can check on the file itself (the original audio is taken as present). */
-interface Needs {
-    frenchAudio: boolean
-    englishSubtitles: boolean
-    frenchSubtitles: boolean
-}
-
-function needsOf(ladder: TierLadder, tier: number): Needs | null {
-    if (ladder === 'french') {
-        switch (tier) {
-            case 1: return { frenchAudio: true, englishSubtitles: true, frenchSubtitles: true };
-            case 2: return { frenchAudio: true, englishSubtitles: true, frenchSubtitles: false };
-            case 3: return { frenchAudio: true, englishSubtitles: false, frenchSubtitles: true };
-            case 4: return { frenchAudio: true, englishSubtitles: false, frenchSubtitles: false };
-            default: return null;
-        }
-    }
-    switch (tier) {
-        case 1: return { frenchAudio: true, englishSubtitles: true, frenchSubtitles: true };
-        case 2: return { frenchAudio: true, englishSubtitles: true, frenchSubtitles: false };
-        case 3: return { frenchAudio: false, englishSubtitles: true, frenchSubtitles: true };
-        case 4: return { frenchAudio: false, englishSubtitles: true, frenchSubtitles: false };
-        default: return null;
-    }
-}
-
-export type MissingTrack = 'frenchAudio' | 'englishSubtitles' | 'frenchSubtitles';
-
-/**
- * What the file lacks to reach `tier`, from its real tracks: e.g. a copy with English audio and French subtitles
- * lacks only English subtitles for tier 3. Empty when nothing checkable is missing (the difference is then the
- * original audio, which the panel cannot tell); null when the tier has no requirements to compare.
- */
-export function missingFor(ladder: TierLadder, tier: number, tracks: Tracks): MissingTrack[] | null {
-    const needs = needsOf(ladder, tier);
-    if (!needs) return null;
-    const missing: MissingTrack[] = [];
-    if (needs.frenchAudio && !tracks.audio.includes('fr')) missing.push('frenchAudio');
-    if (needs.englishSubtitles && !tracks.subtitles.includes('en')) missing.push('englishSubtitles');
-    if (needs.frenchSubtitles && !tracks.subtitles.includes('fr')) missing.push('frenchSubtitles');
-    return missing;
 }
 
 /** "English", "anglais"... in the interface language; the code itself when the browser cannot name it. */

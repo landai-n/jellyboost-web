@@ -11,20 +11,15 @@ import { useApi } from 'hooks/useApi';
 import { getUserLanguages, type LanguagesApiClient } from 'jellyboost/languages/settings';
 import globalize from 'lib/globalize';
 
-import { betterFor, forYou, type Gain, personLanguages } from 'jellyboost/releases/forYou';
-import { describedTier, downloadProgress, hasTiers, isPreparing, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
+import { betterFor, forYou, personLanguages } from 'jellyboost/releases/forYou';
+import { type Gain, ladderOf, missingFor, tierContents } from 'jellyboost/releases/ladder';
+import { downloadProgress, hasTiers, isPreparing, shownWalk, singleTier } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
-import { languageName, listOf, missingFor, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
+import { languageName, listOf, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
 import type { ReleasesItem, ReleasesWalk } from 'jellyboost/releases/types';
 
 // Written for people who just want to watch: what languages this copy has, whether a better one may exist,
 // one button. No tier numbers, no disks, nothing shown when there is nothing useful to say.
-
-/** "Original audio · English subtitles", or null when the tier has no words (below the lowest). */
-function languages(item: ReleasesItem, tier: number): string | null {
-    const dubNone = noFrenchDub(item);
-    return describedTier(item.ladder, tier, dubNone) >= 6 ? null : globalize.translate(tierDescriptionKey(item.ladder, tier, dubNone));
-}
 
 const locale = () => globalize.getCurrentLocale() || 'en-US';
 const and = () => globalize.translate('JellyboostReleasesAnd');
@@ -38,14 +33,28 @@ function tracksLine(tracks: Tracks): string {
     return parts.join(', ');
 }
 
-const GAIN_KEYS: Record<Gain, string> = {
-    frenchAudio: 'JellyboostReleasesNeedFrenchAudio',
-    englishSubtitles: 'JellyboostReleasesNeedEnglishSubtitles',
-    frenchSubtitles: 'JellyboostReleasesNeedFrenchSubtitles',
-    originalAudio: 'JellyboostReleasesNeedOriginalAudio'
-};
+/** "Original and French audio, English and French subtitles", or null when the tier has no words (below the ladder). */
+function languages(item: ReleasesItem, tier: number): string | null {
+    const contents = tierContents(ladderOf(item), tier);
+    if (!contents) return null;
+    if (contents.without) {
+        return `${globalize.translate('JellyboostReleasesAudio', names(contents.audio))}, ${globalize.translate('JellyboostReleasesWithoutSubtitles', names([ contents.without ]))}`;
+    }
+    const audio = listOf([
+        ...(contents.original && !ladderOf(item).original ? [ globalize.translate('JellyboostReleasesOriginal') ] : []),
+        ...contents.audio.map(c => languageName(c, locale()))
+    ], and());
+    const subtitles = contents.subtitles.length ? globalize.translate('JellyboostReleasesSubtitles', names(contents.subtitles)) : globalize.translate('JellyboostReleasesNoSubtitles');
+    return `${globalize.translate('JellyboostReleasesAudio', audio)}, ${subtitles}`;
+}
 
-const gainsText = (gains: Gain[]) => listOf(gains.map(g => globalize.translate(GAIN_KEYS[g])), and());
+/** "French audio", "Indonesian subtitles", "the original audio". */
+function gainText(gain: Gain): string {
+    if (gain.kind === 'original') return globalize.translate('JellyboostReleasesNeedOriginalAudio');
+    return globalize.translate(gain.kind === 'audio' ? 'JellyboostReleasesGainAudio' : 'JellyboostReleasesGainSubtitles', languageName(gain.language, locale()));
+}
+
+const gainsText = (gains: Gain[]) => listOf(gains.map(gainText), and());
 
 interface CouldHave {
     /** "A better version may exist, with English subtitles." */
@@ -60,14 +69,14 @@ interface CouldHave {
  */
 function couldHaveLine(item: ReleasesItem, best: number, tracks: Tracks | null, personal: string[]): CouldHave | null {
     if (tracks && singleTier(item)) {
-        const tier = describedTier(item.ladder, best, noFrenchDub(item));
-        const better = betterFor(item.ladder, tier, tracks, personal);
+        const ladder = ladderOf(item);
+        const better = betterFor(ladder, best, tracks, personal);
         if (better) {
             if (!better.gains.length) return null;
             const note = better.notSearched.length ? globalize.translate('JellyboostReleasesNotSearched', names(better.notSearched)) : null;
             return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(better.gains)), note };
         }
-        const missing = missingFor(item.ladder, tier, tracks);
+        const missing = missingFor(ladder, best, tracks);
         if (missing?.length) return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(missing)), note: null };
     }
     const text = languages(item, best);

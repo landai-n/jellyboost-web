@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACTIVE_POLL_MS, describedTier, downloadProgress, hasTiers, isPreparing, isSupportedType, noFrenchDub, pollInterval, shownWalk, singleTier, tierDescriptionKey, tierName, walkLine } from './format';
+import { ACTIVE_POLL_MS, downloadProgress, hasTiers, isPreparing, isSupportedType, pollInterval, shownWalk, singleTier, tierName, walkLine } from './format';
 import type { ReleasesItem, ReleasesTier, ReleasesWalk } from './types';
 
 const walk = (over: Partial<ReleasesWalk> = {}): ReleasesWalk => ({ id: 1, status: 'queued', active: true, ...over });
@@ -63,21 +63,6 @@ describe('tier text', () => {
     it('names tiers and the floor', () => {
         expect(tierName(1)).toBe('T1');
         expect(tierName(6)).toBe('JellyboostReleasesBelowFloor');
-    });
-
-    it('describes the requirements of the right ladder', () => {
-        expect(tierDescriptionKey('standard', 4, false)).toBe('JellyboostReleasesStandardTier4');
-        expect(tierDescriptionKey('french', 2, false)).toBe('JellyboostReleasesFrenchTier2');
-    });
-
-    it('without a French dub effective tiers 1 to 3 stand for 3 to 5', () => {
-        expect(describedTier('standard', 1, true)).toBe(3);
-        expect(describedTier('standard', 3, true)).toBe(5);
-        expect(describedTier('standard', 4, true)).toBe(4);
-        expect(describedTier('french', 1, true)).toBe(1);
-        expect(noFrenchDub(item({ items: [ tier({ dubStatus: 'none' }) ] }))).toBe(true);
-        expect(noFrenchDub(item({ items: [ tier({ dubStatus: 'none' }), tier({ dubStatus: 'yes' }) ] }))).toBe(false);
-        expect(noFrenchDub(item({ ladder: 'french', items: [ tier({ dubStatus: 'none' }) ] }))).toBe(false);
     });
 
     it('shows a single title\'s tier, not a folder\'s', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { betterFor, forYou, languageCode, personLanguages } from './forYou';
+import type { Ladder } from './ladder';
 
 describe('forYou', () => {
     it('reduces every spelling of a language to one code', () => {
@@ -43,30 +44,36 @@ describe('forYou', () => {
     });
 
     describe('betterFor', () => {
-        // French and English audio, French and English subtitles: tier 1 adds only the original audio
+        const household = (subs: string[], original: string | null = null): Ladder => ({ dubs: [ 'fr' ], subs, original, dubNone: false });
+        // Mockingjay: French and English audio, French and English subtitles
         const frEn = { audio: [ 'fr', 'en' ], subtitles: [ 'fr', 'en' ] };
 
-        it('names the languages the person reads that no search looks for', () => {
-            expect(betterFor('standard', 1, frEn, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ 'originalAudio' ], notSearched: [ 'id' ] });
+        it('names what the better version adds in the person\'s languages', () => {
+            // ladder: dub French; subtitles English, French, Indonesian. Tier 2 lacks Indonesian subtitles
+            const withId = household([ 'en', 'fr', 'id' ]);
+            expect(betterFor(withId, 1, frEn, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ { kind: 'subtitles', language: 'id' } ], notSearched: [] });
+            expect(betterFor(withId, 1, frEn, [ 'fr' ])).toEqual({ gains: [], notSearched: [] });
         });
 
-        it('leaves out a language the copy already has', () => {
+        it('names the languages the person reads that the ladder does not look for', () => {
+            expect(betterFor(household([ 'en', 'fr' ]), 1, frEn, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ { kind: 'original' } ], notSearched: [ 'id' ] });
             const withId = { audio: [ 'fr', 'en' ], subtitles: [ 'fr', 'en', 'id' ] };
-            expect(betterFor('standard', 1, withId, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ 'originalAudio' ], notSearched: [] });
+            expect(betterFor(household([ 'en', 'fr' ]), 1, withId, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ { kind: 'original' } ], notSearched: [] });
         });
 
         it('keeps only what the person can use', () => {
             // Tom & Jerry: English audio, French subtitles; tier 1 adds French audio and English subtitles
             const tomAndJerry = { audio: [ 'en' ], subtitles: [ 'fr' ] };
-            expect(betterFor('standard', 1, tomAndJerry, [ 'fr' ])).toEqual({ gains: [ 'frenchAudio' ], notSearched: [] });
-            expect(betterFor('standard', 1, tomAndJerry, [ 'en', 'id' ])).toEqual({ gains: [ 'englishSubtitles' ], notSearched: [ 'id' ] });
-            expect(betterFor('standard', 1, tomAndJerry, [ 'id' ])).toEqual({ gains: [], notSearched: [ 'id' ] });
+            const ladder = household([ 'en', 'fr' ]);
+            expect(betterFor(ladder, 1, tomAndJerry, [ 'fr' ])).toEqual({ gains: [ { kind: 'audio', language: 'fr' } ], notSearched: [] });
+            expect(betterFor(ladder, 1, tomAndJerry, [ 'en', 'id' ])).toEqual({ gains: [ { kind: 'subtitles', language: 'en' } ], notSearched: [ 'id' ] });
+            expect(betterFor(ladder, 1, tomAndJerry, [ 'id' ])).toEqual({ gains: [], notSearched: [ 'id' ] });
         });
 
         it('says nothing for itself when the person or the tier is unknown', () => {
-            expect(betterFor('standard', 1, frEn, [])).toBeNull();
-            expect(betterFor('standard', 6, frEn, [ 'fr' ])).toBeNull();
-            expect(betterFor('french', 1, frEn, [ 'fr' ])).toEqual({ gains: [], notSearched: [] });
+            expect(betterFor(household([ 'en', 'fr' ]), 1, frEn, [])).toBeNull();
+            expect(betterFor(household([ 'en', 'fr' ]), 6, frEn, [ 'fr' ])).toBeNull();
+            expect(betterFor(household([ 'en', 'fr' ], 'fr'), 1, frEn, [ 'fr' ])).toEqual({ gains: [], notSearched: [] });
         });
     });
 });

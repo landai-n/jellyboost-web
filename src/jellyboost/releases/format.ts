@@ -1,4 +1,4 @@
-import type { ReleasesItem, ReleasesTier, ReleasesWalk, TierLadder } from './types';
+import type { ReleasesItem, ReleasesTier, ReleasesWalk } from './types';
 
 /** Item types that have media files of their own (the server answers 404 for the others). */
 export const SUPPORTED_TYPES: readonly string[] = [ 'Movie', 'Episode', 'Season', 'Series' ];
@@ -19,25 +19,6 @@ export function pollInterval(item: ReleasesItem | undefined): number {
 /** Whether the panel has anything to say; otherwise it is not shown at all. A search that is getting ready always has. */
 export const hasTiers = (item: ReleasesItem | undefined): item is ReleasesItem =>
     !!item && item.fileCount > 0 && (isPreparing(item) || (item.source !== 'none' && item.items.length > 0));
-
-/** True when every title with a known dub status has no French dub: the French-audio tiers are out of reach. */
-export function noFrenchDub(item: ReleasesItem): boolean {
-    return item.ladder === 'standard' && item.items.length > 0 && item.items.every(i => i.dubStatus === 'none');
-}
-
-/**
- * The tier whose requirements an effective tier stands for. Without a French dub the standard tiers 3 to 5
- * count as 1 to 3 (the effective tier), so effective 1 to 3 describe tiers 3 to 5.
- */
-export function describedTier(ladder: TierLadder, effective: number, dubNone: boolean): number {
-    return ladder === 'standard' && dubNone && effective >= 1 && effective <= 3 ? effective + 2 : effective;
-}
-
-/** Localisation key of a tier's requirements ("original audio, English subtitles"). */
-export function tierDescriptionKey(ladder: TierLadder, effective: number, dubNone: boolean): string {
-    const tier = Math.min(Math.max(describedTier(ladder, effective, dubNone), 1), 6);
-    return `JellyboostReleases${ladder === 'french' ? 'French' : 'Standard'}Tier${tier}`;
-}
 
 /** "T4", or the localisation key `JellyboostReleasesBelowFloor` for tier 6 and above. */
 export const tierName = (tier: number): string => (tier >= 6 ? 'JellyboostReleasesBelowFloor' : `T${tier}`);

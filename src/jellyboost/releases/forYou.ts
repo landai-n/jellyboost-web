@@ -1,5 +1,5 @@
-import { languageCode, missingFor, type MissingTrack, type Tracks } from './tracks';
-import type { TierLadder } from './types';
+import { type Gain, type Ladder, ladderLanguages, missingFor } from './ladder';
+import { languageCode, type Tracks } from './tracks';
 
 export { languageCode };
 
@@ -56,36 +56,26 @@ export function forYou(tracks: Tracks, languages: readonly string[]): ForYou | n
     return { kind: 'nothing' };
 }
 
-/** The languages the tiers look for: a better version can only bring these. */
-export const SEARCHED_LANGUAGES: readonly string[] = [ 'fr', 'en' ];
-
-/** What a better version brings: a track the tiers check, or the original audio (the one difference the panel cannot see). */
-export type Gain = MissingTrack | 'originalAudio';
-
 /** The better version as one person sees it. */
 export interface BetterForPerson {
-    /** What it adds that the person can use, in the tier's order. Empty: nothing for them. */
+    /** What it adds that the person can use, in the ladder's order. Empty: nothing for them. */
     gains: Gain[]
-    /** The person's languages that the copy lacks and that no search looks for ("id"), in the person's order. */
+    /** The person's languages that the copy lacks and that the ladder does not look for ("id"), in the person's order. */
     notSearched: string[]
 }
 
-const GAIN_LANGUAGE: Record<MissingTrack, string> = { frenchAudio: 'fr', englishSubtitles: 'en', frenchSubtitles: 'fr' };
-
 /**
- * What the better version at `tier` brings to the person reading `languages`, from the copy's real tracks: French audio
- * or subtitles only for someone who reads French, English subtitles only for someone who reads English, and the original
- * audio when that is all the standard ladder's tier adds. Null when the person's languages or the tier's needs are unknown:
- * the panel then speaks for the household.
+ * What the better version at `tier` brings to the person reading `languages`, from the copy's real tracks: audio or subtitles in
+ * a language they read, and the original audio when that is all a standard tier adds. Null when the person's languages or the
+ * tier's contents are unknown: the panel then speaks for the household.
  */
-export function betterFor(ladder: TierLadder, tier: number, tracks: Tracks, languages: readonly string[]): BetterForPerson | null {
+export function betterFor(ladder: Ladder, tier: number, tracks: Tracks, languages: readonly string[]): BetterForPerson | null {
     if (!languages.length) return null;
     const missing = missingFor(ladder, tier, tracks);
     if (!missing) return null;
-    let gains: Gain[] = missing.filter(m => languages.includes(GAIN_LANGUAGE[m]));
-    // every checkable track is there: on the standard ladder the tier still above is the original audio
-    if (!missing.length && ladder === 'standard') gains = [ 'originalAudio' ];
+    const gains: Gain[] = missing.length || ladder.original ? missing.filter(m => languages.includes(m.language)) : [ { kind: 'original' } ];
+    const searched = ladderLanguages(ladder);
     const has = [ ...tracks.audio, ...tracks.subtitles ].map(languageCode);
-    const notSearched = languages.filter(l => !SEARCHED_LANGUAGES.includes(l) && !has.includes(l));
+    const notSearched = languages.filter(l => !searched.includes(l) && !has.includes(l));
     return { gains, notSearched };
 }

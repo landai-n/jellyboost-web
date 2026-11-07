@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { languageCode, languageName, listOf, missingFor, normalizeLanguage, tracksOf } from './tracks';
+import { languageCode, languageName, listOf, normalizeLanguage, tracksOf } from './tracks';
 
 describe('tracks', () => {
     it('normalizes the usual language codes', () => {
@@ -40,16 +40,6 @@ describe('tracks', () => {
         expect(languageCode('in')).toBe('id');
         expect(languageCode('ind')).toBe('id');
         expect(languageCode('id-ID')).toBe('id');
-    });
-
-    it('says what a copy lacks for a tier, from its real tracks', () => {
-        // Tom & Jerry: English audio, French subtitles, tier 5 (no English subtitles)
-        const tomAndJerry = { audio: [ 'en' ], subtitles: [ 'fr' ] };
-        expect(missingFor('standard', 1, tomAndJerry)).toEqual([ 'frenchAudio', 'englishSubtitles' ]);
-        expect(missingFor('standard', 3, tomAndJerry)).toEqual([ 'englishSubtitles' ]);
-        expect(missingFor('french', 1, { audio: [ 'fr' ], subtitles: [] })).toEqual([ 'englishSubtitles', 'frenchSubtitles' ]);
-        expect(missingFor('standard', 4, { audio: [ 'en' ], subtitles: [ 'en' ] })).toEqual([]);
-        expect(missingFor('standard', 6, tomAndJerry)).toBeNull();
     });
 
     it('names languages and lists in the interface language', () => {

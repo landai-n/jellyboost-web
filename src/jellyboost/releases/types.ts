@@ -1,7 +1,5 @@
 // Shapes of the "better version" API (server: Jellyboost.Releases/Api/ReleasesDtos.cs), as serialized by the server (camelCase).
 
-export type TierLadder = 'standard' | 'french';
-
 /** Where the tiers come from: jellyboost-grab now, an earlier record, worked out from the file's tracks, or nothing known. The panel treats them all alike. */
 export type ReleasesSource = 'live' | 'snapshot' | 'measured' | 'none';
 
@@ -58,7 +56,14 @@ export interface ReleasesItem {
     fileCount: number
     archivedCount: number
     source: ReleasesSource
-    ladder: TierLadder
+    /** standard, or the dub language the title is in: french, else its ISO 639-1 code. */
+    ladder: string
+    /** The dub language the title is in (ISO 639-1); null on the standard ladder. Older servers leave it out. */
+    ladderLanguage?: string | null
+    /** jellyboost-grab's dub languages, most important first (ISO 639-1). Older servers leave it out: French. */
+    dubLanguages?: string[]
+    /** jellyboost-grab's subtitle languages, most important first; the first one is required. Older servers leave it out: English, French. */
+    subLanguages?: string[]
     /** tiers better than the worst one, best first */
     betterTiers: number[]
     summary: ReleasesSummary
