@@ -68,26 +68,28 @@ html[data-theme^="jellyboost"] {
             box-sizing: border-box;
             display: flex;
             align-items: center;
-
-            /* Items take their own width and share the rest as equal gaps, so the spacing stays even
-               whichever item is the wide selected one. */
-            justify-content: space-evenly;
-            padding: 0 8px;
+            gap: 4px;
+            padding: 0 6px;
             border-radius: var(--jb-radius-pill);
-            background: var(--jb-glass);
+
+            /* The glass on a page-coloured base: the pill reads as in the design over artwork too,
+               not as a tint of whatever scrolls under it. */
+            background: linear-gradient(var(--jb-glass), var(--jb-glass)), rgba(var(--jb-background-rgb), 0.82);
             border: 1px solid var(--jb-glass-line);
             backdrop-filter: var(--jb-blur);
             box-shadow: var(--jb-elev-pop);
         }
 
+        /* Equal cells, icon over label in every state: the selection only fills its cell, nothing moves. */
         .jbNav-pillItem {
-            flex: 0 1 auto;
-            min-width: 64px;
+            flex: 1 1 0;
+            min-width: 0;
+            height: 48px;
             box-sizing: border-box;
-            padding: 6px 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 2px;
             color: var(--jb-on-surface-variant) !important;
             border-radius: var(--jb-radius-pill);
@@ -104,20 +106,12 @@ html[data-theme^="jellyboost"] {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 100%;
+            max-width: calc(100% - 12px);
         }
 
         .jbNav-pillItem.selected {
-            flex-direction: row;
-            gap: 7px;
-            padding: 8px 16px;
             background: var(--jb-fill-strong);
             color: var(--jb-on-fill-strong) !important;
-        }
-
-        .jbNav-pillItem.selected span:last-child {
-            font-size: 12px;
-            font-weight: 600;
         }
 
         /* Content and the now-playing bar clear the pill. */
