@@ -1,12 +1,15 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
+import Close from '@mui/icons-material/Close';
+import Search from '@mui/icons-material/Search';
 import classNames from 'classnames';
-import React, { type FC, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { type ChangeEvent, type FC, Fragment, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Loading from 'components/loading/LoadingComponent';
 import globalize from 'lib/globalize';
 
 import {
     changeGenre,
+    changeQuery,
     changeSort,
     changeTab,
     changeType,
@@ -19,7 +22,7 @@ import {
     type ViewState
 } from 'jellyboost/discover/catalogState';
 import { rowTitle, tmdbImage } from 'jellyboost/discover/format';
-import { useDiscoverRows, useRowPages } from 'jellyboost/discover/hooks';
+import { useDiscoverRows, useRowPages, useSearch } from 'jellyboost/discover/hooks';
 import type { CatalogSort, DiscoverItem, MediaType, RowInfo, RowsResponse, ServiceInfo } from 'jellyboost/discover/types';
 
 import './discover.scss';
@@ -115,6 +118,97 @@ const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
     );
 };
 
+/** Typing waits this long before searching, so that every letter does not cost a TMDB call. */
+const SEARCH_DELAY_MS = 350;
+
+interface SearchBoxProps {
+    query: string
+    onSearch: (query: string) => void
+}
+
+/** The search field of the bar: searches as you type, Escape or the cross clears it. */
+const SearchBox: FC<SearchBoxProps> = ({ query, onSearch }) => {
+    const [ text, setText ] = useState(query);
+    const input = useRef<HTMLInputElement>(null);
+
+    // the search can be left from elsewhere (a tab, the back button)
+    useEffect(() => {
+        setText(current => (current.trim() === query ? current : query));
+    }, [ query ]);
+
+    useEffect(() => {
+        if (text.trim() === query) return;
+        const timer = setTimeout(() => onSearch(text), SEARCH_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [ text, query, onSearch ]);
+
+    const onInput = useCallback((e: ChangeEvent<HTMLInputElement>) => setText(e.target.value), []);
+    const clear = useCallback(() => {
+        setText('');
+        onSearch('');
+        input.current?.focus();
+    }, [ onSearch ]);
+    const onKeyDown = useCallback((e: ReactKeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Escape' && text) {
+            e.stopPropagation();
+            clear();
+        } else if (e.key === 'Enter') {
+            onSearch(text);
+            input.current?.blur(); // closes the phone keyboard over the results
+        }
+    }, [ text, clear, onSearch ]);
+
+    return (
+        <div className={classNames('dscv-search', { filled: !!text })} role='search'>
+            <Search className='dscv-search-icon' aria-hidden='true' />
+            <input
+                ref={input}
+                type='search'
+                enterKeyHint='search'
+                value={text}
+                placeholder={globalize.translate('JellyboostSearchPlaceholder')}
+                aria-label={globalize.translate('JellyboostSearchPlaceholder')}
+                onChange={onInput}
+                onKeyDown={onKeyDown}
+            />
+            {text && (
+                <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostSearchClear')} onClick={clear}>
+                    <Close aria-hidden='true' />
+                </button>
+            )}
+        </div>
+    );
+};
+
+/** Search results: movies or series (the type switch), on every service or none. */
+const SearchResults: FC<{ query: string, type: MediaType, onOpen: (item: DiscoverItem) => void }> = ({ query, type, onOpen }) => {
+    const results = useSearch(query, type);
+    const { fetchNextPage } = results;
+    const loadMore = useCallback(() => {
+        void fetchNextPage();
+    }, [ fetchNextPage ]);
+
+    return (
+        <div className='verticalSection'>
+            <div className='sectionTitleContainer sectionTitleContainer-cards padded-left padded-right'>
+                <h2 className='sectionTitle sectionTitle-cards'>
+                    {globalize.translate(type === 'tv' ? 'JellyboostSearchSeries' : 'JellyboostSearchMovies', query)}
+                </h2>
+            </div>
+            <TitleGrid
+                items={results.data?.items ?? []}
+                hasNextPage={results.hasNextPage}
+                isFetching={results.isFetching}
+                isError={results.isError}
+                error={results.error}
+                emptyMessage={globalize.translate('JellyboostSearchNothing', query)}
+                fetchNextPage={loadMore}
+                onOpen={onOpen}
+            />
+        </div>
+    );
+};
+
 interface BodyProps {
     state: ViewState
     meta: RowsResponse
@@ -194,10 +288,14 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
         onChange(changeType(state, value), 'replace');
     }, [ state, onChange ]);
     const onTabChange = useCallback((value: string) => {
-        if (value === state.tab) return;
+        if (value === state.tab && !state.query) return;
         onChange(changeTab(state, value), 'replace');
     }, [ state, onChange ]);
     const onBack = useCallback(() => onChange({ ...state, rowId: undefined }, 'replace'), [ state, onChange ]);
+    // the first letters push a history entry, so that Back leaves the search; the next ones replace it
+    const onSearch = useCallback((query: string) => {
+        onChange(changeQuery(state, query), state.query ? 'replace' : 'push');
+    }, [ state, onChange ]);
 
     // the service bar sticks right under the header, whose height depends on the tabs it holds
     useLayoutEffect(() => {
@@ -234,13 +332,17 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
     let body = null;
     if (state.rowId) {
         body = row ? <RowGrid row={row} type={type} onOpen={setOpened} onBack={onBack} /> : null;
+    } else if (state.query) {
+        body = <SearchResults query={state.query} type={type} onOpen={setOpened} />;
     } else if (service) {
         body = <ServiceBody {...bodyProps} service={service} />;
     } else {
         body = <FeaturedBody {...bodyProps} />;
     }
 
-    const activeTab = service ? state.tab : FEATURED;
+    // a search spans every service: no tab is selected
+    let activeTab: string | null = service ? state.tab : FEATURED;
+    if (state.query) activeTab = null;
 
     return (
         <div ref={root} className='jellyboost-discover dscv-root dscv-page'>
@@ -254,7 +356,8 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
                             {globalize.translate('JellyboostSeries')}
                         </TypeButton>
                     </div>
-                    <div ref={tabs} className='dscv-tabs' role='tablist'>
+                    {/* scrollX: a swipe on the bar scrolls it instead of switching the home page's tab */}
+                    <div ref={tabs} className='dscv-tabs scrollX' role='tablist'>
                         <ServiceTab
                             id={FEATURED}
                             label={globalize.translate('JellyboostFeatured')}
@@ -273,6 +376,7 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
                             />
                         ))}
                     </div>
+                    <SearchBox query={state.query ?? ''} onSearch={onSearch} />
                 </div>
             )}
 

@@ -89,6 +89,21 @@ export const useCatalog = (providerId: number, { type, sort, genre }: CatalogFil
     });
 };
 
+/** Search results, page by page; nothing is asked for an empty text. */
+export const useSearch = (query: string, type: MediaType) => {
+    const userId = useUserKey();
+    return useInfiniteQuery({
+        queryKey: [ QUERY_KEY, userId, 'search', type, query ],
+        queryFn: ({ pageParam }) => discoverApi.search(query, type, pageParam),
+        initialPageParam: 1,
+        getNextPageParam: nextPage,
+        enabled: !!userId && !!query,
+        staleTime: FIVE_MINUTES,
+        placeholderData: keepPreviousData,
+        select: data => ({ ...data, items: flattenPages(data.pages) })
+    });
+};
+
 export const useDetails = (type: MediaType, tmdbId: number) => {
     const userId = useUserKey();
     return useQuery({

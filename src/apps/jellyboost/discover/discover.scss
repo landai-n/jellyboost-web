@@ -251,10 +251,77 @@ $radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
 
         // Jellyboost floats its header tabs on glass: the bar does the same
         .dscv-seg,
+        .dscv-search,
         .dscv-tab:not(.active) {
             background: var(--jb-chrome, #{$pill});
             box-shadow: inset 0 0 0 1px var(--jb-hairline, transparent);
             backdrop-filter: var(--jb-blur, none);
+        }
+    }
+
+    // ---- search: a pill at the end of the bar, wider while in use
+    .dscv-search {
+        display: flex;
+        flex: 0 1 13em;
+        gap: 0.3em;
+        align-items: center;
+        min-width: 9em;
+        min-height: 2.4em;
+        padding: 0 0.3em 0 0.8em;
+        background: $pill;
+        border-radius: 2em;
+        transition: flex-basis 0.2s ease;
+
+        &:focus-within,
+        &.filled {
+            flex-basis: 20em;
+        }
+
+        &:focus-within {
+            box-shadow: inset 0 0 0 1px $accent;
+        }
+
+        .dscv-search-icon {
+            flex: 0 0 auto;
+            font-size: 1.25em;
+            opacity: 0.7;
+        }
+
+        input {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 0.35em 0;
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
+            outline: none;
+            appearance: none;
+
+            &::-webkit-search-cancel-button {
+                display: none;
+            }
+        }
+
+        .dscv-iconbtn {
+            padding: 0.25em;
+
+            svg {
+                font-size: 1.15em;
+            }
+        }
+    }
+
+    @media (max-width: 40em) {
+        // phones: the search gets a line of its own under the switch and the services
+        .dscv-bar {
+            flex-wrap: wrap;
+        }
+
+        .dscv-bar .dscv-search,
+        .dscv-bar .dscv-search:focus-within,
+        .dscv-bar .dscv-search.filled {
+            flex: 1 1 100%;
         }
     }
 

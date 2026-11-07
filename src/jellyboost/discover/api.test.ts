@@ -53,6 +53,12 @@ describe('discover API URLs and parameters', () => {
         expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Catalog/8?type=tv&sort=popular&page=1');
     });
 
+    it('Search?query&type&page', async () => {
+        const { api, last } = setup();
+        await api.search('la haine & co', 'movie', 2);
+        expect(last().url).toBe('http://jf:8096/Jellyboost/Discover/Search?query=la+haine+%26+co&type=movie&page=2');
+    });
+
     it('Genres/{type}, Details/{type}/{id}, Live', async () => {
         const { api, last } = setup();
         await api.genres('tv');

@@ -4,7 +4,7 @@ import { itemKey } from './status';
 export const FEATURED = 'featured';
 export const CATALOG_SORTS: readonly CatalogSort[] = [ 'popular', 'recent', 'rated' ];
 
-/** What the Discover page shows: movies or series, "À la une" or one service, a "see all" row. */
+/** What the Discover page shows: movies or series, "À la une" or one service, a "see all" row, a search. */
 export interface ViewState {
     type: MediaType
     /** `featured` or a TMDB provider id. */
@@ -13,6 +13,8 @@ export interface ViewState {
     rowId?: string
     sort: CatalogSort
     genre: number | null
+    /** Set while searching every service; the tab comes back when it is cleared. */
+    query?: string
 }
 
 export const DEFAULT_SORT: CatalogSort = 'popular';
@@ -34,13 +36,15 @@ export function parseViewState(params: URLSearchParams, fallbackType: MediaType 
     const sort = params.get('sort');
     const genre = Number.parseInt(params.get('genre') ?? '', 10);
     const row = params.get('row');
+    const query = params.get('q')?.trim();
 
     return {
         type: isMediaType(type) ? type : fallbackType,
         tab: tab && /^\d+$/.test(tab) ? tab : FEATURED,
         rowId: row || undefined,
         sort: isSort(sort) ? sort : DEFAULT_SORT,
-        genre: Number.isInteger(genre) && genre > 0 ? genre : null
+        genre: Number.isInteger(genre) && genre > 0 ? genre : null,
+        query: query || undefined
     };
 }
 
@@ -59,6 +63,7 @@ export function toSearchParams(state: ViewState): URLSearchParams {
         if (state.genre) params.set('genre', String(state.genre));
     }
 
+    if (state.query) params.set('q', state.query);
     return params;
 }
 
@@ -66,12 +71,14 @@ export function toSearchParams(state: ViewState): URLSearchParams {
 export const changeType = (state: ViewState, type: MediaType): ViewState =>
     type === state.type ? state : { ...state, type, genre: null };
 
-/** Another service starts from its defaults; "see all" is left. */
+/** Another service starts from its defaults; "see all" and the search are left. */
 export const changeTab = (state: ViewState, tab: string): ViewState =>
     ({ type: state.type, tab, sort: DEFAULT_SORT, genre: null });
 
 export const changeSort = (state: ViewState, sort: CatalogSort): ViewState => ({ ...state, sort });
 export const changeGenre = (state: ViewState, genre: number | null): ViewState => ({ ...state, genre });
+/** A search keeps the media type: switching it shows the other type's matches. */
+export const changeQuery = (state: ViewState, query: string): ViewState => ({ ...state, query: query.trim() || undefined });
 export const openRow = (state: ViewState, rowId: string): ViewState => ({ ...state, rowId });
 
 /** A genre that the media type does not have anymore falls back to "all genres". */

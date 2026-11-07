@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     changeGenre,
+    changeQuery,
     changeSort,
     changeTab,
     changeType,
@@ -37,6 +38,14 @@ describe('view state', () => {
         expect(changeTab(s, '119')).toEqual({ type: 'tv', tab: '119', sort: 'popular', genre: null });
     });
 
+    it('searches within the media type and leaves the search for a tab', () => {
+        const s = changeQuery({ ...defaultViewState('tv'), tab: '8' }, '  derry ');
+        expect(s).toEqual({ type: 'tv', tab: '8', sort: 'popular', genre: null, query: 'derry' });
+        expect(changeType(s, 'movie').query).toBe('derry');
+        expect(changeTab(s, '119').query).toBeUndefined();
+        expect(changeQuery(s, '   ').query).toBeUndefined();
+    });
+
     it('changes sort and genre independently', () => {
         const s = { ...defaultViewState(), tab: '8' };
         expect(changeSort(s, 'recent').sort).toBe('recent');
@@ -58,6 +67,13 @@ describe('URL round trip', () => {
         expect(toSearchParams(defaultViewState('movie')).toString()).toBe('type=movie');
         expect(toSearchParams({ type: 'tv', tab: '8', sort: 'recent', genre: 18 }).toString()).toBe('type=tv&tab=8&sort=recent&genre=18');
         expect(toSearchParams({ ...defaultViewState('tv'), rowId: 'top10-8-all' }).toString()).toBe('type=tv&row=top10-8-all');
+    });
+
+    it('keeps the search in the URL', () => {
+        const s = { ...defaultViewState('movie'), query: 'la haine' };
+        expect(toSearchParams(s).toString()).toBe('type=movie&q=la+haine');
+        expect(parseViewState(toSearchParams(s))).toEqual(s);
+        expect(parseViewState(new URLSearchParams('q=%20%20')).query).toBeUndefined();
     });
 
     it('parses what it wrote', () => {

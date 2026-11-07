@@ -128,12 +128,14 @@ interface TitleGridProps {
     isFetching: boolean
     isError?: boolean
     error?: unknown
+    /** Shown when there is nothing; "Nothing here yet." by default. */
+    emptyMessage?: string
     fetchNextPage: () => void
     onOpen: OnOpen
 }
 
 /** A wrapping grid that loads the next page while its end is near the viewport. */
-export const TitleGrid: FC<TitleGridProps> = ({ items, hasNextPage, isFetching, isError, error, fetchNextPage, onOpen }) => {
+export const TitleGrid: FC<TitleGridProps> = ({ items, hasNextPage, isFetching, isError, error, emptyMessage, fetchNextPage, onOpen }) => {
     const { apply } = useLive();
     const sentinel = useRef<HTMLDivElement>(null);
 
@@ -157,7 +159,7 @@ export const TitleGrid: FC<TitleGridProps> = ({ items, hasNextPage, isFetching, 
 
     let message: string | null = null;
     if (isError) message = globalize.translate('JellyboostError', error instanceof Error ? error.message : String(error ?? ''));
-    else if (!isFetching && !items.length) message = globalize.translate('JellyboostEmpty');
+    else if (!isFetching && !items.length) message = emptyMessage ?? globalize.translate('JellyboostEmpty');
 
     return (
         <div className='dscv-gridwrap'>

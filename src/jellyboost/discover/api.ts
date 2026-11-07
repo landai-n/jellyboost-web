@@ -101,6 +101,9 @@ export function createDiscoverApi(
         /** The whole catalogue of a streaming service, a page at a time. */
         catalog: (providerId: number, { type, sort, genre, page }: CatalogQuery) =>
             call<RowPage>('GET', `Catalog/${providerId}`, { type, sort, genre, page }),
+        /** Movies or series matching a text, on every service. */
+        search: (query: string, type: MediaType, page = 1) =>
+            call<RowPage>('GET', 'Search', { query, type, page }),
         genres: (type: MediaType) => call<GenreInfo[]>('GET', `Genres/${type}`),
         details: (type: MediaType, tmdbId: number) =>
             call<DetailsResponse>('GET', `Details/${type}/${tmdbId}`),
