@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { languageName, listOf, missingFor, normalizeLanguage, tracksOf } from './tracks';
+import { languageCode, languageName, listOf, missingFor, normalizeLanguage, tracksOf } from './tracks';
 
 describe('tracks', () => {
     it('normalizes the usual language codes', () => {
@@ -22,6 +22,24 @@ describe('tracks', () => {
         ]);
         expect(tracks).toEqual({ audio: [ 'en' ], subtitles: [ 'fr' ] });
         expect(tracksOf([])).toBeNull();
+    });
+
+    it('reads Indonesian under every code files use, as one language', () => {
+        const tracks = tracksOf([
+            { Type: 'Audio', Language: 'fre' },
+            { Type: 'Audio', Language: 'eng' },
+            { Type: 'Subtitle', Language: 'fre' },
+            { Type: 'Subtitle', Language: 'eng' },
+            { Type: 'Subtitle', Language: 'ind' },
+            { Type: 'Subtitle', Language: 'id' },
+            { Type: 'Subtitle', Language: 'in' },
+            { Type: 'Subtitle', Language: 'Indonesian' }
+        ]);
+        expect(tracks).toEqual({ audio: [ 'fr', 'en' ], subtitles: [ 'fr', 'en', 'id' ] });
+        expect(listOf(tracks!.subtitles.map(c => languageName(c, 'en-US')), 'and')).toBe('French, English and Indonesian');
+        expect(languageCode('in')).toBe('id');
+        expect(languageCode('ind')).toBe('id');
+        expect(languageCode('id-ID')).toBe('id');
     });
 
     it('says what a copy lacks for a tier, from its real tracks', () => {

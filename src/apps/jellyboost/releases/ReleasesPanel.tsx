@@ -11,10 +11,10 @@ import { useApi } from 'hooks/useApi';
 import { getUserLanguages, type LanguagesApiClient } from 'jellyboost/languages/settings';
 import globalize from 'lib/globalize';
 
-import { forYou, personLanguages } from 'jellyboost/releases/forYou';
+import { betterFor, forYou, type Gain, personLanguages } from 'jellyboost/releases/forYou';
 import { describedTier, downloadProgress, hasTiers, isPreparing, noFrenchDub, shownWalk, singleTier, tierDescriptionKey } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
-import { languageName, listOf, missingFor, type MissingTrack, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
+import { languageName, listOf, missingFor, type StreamLike, type Tracks, tracksOf } from 'jellyboost/releases/tracks';
 import type { ReleasesItem, ReleasesWalk } from 'jellyboost/releases/types';
 
 // Written for people who just want to watch: what languages this copy has, whether a better one may exist,
@@ -38,20 +38,40 @@ function tracksLine(tracks: Tracks): string {
     return parts.join(', ');
 }
 
-const MISSING_KEYS: Record<MissingTrack, string> = {
+const GAIN_KEYS: Record<Gain, string> = {
     frenchAudio: 'JellyboostReleasesNeedFrenchAudio',
     englishSubtitles: 'JellyboostReleasesNeedEnglishSubtitles',
-    frenchSubtitles: 'JellyboostReleasesNeedFrenchSubtitles'
+    frenchSubtitles: 'JellyboostReleasesNeedFrenchSubtitles',
+    originalAudio: 'JellyboostReleasesNeedOriginalAudio'
 };
 
-/** "A better version may exist, with English subtitles.": what the best version adds to this file, else the tier's words. */
-function couldHaveLine(item: ReleasesItem, best: number, tracks: Tracks | null): string | null {
+const gainsText = (gains: Gain[]) => listOf(gains.map(g => globalize.translate(GAIN_KEYS[g])), and());
+
+interface CouldHave {
+    /** "A better version may exist, with English subtitles." */
+    text: string
+    /** "Versions in Indonesian aren't searched for yet.", for the person's languages no search looks for. */
+    note: string | null
+}
+
+/**
+ * What the best version would bring. For a single file and a person whose languages are known, only what that person
+ * can use (null when it brings them nothing); otherwise what it adds to the file, else the tier's words.
+ */
+function couldHaveLine(item: ReleasesItem, best: number, tracks: Tracks | null, personal: string[]): CouldHave | null {
     if (tracks && singleTier(item)) {
-        const missing = missingFor(item.ladder, describedTier(item.ladder, best, noFrenchDub(item)), tracks);
-        if (missing?.length) return globalize.translate('JellyboostReleasesCouldAdd', listOf(missing.map(m => globalize.translate(MISSING_KEYS[m])), and()));
+        const tier = describedTier(item.ladder, best, noFrenchDub(item));
+        const better = betterFor(item.ladder, tier, tracks, personal);
+        if (better) {
+            if (!better.gains.length) return null;
+            const note = better.notSearched.length ? globalize.translate('JellyboostReleasesNotSearched', names(better.notSearched)) : null;
+            return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(better.gains)), note };
+        }
+        const missing = missingFor(item.ladder, tier, tracks);
+        if (missing?.length) return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(missing)), note: null };
     }
     const text = languages(item, best);
-    return text ? globalize.translate('JellyboostReleasesCouldHave', text) : null;
+    return text ? { text: globalize.translate('JellyboostReleasesCouldHave', text), note: null } : null;
 }
 
 /** What this copy has: the file's real tracks, a title's tier in words, or how many episodes could be better. */
@@ -134,10 +154,10 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
     const progress = downloadProgress(item);
     const status = preparing ? { tone: 'progress', key: 'JellyboostReleasesPreparing', args: [] } as Outcome : outcome(shownWalk(item), progress);
     const best = item.betterTiers[0];
-    const bestText = best == null ? null : couldHaveLine(item, best, tracks);
+    const could = best == null ? null : couldHaveLine(item, best, tracks, spoken);
     const current = currentLine(item, tracks);
     const personal = forYouLine(item, tracks, spoken);
-    const canImprove = item.summary.canImprove && !!bestText;
+    const canImprove = item.summary.canImprove && !!could;
 
     // nothing to offer and nothing happening: stay out of the way
     if (!canImprove && !running && status?.tone !== 'good') return null;
@@ -154,7 +174,10 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
                 {current && <Typography>{current}</Typography>}
                 {personal && <Typography variant='body2'>{personal}</Typography>}
                 {canImprove && !running && (
-                    <Typography variant='body2' color='text.secondary'>{bestText}</Typography>
+                    <Typography variant='body2' color='text.secondary'>{could?.text}</Typography>
+                )}
+                {canImprove && !running && could?.note && (
+                    <Typography variant='body2' color='text.secondary'>{could.note}</Typography>
                 )}
 
                 {status && (status.tone !== 'progress' || running) && (

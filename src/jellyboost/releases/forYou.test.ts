@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { forYou, languageCode, personLanguages } from './forYou';
+import { betterFor, forYou, languageCode, personLanguages } from './forYou';
 
 describe('forYou', () => {
     it('reduces every spelling of a language to one code', () => {
@@ -40,5 +40,33 @@ describe('forYou', () => {
 
     it('says nothing when the person has no language set', () => {
         expect(forYou({ audio: [ 'en' ], subtitles: [] }, [])).toBeNull();
+    });
+
+    describe('betterFor', () => {
+        // French and English audio, French and English subtitles: tier 1 adds only the original audio
+        const frEn = { audio: [ 'fr', 'en' ], subtitles: [ 'fr', 'en' ] };
+
+        it('names the languages the person reads that no search looks for', () => {
+            expect(betterFor('standard', 1, frEn, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ 'originalAudio' ], notSearched: [ 'id' ] });
+        });
+
+        it('leaves out a language the copy already has', () => {
+            const withId = { audio: [ 'fr', 'en' ], subtitles: [ 'fr', 'en', 'id' ] };
+            expect(betterFor('standard', 1, withId, [ 'fr', 'en', 'id' ])).toEqual({ gains: [ 'originalAudio' ], notSearched: [] });
+        });
+
+        it('keeps only what the person can use', () => {
+            // Tom & Jerry: English audio, French subtitles; tier 1 adds French audio and English subtitles
+            const tomAndJerry = { audio: [ 'en' ], subtitles: [ 'fr' ] };
+            expect(betterFor('standard', 1, tomAndJerry, [ 'fr' ])).toEqual({ gains: [ 'frenchAudio' ], notSearched: [] });
+            expect(betterFor('standard', 1, tomAndJerry, [ 'en', 'id' ])).toEqual({ gains: [ 'englishSubtitles' ], notSearched: [ 'id' ] });
+            expect(betterFor('standard', 1, tomAndJerry, [ 'id' ])).toEqual({ gains: [], notSearched: [ 'id' ] });
+        });
+
+        it('says nothing for itself when the person or the tier is unknown', () => {
+            expect(betterFor('standard', 1, frEn, [])).toBeNull();
+            expect(betterFor('standard', 6, frEn, [ 'fr' ])).toBeNull();
+            expect(betterFor('french', 1, frEn, [ 'fr' ])).toEqual({ gains: [], notSearched: [] });
+        });
     });
 });

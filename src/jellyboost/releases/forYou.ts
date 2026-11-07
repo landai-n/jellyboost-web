@@ -1,24 +1,10 @@
-import { normalizeLanguage, type Tracks } from './tracks';
+import { languageCode, missingFor, type MissingTrack, type Tracks } from './tracks';
+import type { TierLadder } from './types';
+
+export { languageCode };
 
 // The "for you" line of the panel: the household tier says how well the copy serves everybody; this line says
 // whether it works for the person looking, from the file's real tracks and the languages that person reads.
-
-/** ISO 639-2 codes (bibliographic and terminology) of the languages files commonly carry → ISO 639-1. */
-const ISO_639_2: Record<string, string> = {
-    eng: 'en', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', spa: 'es', ita: 'it', jpn: 'ja', kor: 'ko',
-    por: 'pt', dut: 'nl', nld: 'nl', chi: 'zh', zho: 'zh', rus: 'ru', rum: 'ro', ron: 'ro', tha: 'th',
-    hin: 'hi', swe: 'sv', dan: 'da', nor: 'no', nob: 'nb', fin: 'fi', pol: 'pl', tur: 'tr', ara: 'ar',
-    heb: 'he', gre: 'el', ell: 'el', cze: 'cs', ces: 'cs', hun: 'hu', ukr: 'uk', vie: 'vi', ind: 'id',
-    per: 'fa', fas: 'fa', ice: 'is', isl: 'is'
-};
-
-/** One code per language, whatever the source says: "fre", "fr-CA", "French" → "fr"; null for none or undefined. */
-export function languageCode(language: string | null | undefined): string | null {
-    const code = normalizeLanguage(language);
-    if (!code) return null;
-    const base = code.split(/[-_]/)[0];
-    return ISO_639_2[base] ?? base;
-}
 
 /** The parts of a person's settings that say which languages they read. */
 export interface PersonLanguageSources {
@@ -68,4 +54,38 @@ export function forYou(tracks: Tracks, languages: readonly string[]): ForYou | n
     const read = languages.find(l => subtitles.includes(l));
     if (read) return { kind: 'subtitles', language: read };
     return { kind: 'nothing' };
+}
+
+/** The languages the tiers look for: a better version can only bring these. */
+export const SEARCHED_LANGUAGES: readonly string[] = [ 'fr', 'en' ];
+
+/** What a better version brings: a track the tiers check, or the original audio (the one difference the panel cannot see). */
+export type Gain = MissingTrack | 'originalAudio';
+
+/** The better version as one person sees it. */
+export interface BetterForPerson {
+    /** What it adds that the person can use, in the tier's order. Empty: nothing for them. */
+    gains: Gain[]
+    /** The person's languages that the copy lacks and that no search looks for ("id"), in the person's order. */
+    notSearched: string[]
+}
+
+const GAIN_LANGUAGE: Record<MissingTrack, string> = { frenchAudio: 'fr', englishSubtitles: 'en', frenchSubtitles: 'fr' };
+
+/**
+ * What the better version at `tier` brings to the person reading `languages`, from the copy's real tracks: French audio
+ * or subtitles only for someone who reads French, English subtitles only for someone who reads English, and the original
+ * audio when that is all the standard ladder's tier adds. Null when the person's languages or the tier's needs are unknown:
+ * the panel then speaks for the household.
+ */
+export function betterFor(ladder: TierLadder, tier: number, tracks: Tracks, languages: readonly string[]): BetterForPerson | null {
+    if (!languages.length) return null;
+    const missing = missingFor(ladder, tier, tracks);
+    if (!missing) return null;
+    let gains: Gain[] = missing.filter(m => languages.includes(GAIN_LANGUAGE[m]));
+    // every checkable track is there: on the standard ladder the tier still above is the original audio
+    if (!missing.length && ladder === 'standard') gains = [ 'originalAudio' ];
+    const has = [ ...tracks.audio, ...tracks.subtitles ].map(languageCode);
+    const notSearched = languages.filter(l => !SEARCHED_LANGUAGES.includes(l) && !has.includes(l));
+    return { gains, notSearched };
 }

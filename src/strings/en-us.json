@@ -2198,6 +2198,8 @@
     "JellyboostReleasesNeedFrenchAudio": "French audio",
     "JellyboostReleasesNeedEnglishSubtitles": "English subtitles",
     "JellyboostReleasesNeedFrenchSubtitles": "French subtitles",
+    "JellyboostReleasesNeedOriginalAudio": "the original audio",
+    "JellyboostReleasesNotSearched": "Versions in {0} aren’t searched for yet.",
     "JellyboostReleasesAnd": "and",
     "JellyboostLeavingTitle": "Leaving Jellyboost soon",
     "JellyboostLeavesInDays": "Leaves in {0} days",

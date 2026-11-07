@@ -2398,6 +2398,8 @@
     "JellyboostReleasesNeedFrenchAudio": "la VF",
     "JellyboostReleasesNeedEnglishSubtitles": "des sous-titres anglais",
     "JellyboostReleasesNeedFrenchSubtitles": "des sous-titres français",
+    "JellyboostReleasesNeedOriginalAudio": "la VO",
+    "JellyboostReleasesNotSearched": "Les versions en {0} ne sont pas encore recherchées.",
     "JellyboostReleasesAnd": "et",
     "JellyboostLeavingTitle": "Bientôt retirés de Jellyboost",
     "JellyboostLeavesInDays": "Part dans {0} jours",
