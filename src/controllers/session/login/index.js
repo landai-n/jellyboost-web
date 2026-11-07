@@ -21,6 +21,7 @@ import baseAlert from '../../../components/alert';
 import { getDefaultBackgroundClass } from '../../../components/cardbuilder/cardBuilderUtils';
 
 import './login.scss';
+import { fillLoginIdentity } from '../../../apps/jellyboost/login/identity'; // JELLYBOOST: server name and version
 
 const enableFocusTransform = !browser.slow && !browser.edge;
 
@@ -271,6 +272,7 @@ export default function (view, params) {
         }
 
         const apiClient = getApiClient();
+        fillLoginIdentity(view, apiClient); // JELLYBOOST
 
         apiClient.getQuickConnect('Enabled')
             .then(enabled => {

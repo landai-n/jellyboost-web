@@ -1,5 +1,11 @@
-// JELLYBOOST: design tokens, ported from res/jellyboost.css. The dark set is the base; the light set
-// only holds what differs from it.
+// JELLYBOOST: design tokens, from the Jellyboost Design System (project/tokens.json). The dark set is the
+// base; the light set only holds what differs from it.
+
+// Window widths (bp-medium, bp-expanded, bp-large): phone below 840, landscape tablet to 1199, desktop
+// web from 1200, content capped from 1600. Layouts switch on width alone, never on the input mode.
+$bp-medium: 840px;
+$bp-expanded: 1200px;
+$bp-large: 1600px;
 
 @mixin dark {
     --jb-background: #101010;
@@ -14,20 +20,34 @@
     --jb-on-surface-variant: rgba(255, 255, 255, 0.7);
     --jb-error: #cf6679;
     --jb-on-error: #000;
-    --jb-outline: #6e6e6e;
+    --jb-outline: #3c3c3c;
     --jb-glass: rgba(255, 255, 255, 0.06);
+    --jb-glass-line: rgba(255, 255, 255, 0.09);
     --jb-glass-hover: rgba(255, 255, 255, 0.12);
-    --jb-hairline: rgba(255, 255, 255, 0.09);
-    --jb-panel-hairline: rgba(255, 255, 255, 0.06);
+    --jb-hairline: rgba(255, 255, 255, 0.07);
+    --jb-panel-hairline: rgba(255, 255, 255, 0.07);
     --jb-art-hairline: rgba(255, 255, 255, 0.07);
-    --jb-ghost-border: rgba(255, 255, 255, 0.4);
+    --jb-ghost-border: rgba(255, 255, 255, 0.12);
+    --jb-line-strong: rgba(255, 255, 255, 0.22);
+    --jb-icon-fg: rgba(255, 255, 255, 0.8);
+
+    /* Opaque page tint; glass chrome uses --jb-glass + --jb-glass-line instead. Kept for Discover. */
     --jb-chrome: rgba(16, 16, 16, 0.72);
     --jb-field: rgba(255, 255, 255, 0.04);
-    --jb-field-focus: rgba(255, 255, 255, 0.22);
-    --jb-track: rgba(255, 255, 255, 0.22);
-    --jb-hover: rgba(255, 255, 255, 0.06);
+    --jb-field-focus: var(--jb-line-strong);
+    --jb-placeholder: rgba(255, 255, 255, 0.45);
+    --jb-track: rgba(255, 255, 255, 0.14);
+    --jb-progress-track: rgba(255, 255, 255, 0.22);
+    --jb-disabled-bg: rgba(255, 255, 255, 0.07);
+    --jb-disabled-fg: rgba(255, 255, 255, 0.35);
+
+    /* Hover lays this over a control's own fill (box-shadow inset); text colour never changes. */
+    --jb-hover-overlay: rgba(255, 255, 255, 0.06);
+    --jb-hover: var(--jb-hover-overlay);
+    --jb-focus-ring: var(--jb-primary);
     --jb-fill-strong: #fff;
     --jb-on-fill-strong: #101010;
+    --jb-tooltip-bg: var(--jb-fill-strong);
     --jb-snackbar: rgba(32, 32, 32, 0.92);
     --jb-error-fg: #f0a3ae;
     --jb-error-bg: rgba(207, 102, 121, 0.1);
@@ -37,7 +57,9 @@
     --jb-blur: blur(18px);
     --jb-accent: linear-gradient(90deg, #aa5cc3 0%, #00a4dc 100%);
     --jb-brand-glow: radial-gradient(circle at 50% 8%, rgba(170, 92, 195, 0.2) 0%, rgba(0, 164, 220, 0.09) 45%, transparent 100%);
+    --jb-brand-glow-side: radial-gradient(ellipse 90% 85% at 28% 0%, rgba(170, 92, 195, 0.2) 0%, rgba(0, 164, 220, 0.09) 45%, transparent 78%);
     --jb-screen-glow: radial-gradient(circle at 22% 0, rgba(170, 92, 195, 0.17) 0%, transparent 60%);
+    --jb-halo: radial-gradient(120% 90% at 78% 18%, rgba(170, 92, 195, 0.35) 0%, rgba(0, 164, 220, 0.16) 42%, transparent 72%);
     --jb-backdrop-scrim: rgba(16, 16, 16, 0.86);
 
     /* A hero is dark in both schemes; in dark it dissolves into the page. */
@@ -48,6 +70,15 @@
     --jb-radius-card: 12px;
     --jb-radius-panel: 16px;
     --jb-radius-xl: 20px;
+
+    /* Desktop web sizes */
+    --jb-sidebar-width: 240px;
+    --jb-desktop-gutter: 40px;
+    --jb-content-max: 1600px;
+    --jb-poster-width-lg: 160px;
+    --jb-poster-height-lg: 240px;
+    --jb-thumb-width-lg: 296px;
+    --jb-thumb-height-lg: 166px;
     --jb-font: Roboto, "Noto Sans", "Segoe UI", system-ui, sans-serif;
 
     /* MUI (React pages, dashboard) */
@@ -68,7 +99,7 @@
     --dscv-surface: var(--jb-glass);
     --dscv-surface-hover: var(--jb-glass-hover);
     --dscv-surface-strong: var(--jb-glass-hover);
-    --dscv-border: 1px solid var(--jb-hairline);
+    --dscv-border: 1px solid var(--jb-glass-line);
     --dscv-pill: var(--jb-glass);
     --dscv-pill-hover: var(--jb-hover);
     --dscv-pill-hover-fg: var(--jb-on-background);
@@ -89,26 +120,30 @@
     --jb-background-rgb: 238, 241, 247;
     --jb-surface: #fff;
     --jb-surface-variant: #e3e8f2;
-    --jb-primary: #00769e;
-    --jb-primary-rgb: 0, 118, 158;
+    --jb-primary: #0089b8;
+    --jb-primary-rgb: 0, 137, 184;
     --jb-secondary: #9a4db4;
-    --jb-on-primary: #fff;
     --jb-on-background: #191b22;
-    --jb-on-surface-variant: rgba(31, 35, 48, 0.78);
+    --jb-on-surface-variant: rgba(31, 35, 48, 0.6);
     --jb-error: #b3261e;
     --jb-on-error: #fff;
-    --jb-outline: #788ab0;
-    --jb-glass: rgba(255, 255, 255, 0.55);
+    --jb-outline: #d4dae6;
+    --jb-glass: rgba(255, 255, 255, 0.62);
+    --jb-glass-line: rgba(255, 255, 255, 0.85);
     --jb-glass-hover: rgba(255, 255, 255, 0.92);
-    --jb-hairline: rgba(0, 0, 0, 0.1);
-    --jb-panel-hairline: rgba(0, 0, 0, 0.06);
-    --jb-art-hairline: rgba(0, 0, 0, 0.07);
-    --jb-ghost-border: rgba(0, 0, 0, 0.44);
+    --jb-hairline: rgba(46, 54, 92, 0.1);
+    --jb-panel-hairline: rgba(46, 54, 92, 0.1);
+    --jb-art-hairline: rgba(46, 54, 92, 0.1);
+    --jb-ghost-border: rgba(46, 54, 92, 0.16);
+    --jb-line-strong: rgba(31, 35, 48, 0.32);
+    --jb-icon-fg: rgba(31, 35, 48, 0.72);
     --jb-chrome: rgba(238, 241, 247, 0.72);
-    --jb-field: #fff;
-    --jb-field-focus: rgba(31, 35, 48, 0.32);
+    --jb-field: rgba(46, 54, 92, 0.05);
+    --jb-placeholder: rgba(31, 35, 48, 0.42);
     --jb-track: rgba(46, 54, 92, 0.12);
-    --jb-hover: rgba(46, 54, 92, 0.06);
+    --jb-disabled-bg: rgba(46, 54, 92, 0.08);
+    --jb-disabled-fg: rgba(31, 35, 48, 0.34);
+    --jb-hover-overlay: rgba(46, 54, 92, 0.06);
     --jb-fill-strong: #1b1e27;
     --jb-on-fill-strong: #fff;
     --jb-snackbar: rgba(27, 30, 39, 0.94);
@@ -119,13 +154,14 @@
     --jb-elev-pop: 0 20px 48px rgba(46, 54, 92, 0.18), 0 2px 6px rgba(46, 54, 92, 0.08);
     --jb-blur: blur(18px) saturate(1.4);
     --jb-brand-glow: radial-gradient(circle at 50% 8%, rgba(170, 92, 195, 0.16) 0%, rgba(0, 164, 220, 0.1) 45%, transparent 100%);
+    --jb-brand-glow-side: radial-gradient(ellipse 90% 85% at 28% 0%, rgba(170, 92, 195, 0.16) 0%, rgba(0, 164, 220, 0.1) 45%, transparent 78%);
     --jb-screen-glow: radial-gradient(circle at 22% 0, rgba(170, 92, 195, 0.08) 0%, transparent 60%);
 
     /* Image territory: pinned dark ink, not the page colour. */
     --jb-backdrop-scrim: rgba(12, 14, 20, 0.78);
     --jb-hero-ground: #0c0e14;
     --jb-hero-foot: #0c0e14;
-    --jf-palette-primary-mainChannel: 0 118 158;
+    --jf-palette-primary-mainChannel: 0 137 184;
     --jf-palette-secondary-mainChannel: 154 77 180;
 
     color-scheme: light;

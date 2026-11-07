@@ -1,0 +1,407 @@
+// JELLYBOOST: JellyboostNav (Jellyboost Design System: home.html, home-landscape.html, DesktopNav).
+// Only the Jellyboost themes draw it; under any other theme web keeps its own drawer and header.
+@use "../../../themes/jellyboost/tokens";
+
+$mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 142'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='4' y1='4' x2='164' y2='138'%3E%3Cstop offset='0' stop-color='%23AA5CC3'/%3E%3Cstop offset='1' stop-color='%2300A4DC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M164 4C118 18 78 52 60 98c-6 14-8 28-6 40 36-2 70-26 90-60 14-24 20-50 20-74z'/%3E%3Cg stroke='url%28%23g%29' stroke-width='12' stroke-linecap='round' fill='none'%3E%3Cpath d='M24 38h50M10 72h44M22 110h20'/%3E%3C/g%3E%3C/svg%3E");
+$pill-clearance: calc(60px + 20px + 16px + env(safe-area-inset-bottom));
+
+.jbNav-pill,
+.jbNav-capsule,
+.jbNav-sidebar,
+.jbNav-search {
+    display: none;
+}
+
+html[data-theme^="jellyboost"] {
+    .jbNav-pill a,
+    .jbNav-capsule a,
+    .jbNav-sidebar a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .jbNav-pill a,
+    .jbNav-capsule a,
+    .jbNav-sideItem,
+    .jbNav-settings {
+        transition: box-shadow 0.12s, background-color 0.12s, transform 0.08s;
+    }
+
+    @media (hover: hover) {
+        .jbNav-capsuleItem:not(.selected):hover,
+        .jbNav-sideItem:not(.selected):hover,
+        .jbNav-settings:hover {
+            box-shadow: inset 0 0 0 999px var(--jb-hover-overlay);
+        }
+    }
+
+    .jbNav-pill a:active,
+    .jbNav-capsule a:active {
+        transform: scale(0.97);
+    }
+
+    :is(.jbNav-pill, .jbNav-capsule, .jbNav-sidebar) a:focus-visible,
+    .jbNav-search:focus-within {
+        outline: 2px solid var(--jb-focus-ring);
+        outline-offset: 2px;
+    }
+
+    .jbNav-pill .material-icons,
+    .jbNav-capsule .material-icons,
+    .jbNav-sidebar .material-icons {
+        font-size: 18px;
+        width: 18px;
+        flex: none;
+    }
+
+    /* ── Phone: floating pill ───────────────────────────────────────────── */
+    @media (max-width: #{tokens.$bp-medium - 1px}) {
+        .jbNav-pill {
+            position: fixed;
+            z-index: 1000;
+            left: 20px;
+            right: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            height: 60px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px;
+            border-radius: var(--jb-radius-pill);
+            background: var(--jb-glass);
+            border: 1px solid var(--jb-glass-line);
+            backdrop-filter: var(--jb-blur);
+            box-shadow: var(--jb-elev-pop);
+        }
+
+        .jbNav-pillItem {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--jb-on-surface-variant) !important;
+            border-radius: var(--jb-radius-pill);
+        }
+
+        .jbNav-pillItem .material-icons {
+            font-size: 20px;
+            width: 20px;
+        }
+
+        .jbNav-pillItem span:last-child {
+            font-size: 10px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .jbNav-pillItem.selected {
+            flex: none;
+            flex-direction: row;
+            gap: 7px;
+            padding: 8px 16px;
+            background: var(--jb-fill-strong);
+            color: var(--jb-on-fill-strong) !important;
+        }
+
+        .jbNav-pillItem.selected span:last-child {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Content and the now-playing bar clear the pill. */
+        &.jbNav .page,
+        &.jbNav .pageWithAbsoluteTabs .pageTabContent {
+            padding-bottom: $pill-clearance !important;
+        }
+
+        &.jbNav .nowPlayingBar {
+            bottom: $pill-clearance !important;
+        }
+    }
+
+    /* ── Landscape tablet: tab capsule in the header row ────────────────── */
+    @media (min-width: tokens.$bp-medium) and (max-width: #{tokens.$bp-expanded - 1px}) {
+        .jbNav-capsule {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-inline-start: 12px;
+            padding: 4px;
+            border-radius: var(--jb-radius-pill);
+            background: var(--jb-glass);
+            border: 1px solid var(--jb-glass-line);
+            backdrop-filter: var(--jb-blur);
+        }
+
+        .jbNav-capsuleItem {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 36px;
+            padding: 0 16px;
+            border-radius: var(--jb-radius-pill);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--jb-on-surface-variant) !important;
+        }
+
+        .jbNav-capsuleItem.selected {
+            background: var(--jb-fill-strong);
+            color: var(--jb-on-fill-strong) !important;
+        }
+    }
+
+    /* ── Desktop: persistent sidebar + search in the top bar ────────────── */
+    @media (min-width: tokens.$bp-expanded) {
+        .jbNav-sidebar {
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            bottom: 0;
+            inset-inline-start: 0;
+            width: var(--jb-sidebar-width);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 20px 12px;
+            overflow-y: auto;
+            background: var(--jb-background);
+            border-inline-end: 1px solid var(--jb-hairline);
+            color: var(--jb-on-background);
+        }
+
+        .jbNav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 12px 0;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .jbNav-mark {
+            width: 30px;
+            height: 26px;
+            flex: none;
+            background: $mark center / contain no-repeat;
+        }
+
+        .jbNav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .jbNav-label {
+            padding: 0 12px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--jb-on-surface-variant);
+        }
+
+        .jbNav-sideItem {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 40px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--jb-on-surface-variant) !important;
+        }
+
+        .jbNav-name {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .jbNav-count {
+            margin-inline-start: auto;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            color: var(--jb-on-surface-variant);
+        }
+
+        .jbNav-sideItem.selected {
+            background: var(--jb-glass);
+            border-color: var(--jb-glass-line);
+            color: var(--jb-on-background) !important;
+        }
+
+        .jbNav-sideItem.selected .material-icons {
+            color: var(--jb-primary);
+        }
+
+        .jbNav-account {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--jb-hairline);
+            background: var(--jb-surface);
+        }
+
+        .jbNav-account.selected {
+            border-color: var(--jb-glass-line);
+            box-shadow: inset 0 0 0 1px var(--jb-primary);
+        }
+
+        .jbNav-avatar {
+            width: 36px;
+            height: 36px;
+            flex: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--jb-primary) center / cover no-repeat;
+            color: #101010;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .jbNav-who {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .jbNav-userName,
+        .jbNav-serverName {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .jbNav-userName {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .jbNav-serverName {
+            font-size: 11px;
+            color: var(--jb-on-surface-variant);
+        }
+
+        .jbNav-settings {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--jb-glass);
+            border: 1px solid var(--jb-glass-line);
+            color: var(--jb-icon-fg) !important;
+        }
+
+        .jbNav-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 40px;
+            width: min(440px, 100%);
+            min-width: 200px;
+            margin-inline-start: 8px;
+            padding: 0 8px 0 14px;
+            box-sizing: border-box;
+            border-radius: var(--jb-radius-pill);
+            background: var(--jb-field);
+            border: 1px solid var(--jb-glass-line);
+            backdrop-filter: var(--jb-blur);
+            color: var(--jb-on-surface-variant);
+        }
+
+        .jbNav-search input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--jb-on-background);
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .jbNav-search input::placeholder {
+            color: var(--jb-placeholder);
+        }
+
+        .jbNav-search input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .jbNav-kbd {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 6px;
+            box-sizing: border-box;
+            border-radius: 6px;
+            border: 1px solid var(--jb-outline);
+            font: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--jb-on-surface-variant);
+        }
+
+        /* The sidebar is the shell: the header row and the pages start after it. Web's own search button
+           and the header logo go, the field and the sidebar brand take their places. */
+        &.jbNav .skinHeader:not(.osdHeader) {
+            inset-inline-start: var(--jb-sidebar-width);
+        }
+
+        /* Pages, legacy and React alike, are absolutely placed against the viewport. */
+        &.jbNav .skinBody > .page {
+            inset-inline-start: var(--jb-sidebar-width) !important;
+        }
+
+        &.jbNav .skinHeader .pageTitleWithDefaultLogo {
+            display: none !important;
+        }
+
+        &.jbNav .mainDrawer {
+            display: none !important;
+        }
+    }
+
+    /* Detail is immersive on phone and tablet: no pill or capsule, only its trailing Home (the theme). */
+    &:has(.itemDetailPage:not(.hide)) :is(.jbNav-pill, .jbNav-capsule) {
+        display: none !important;
+    }
+
+    /* Web's drawer and search button show only when JellyboostNav doesn't (it has both destinations);
+       the dashboard keeps its own. */
+    &.jbNav .skinHeader .mainDrawerButton,
+    &.jbNav .skinHeader .headerSearchButton {
+        display: none !important;
+    }
+}
+
+.jbHeaderSlot {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}

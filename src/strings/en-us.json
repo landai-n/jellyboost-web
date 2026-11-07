@@ -2437,5 +2437,10 @@
     "JellyboostGrabNoEvents": "No events yet.",
     "JellyboostGrabColTime": "Time",
     "JellyboostGrabColEvent": "Event",
-    "JellyboostGrabColDetails": "Details"
+    "JellyboostGrabColDetails": "Details",
+    "JellyboostNavLabel": "Main",
+    "JellyboostWhoIsWatching": "Who is watching?",
+    "JellyboostSignInHeading": "Sign in",
+    "JellyboostOr": "Or",
+    "JellyboostUseDifferentServer": "Use a different server"
 }

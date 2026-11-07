@@ -1,57 +1,71 @@
 <div id="loginPage" data-role="page" class="page standalonePage backdropPage" data-backbutton="false" data-backdroptype="splashscreen">
-    <div class="padded-left padded-right padded-bottom-page margin-auto-y">
-        <form class="manualLoginForm margin-auto-x hide">
-            <div class="padded-left padded-right flex align-items-center justify-content-center">
-                <h1 class="sectionTitle">${HeaderPleaseSignIn}</h1>
-            </div>
-            <div class="inputContainer">
-                <input is="emby-input" type="text" id="txtManualName" required="required" label="${LabelUser}" autocomplete="username" autocapitalize="off" />
-            </div>
-
-            <div class="inputContainer">
-                <input is="emby-input" id="txtManualPassword" type="password" label="${LabelPassword}" autocomplete="current-password" />
+    <!-- JELLYBOOST: login layout (Jellyboost Design System, login.html / login-landscape.html): identity and
+         user picker beside a sign-in panel. Every id and class index.js binds is unchanged. -->
+    <div class="padded-left padded-right padded-bottom-page margin-auto-y jbLogin">
+        <div class="jbLogin-identity">
+            <div class="jbLogin-brand">
+                <span class="jbLogin-mark" aria-hidden="true"></span>
+                <h1 class="jbLogin-serverName"></h1>
+                <div class="jbLogin-version"></div>
             </div>
 
-            <label class="checkboxContainer">
-                <input is="emby-checkbox" type="checkbox" class="chkRememberLogin" checked />
-                <span>${RememberMe}</span>
-            </label>
+            <div class="visualLoginForm">
+                <h2 class="jbLogin-caption">${JellyboostWhoIsWatching}</h2>
+                <div id="divUsers" class="itemsContainer vertical-wrap centered"></div>
+            </div>
+        </div>
 
-            <button is="emby-button" type="submit" class="raised button-submit block">
-                <span>${ButtonSignIn}</span>
-            </button>
+        <div class="jbLogin-rule" aria-hidden="true"></div>
 
-            <div style="margin-top:.5em;">
+        <div class="jbLogin-panel">
+            <form class="manualLoginForm hide">
+                <h2 class="jbLogin-heading">${JellyboostSignInHeading}</h2>
+                <div class="inputContainer">
+                    <input is="emby-input" type="text" id="txtManualName" required="required" label="${LabelUser}" autocomplete="username" autocapitalize="off" />
+                </div>
+
+                <div class="inputContainer">
+                    <input is="emby-input" id="txtManualPassword" type="password" label="${LabelPassword}" autocomplete="current-password" />
+                </div>
+
+                <label class="checkboxContainer">
+                    <input is="emby-checkbox" type="checkbox" class="chkRememberLogin" checked />
+                    <span>${RememberMe}</span>
+                </label>
+
+                <button is="emby-button" type="submit" class="raised button-submit block">
+                    <span>${ButtonSignIn}</span>
+                </button>
+
                 <button is="emby-button" type="button" class="raised cancel block btnCancel">
                     <span>${ButtonCancel}</span>
                 </button>
-            </div>
-        </form>
+            </form>
 
-        <div class="visualLoginForm" style="text-align: center;">
-            <h1 style="margin-top:1em;">${HeaderPleaseSignIn}</h1>
-            <div id="divUsers" class="itemsContainer vertical-wrap centered"></div>
-        </div>
+            <div class="readOnlyContent">
+                <div class="jbLogin-or" aria-hidden="true"><span>${JellyboostOr}</span></div>
 
-        <div class="readOnlyContent" style="margin: .5em auto 1em;">
-            <button is="emby-button" type="button" class="raised cancel block btnManual">
-                <span>${ButtonManualLogin}</span>
-            </button>
+                <button is="emby-button" type="button" class="raised cancel block btnManual">
+                    <span>${ButtonManualLogin}</span>
+                </button>
 
-            <button is="emby-button" type="button" class="raised cancel block btnQuick hide">
-                <span>${ButtonUseQuickConnect}</span>
-            </button>
+                <button is="emby-button" type="button" class="raised cancel block btnQuick hide">
+                    <span>${ButtonUseQuickConnect}</span>
+                </button>
 
-            <button is="emby-button" type="button" class="raised cancel block btnForgotPassword">
-                <span>${ButtonForgotPassword}</span>
-            </button>
+                <div class="jbLogin-links">
+                    <button is="emby-button" type="button" class="button-link btnForgotPassword">
+                        <span>${ButtonForgotPassword}</span>
+                    </button>
 
-            <button is="emby-button" type="button" class="raised block btnSelectServer">
-                <span>${ButtonChangeServer}</span>
-            </button>
+                    <button is="emby-button" type="button" class="button-link btnSelectServer">
+                        <span>${JellyboostUseDifferentServer}</span>
+                    </button>
+                </div>
 
-            <div class="loginDisclaimerContainer">
-                <div class="loginDisclaimer"></div>
+                <div class="loginDisclaimerContainer">
+                    <div class="loginDisclaimer"></div>
+                </div>
             </div>
         </div>
     </div>

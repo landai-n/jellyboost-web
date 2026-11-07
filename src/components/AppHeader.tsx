@@ -1,5 +1,7 @@
 import React, { FC, useEffect } from 'react';
 
+import JellyboostNav from 'apps/jellyboost/nav/JellyboostNav'; // JELLYBOOST: primary navigation
+
 interface AppHeaderParams {
     isHidden?: boolean
 }
@@ -23,6 +25,7 @@ const AppHeader: FC<AppHeaderParams> = ({
             </div>
             <div className='skinHeader focuscontainer-x' />
             <div className='mainDrawerHandle' />
+            {!isHidden && <JellyboostNav />}{/* JELLYBOOST: pill, capsule or sidebar */}
         </div>
     );
 };

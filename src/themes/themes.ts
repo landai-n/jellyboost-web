@@ -143,7 +143,7 @@ const jellyboostLight = buildCustomColorScheme({
     palette: {
         mode: 'light',
         primary: {
-            main: '#00769e'
+            main: '#0089b8'
         },
         secondary: {
             main: '#9a4db4'
