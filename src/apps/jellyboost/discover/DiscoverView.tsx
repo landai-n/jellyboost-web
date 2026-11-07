@@ -1,15 +1,12 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import Close from '@mui/icons-material/Close';
-import Search from '@mui/icons-material/Search';
 import classNames from 'classnames';
-import React, { type ChangeEvent, type FC, Fragment, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { type FC, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Loading from 'components/loading/LoadingComponent';
 import globalize from 'lib/globalize';
 
 import {
     changeGenre,
-    changeQuery,
     changeSort,
     changeTab,
     changeType,
@@ -21,53 +18,68 @@ import {
     toSearchParams,
     type ViewState
 } from 'jellyboost/discover/catalogState';
-import { rowTitle, tmdbImage } from 'jellyboost/discover/format';
-import { useDiscoverRows, useRowPages, useSearch } from 'jellyboost/discover/hooks';
+import { tmdbImage } from 'jellyboost/discover/format';
+import { useDiscoverRows, useRowPages } from 'jellyboost/discover/hooks';
 import type { CatalogSort, DiscoverItem, MediaType, RowInfo, RowsResponse, ServiceInfo } from 'jellyboost/discover/types';
 
-import './discover.scss';
 import CatalogSection from './CatalogSection';
 import { useCondensedHeader } from './condensedHeader';
-import { FeedRow, formatWeek, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
+import { EmptyState, ErrorBanner, FeedRow, feedTitle, formatWeek, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
+import { keepInView } from './keepInView';
 import LazyMount from './LazyMount';
 import TitleDialog from './TitleDialog';
 import { rememberMediaType } from './typePreference';
 
-/** The route of the Discover page for a view (used by "see all" links and the home tiles). */
+import './page.scss';
+
+/** The route of the Discover page for a view (used by See-all links and the home tiles). */
 export const discoverHref = (state: ViewState) => `#/discover?${toSearchParams(state).toString()}`;
 
-interface ServiceTabProps {
+interface ServiceChipProps {
     id: string
     label: string
     service: ServiceInfo | null
-    active: boolean
+    selected: boolean
     onSelect: (id: string) => void
 }
 
-/** A tab of the bar: "Featured" or a streaming service with its logo. */
-const ServiceTab: FC<ServiceTabProps> = ({ id, label, service, active, onSelect }) => {
-    const logo = service ? tmdbImage(service.logoPath, 'w342') : undefined;
+/** A chip of the band: "Featured" as text, or a service by its 22px logo and its name (a logo alone is not a label). */
+const ServiceChip: FC<ServiceChipProps> = ({ id, label, service, selected, onSelect }) => {
+    const logo = service ? tmdbImage(service.logoPath, 'w300') : undefined;
     const select = useCallback(() => onSelect(id), [ id, onSelect ]);
 
     return (
-        <button type='button' role='tab' aria-selected={active} className={classNames('dscv-tab', { active, 'has-logo': !!logo })} onClick={select}>
-            {logo && <img src={logo} alt={label} loading='lazy' />}
-            <span>{label}</span>
+        <button
+            type='button'
+            role='tab'
+            aria-selected={selected}
+            className={classNames('jbd-chip jbd-svc', { selected, text: !service })}
+            onClick={select}
+        >
+            {service && (
+                <span className='jbd-svc-logo' aria-hidden='true'>
+                    {logo ? <img src={logo} alt='' loading='lazy' /> : label.charAt(0)}
+                </span>
+            )}
+            {label}
         </button>
     );
 };
 
-interface TypeButtonProps {
+interface TypeTabProps {
     value: MediaType
-    active: boolean
+    selected: boolean
     onSelect: (value: MediaType) => void
     children: string
 }
 
-const TypeButton: FC<TypeButtonProps> = ({ value, active, onSelect, children }) => {
+const TypeTab: FC<TypeTabProps> = ({ value, selected, onSelect, children }) => {
     const select = useCallback(() => onSelect(value), [ value, onSelect ]);
-
-    return <button type='button' className={active ? 'active' : undefined} aria-pressed={active} onClick={select}>{children}</button>;
+    return (
+        <button type='button' className={classNames('jbd-tab', { selected })} aria-pressed={selected} onClick={select}>
+            {children}
+        </button>
+    );
 };
 
 interface RowGridProps {
@@ -77,7 +89,7 @@ interface RowGridProps {
     onBack: () => void
 }
 
-/** The "see all" grid of one row. */
+/** A row's See-all page: Back, the row title with its note under it, then the grid. */
 const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
     const pages = useRowPages(row.id, type);
     const { fetchNextPage } = pages;
@@ -86,10 +98,10 @@ const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
         void fetchNextPage();
     }, [ fetchNextPage ]);
 
-    // Escape steps back out of a "see all" grid, unless a title dialog is open on top of it
+    // Escape steps back, unless a dialog is open on top
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !document.querySelector('.dscv-dialog')) onBack();
+            if (e.key === 'Escape' && !document.querySelector('.jbd-dialog')) onBack();
         };
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
@@ -98,138 +110,21 @@ const RowGrid: FC<RowGridProps> = ({ row, type, onOpen, onBack }) => {
     const week = pages.data?.pages[0]?.week;
 
     return (
-        <div>
-            <div className='dscv-gridhead'>
-                <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostBack')} onClick={onBack}>
+        <div className='jbd-seeall'>
+            <div className='jbd-seeall-head'>
+                <button type='button' className='jbd-icon-btn' aria-label={globalize.translate('JellyboostBack')} onClick={onBack}>
                     <ArrowBack aria-hidden='true' />
                 </button>
-                <h2 className='sectionTitle sectionTitle-cards'>{rowTitle(row, type)}</h2>
+                <div>
+                    <h1 className='jbd-seeall-title'>{feedTitle(row)}</h1>
+                    {week && <div className='jbd-seeall-note'>{globalize.translate('JellyboostWeekOf', formatWeek(week))}</div>}
+                </div>
             </div>
-            {week && <div className='dscv-message dscv-gridsub'>{globalize.translate('JellyboostWeekOf', formatWeek(week))}</div>}
             <TitleGrid
                 items={unique}
                 hasNextPage={pages.hasNextPage}
                 isFetching={pages.isFetching}
                 isError={pages.isError}
-                error={pages.error}
-                fetchNextPage={loadMore}
-                onOpen={onOpen}
-            />
-        </div>
-    );
-};
-
-/** Typing waits this long before searching, so that every letter does not cost a TMDB call. */
-const SEARCH_DELAY_MS = 350;
-
-interface SearchBoxProps {
-    query: string
-    onSearch: (query: string) => void
-    /** Phones: the field replaces the services while open; the bar only shows a button otherwise. */
-    open: boolean
-    onOpenChange: (open: boolean) => void
-}
-
-/** The search of the bar: searches as you type, Escape or the cross clears it. */
-const SearchBox: FC<SearchBoxProps> = ({ query, onSearch, open, onOpenChange }) => {
-    const [ text, setText ] = useState(query);
-    const input = useRef<HTMLInputElement>(null);
-    const wasOpen = useRef(open);
-
-    // opened from the button: type straight away
-    useEffect(() => {
-        if (open && !wasOpen.current) input.current?.focus();
-        wasOpen.current = open;
-    }, [ open ]);
-
-    // the search can be left from elsewhere (a tab, the back button)
-    useEffect(() => {
-        setText(current => (current.trim() === query ? current : query));
-    }, [ query ]);
-
-    useEffect(() => {
-        if (text.trim() === query) return;
-        const timer = setTimeout(() => onSearch(text), SEARCH_DELAY_MS);
-        return () => clearTimeout(timer);
-    }, [ text, query, onSearch ]);
-
-    const onInput = useCallback((e: ChangeEvent<HTMLInputElement>) => setText(e.target.value), []);
-    const openField = useCallback(() => onOpenChange(true), [ onOpenChange ]);
-    // an empty field gives the services their place back
-    const onBlur = useCallback(() => {
-        if (!text.trim()) onOpenChange(false);
-    }, [ text, onOpenChange ]);
-    const clear = useCallback(() => {
-        setText('');
-        onSearch('');
-        input.current?.focus();
-    }, [ onSearch ]);
-    const onKeyDown = useCallback((e: ReactKeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Escape' && text) {
-            e.stopPropagation();
-            clear();
-        } else if (e.key === 'Enter') {
-            onSearch(text);
-            input.current?.blur(); // closes the phone keyboard over the results
-        }
-    }, [ text, clear, onSearch ]);
-
-    return (
-        <>
-            <button
-                type='button'
-                className='dscv-search-toggle'
-                aria-label={globalize.translate('JellyboostSearchPlaceholder')}
-                onClick={openField}
-            >
-                <Search aria-hidden='true' />
-            </button>
-            <div className={classNames('dscv-search', { filled: !!text })} role='search'>
-                <Search className='dscv-search-icon' aria-hidden='true' />
-                <input
-                    ref={input}
-                    type='search'
-                    enterKeyHint='search'
-                    value={text}
-                    placeholder={globalize.translate('JellyboostSearchPlaceholder')}
-                    aria-label={globalize.translate('JellyboostSearchPlaceholder')}
-                    onChange={onInput}
-                    onKeyDown={onKeyDown}
-                    onFocus={openField}
-                    onBlur={onBlur}
-                />
-                {text && (
-                    <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostSearchClear')} onClick={clear}>
-                        <Close aria-hidden='true' />
-                    </button>
-                )}
-            </div>
-        </>
-    );
-};
-
-/** Search results: movies or series (the type switch), on every service or none. */
-const SearchResults: FC<{ query: string, type: MediaType, onOpen: (item: DiscoverItem) => void }> = ({ query, type, onOpen }) => {
-    const results = useSearch(query, type);
-    const { fetchNextPage } = results;
-    const loadMore = useCallback(() => {
-        void fetchNextPage();
-    }, [ fetchNextPage ]);
-
-    return (
-        <div className='verticalSection'>
-            <div className='sectionTitleContainer sectionTitleContainer-cards padded-left padded-right'>
-                <h2 className='sectionTitle sectionTitle-cards'>
-                    {globalize.translate(type === 'tv' ? 'JellyboostSearchSeries' : 'JellyboostSearchMovies', query)}
-                </h2>
-            </div>
-            <TitleGrid
-                items={results.data?.items ?? []}
-                hasNextPage={results.hasNextPage}
-                isFetching={results.isFetching}
-                isError={results.isError}
-                error={results.error}
-                emptyMessage={globalize.translate('JellyboostSearchNothing', query)}
                 fetchNextPage={loadMore}
                 onOpen={onOpen}
             />
@@ -244,19 +139,17 @@ interface BodyProps {
     onChange: (state: ViewState, mode: 'push' | 'replace') => void
 }
 
-/** Rows are loaded as they come near the screen, except the first few. */
+/** Rows load as they come within 600px of the viewport (LazyMount), except the first few. */
 const RowList: FC<{ rows: RowInfo[], eager: number, state: ViewState, onOpen: BodyProps['onOpen'] }> = ({ rows, eager, state, onOpen }) => (
     <>
         {rows.map((row, i) => {
-            const feed = (
-                <FeedRow row={row} type={state.type} seeAllUrl={discoverHref(openRow(state, row.id))} onOpen={onOpen} />
-            );
+            const feed = <FeedRow row={row} type={state.type} seeAllUrl={discoverHref(openRow(state, row.id))} onOpen={onOpen} />;
             return i < eager ? <Fragment key={row.id}>{feed}</Fragment> : <LazyMount key={row.id}>{feed}</LazyMount>;
         })}
     </>
 );
 
-/** "Featured": what is downloading, the recommendations, the Netflix Top 10, then what is new everywhere. */
+/** Featured: Downloading now, Requested, Recommended for you, then the configured rows. */
 const FeaturedBody: FC<BodyProps> = ({ state, meta, onOpen }) => {
     const rows = featuredRows(meta.rows, state.type);
 
@@ -264,9 +157,9 @@ const FeaturedBody: FC<BodyProps> = ({ state, meta, onOpen }) => {
         <>
             <LiveRow kind='downloads' type={state.type} onOpen={onOpen} />
             <LiveRow kind='requests' type={state.type} onOpen={onOpen} />
-            {meta.recommendations && <RecommendationsRow type={state.type} owned={false} onOpen={onOpen} />}
+            {meta.recommendations && <RecommendationsRow type={state.type} onOpen={onOpen} />}
             <RowList rows={rows} eager={3} state={state} onOpen={onOpen} />
-            {!rows.length && <div className='dscv-message'>{globalize.translate('JellyboostEmpty')}</div>}
+            {!rows.length && <EmptyState />}
         </>
     );
 };
@@ -292,6 +185,41 @@ const ServiceBody: FC<BodyProps & { service: ServiceInfo }> = ({ state, meta, se
     );
 };
 
+/** The top the chip band sticks to: right under the app's header, wherever that ends. */
+function useStickyTop(root: React.RefObject<HTMLElement | null>) {
+    useLayoutEffect(() => {
+        const sync = () => {
+            const header = document.querySelector('.skinHeader');
+            const bottom = header && !document.body.classList.contains('dscv-condensed') ? header.getBoundingClientRect().bottom : 0;
+            root.current?.style.setProperty('--jbd-top', `${Math.max(0, Math.round(bottom))}px`);
+        };
+        sync();
+        window.addEventListener('resize', sync, { passive: true });
+        return () => window.removeEventListener('resize', sync);
+    });
+}
+
+/** Once the band has reached its sticky top it gets a hairline under it. */
+function useStuck(band: React.RefObject<HTMLElement | null>) {
+    const [ stuck, setStuck ] = useState(false);
+
+    useEffect(() => {
+        const check = () => {
+            const el = band.current;
+            if (!el) return;
+            const top = Number.parseFloat(getComputedStyle(el).top) || 0;
+            const prev = el.previousElementSibling?.getBoundingClientRect().bottom ?? 0;
+            // stuck: the band sits at its sticky top, above where the title row would leave it
+            setStuck(el.getBoundingClientRect().top <= top + 1 && prev < top);
+        };
+        check();
+        document.addEventListener('scroll', check, { passive: true, capture: true });
+        return () => document.removeEventListener('scroll', check, { capture: true });
+    }, [ band ]);
+
+    return stuck;
+}
+
 interface DiscoverViewProps {
     state: ViewState
     /** `replace`: switching tab or media type should not pile up history entries. */
@@ -299,18 +227,20 @@ interface DiscoverViewProps {
 }
 
 /**
- * The Discover screen: a Movies | Series switch, "Featured" and one tab per streaming service, each
- * with its rows (and, for a service, its whole catalogue). Used by the `#/discover` route and by the
- * home page's Discover tab; the state comes from the URL in the first and from the tab in the second.
+ * The Discover screen (Jellyboost Design System, DiscoverBar / DiscoverNavigation): the title row with
+ * Movies | Series at its end, the service chips (the screen's one navigation row, the only one that
+ * sticks), then the rows. Discover is an app destination: no Back, and no search of its own, since
+ * the Search destination searches the library and Discover together.
  */
 const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
-    const { data: meta, isPending, isError, error } = useDiscoverRows();
+    const { data: meta, isPending, isError } = useDiscoverRows();
     const [ opened, setOpened ] = useState<DiscoverItem | null>(null);
-    const [ searchOpen, setSearchOpen ] = useState(false);
     const root = useRef<HTMLDivElement>(null);
-    const tabs = useRef<HTMLDivElement>(null);
+    const band = useRef<HTMLDivElement>(null);
     const closeDialog = useCallback(() => setOpened(null), []);
     useCondensedHeader(root);
+    useStickyTop(root);
+    const stuck = useStuck(band);
 
     const onTypeChange = useCallback((value: MediaType) => {
         if (value === state.type) return;
@@ -318,100 +248,75 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
         onChange(changeType(state, value), 'replace');
     }, [ state, onChange ]);
     const onTabChange = useCallback((value: string) => {
-        if (value === state.tab && !state.query) return;
+        if (value === state.tab) return;
         onChange(changeTab(state, value), 'replace');
     }, [ state, onChange ]);
     const onBack = useCallback(() => onChange({ ...state, rowId: undefined }, 'replace'), [ state, onChange ]);
-    // the first letters push a history entry, so that Back leaves the search; the next ones replace it
-    const onSearch = useCallback((query: string) => {
-        onChange(changeQuery(state, query), state.query ? 'replace' : 'push');
-    }, [ state, onChange ]);
 
-    // the service bar sticks right under the header, whose height depends on the tabs it holds
-    useLayoutEffect(() => {
-        const sync = () => {
-            const header = document.querySelector('.skinHeader');
-            if (header) root.current?.style.setProperty('--dscv-top', `${Math.round(header.getBoundingClientRect().bottom)}px`);
-        };
-        sync();
-        window.addEventListener('resize', sync, { passive: true });
-        return () => window.removeEventListener('resize', sync);
-    });
-
-    // keep the selected tab in view
-    useEffect(() => {
-        const bar = tabs.current;
-        const active = bar?.querySelector<HTMLElement>('.dscv-tab.active');
-        // centred, but never past its start when the bar is narrower than the tab
-        if (bar && active) bar.scrollLeft = Math.min(active.offsetLeft, active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2);
-    }, [ state.tab, meta ]);
+    useEffect(() => keepInView(band.current), [ state.tab, meta ]);
 
     if (isPending) return <Loading />;
     if (isError || !meta) {
         return (
-            <div className='dscv-root dscv-message dscv-error'>
-                {globalize.translate('JellyboostError', error instanceof Error ? error.message : String(error ?? ''))}
+            <div ref={root} className='jbd jbd-page'>
+                <ErrorBanner />
             </div>
         );
     }
 
     const { type } = state;
     const service = meta.services.find(s => String(s.providerId) === state.tab) ?? null;
-    const row = state.rowId ? meta.rows.find(r => r.id === state.rowId) : undefined;
     const bodyProps = { state, meta, onOpen: setOpened, onChange };
 
-    let body = null;
     if (state.rowId) {
-        body = row ? <RowGrid row={row} type={type} onOpen={setOpened} onBack={onBack} /> : null;
-    } else if (state.query) {
-        body = <SearchResults query={state.query} type={type} onOpen={setOpened} />;
-    } else if (service) {
-        body = <ServiceBody {...bodyProps} service={service} />;
-    } else {
-        body = <FeaturedBody {...bodyProps} />;
+        const row = meta.rows.find(r => r.id === state.rowId);
+        return (
+            <div ref={root} className='jbd jbd-page'>
+                {row ? <RowGrid row={row} type={type} onOpen={setOpened} onBack={onBack} /> : <EmptyState />}
+                {opened && <TitleDialog item={opened} canRequest={meta.canRequest} onClose={closeDialog} />}
+            </div>
+        );
     }
 
-    // a search spans every service: no tab is selected
-    let activeTab: string | null = service ? state.tab : FEATURED;
-    if (state.query) activeTab = null;
+    const tab = service ? state.tab : FEATURED;
 
     return (
-        <div ref={root} className='jellyboost-discover dscv-root dscv-page'>
-            {!state.rowId && (
-                <div className={classNames('dscv-bar', { searching: searchOpen || !!state.query })}>
-                    <div className='dscv-seg dscv-typeswitch' role='group'>
-                        <TypeButton value='movie' active={type === 'movie'} onSelect={onTypeChange}>
-                            {globalize.translate('JellyboostMovies')}
-                        </TypeButton>
-                        <TypeButton value='tv' active={type === 'tv'} onSelect={onTypeChange}>
-                            {globalize.translate('JellyboostSeries')}
-                        </TypeButton>
-                    </div>
-                    {/* scrollX: a swipe on the bar scrolls it instead of switching the home page's tab */}
-                    <div ref={tabs} className='dscv-tabs scrollX' role='tablist'>
-                        <ServiceTab
-                            id={FEATURED}
-                            label={globalize.translate('JellyboostFeatured')}
-                            service={null}
-                            active={activeTab === FEATURED}
-                            onSelect={onTabChange}
-                        />
-                        {meta.services.map(s => (
-                            <ServiceTab
-                                key={s.providerId}
-                                id={String(s.providerId)}
-                                label={s.name}
-                                service={s}
-                                active={activeTab === String(s.providerId)}
-                                onSelect={onTabChange}
-                            />
-                        ))}
-                    </div>
-                    <SearchBox query={state.query ?? ''} onSearch={onSearch} open={searchOpen || !!state.query} onOpenChange={setSearchOpen} />
+        <div ref={root} className='jbd jbd-page'>
+            <div className='jbd-screen-head'>
+                <h1 className='jbd-screen-title'>{globalize.translate('JellyboostDiscover')}</h1>
+                <div className='jbd-tabs' role='group'>
+                    <TypeTab value='movie' selected={type === 'movie'} onSelect={onTypeChange}>
+                        {globalize.translate('JellyboostMovies')}
+                    </TypeTab>
+                    <TypeTab value='tv' selected={type === 'tv'} onSelect={onTypeChange}>
+                        {globalize.translate('JellyboostSeries')}
+                    </TypeTab>
                 </div>
-            )}
+            </div>
 
-            {body}
+            <div ref={band} className={classNames('jbd-chip-band', { stuck })} role='tablist'>
+                <ServiceChip
+                    id={FEATURED}
+                    label={globalize.translate('JellyboostFeatured')}
+                    service={null}
+                    selected={tab === FEATURED}
+                    onSelect={onTabChange}
+                />
+                {meta.services.map(s => (
+                    <ServiceChip
+                        key={s.providerId}
+                        id={String(s.providerId)}
+                        label={s.name}
+                        service={s}
+                        selected={tab === String(s.providerId)}
+                        onSelect={onTabChange}
+                    />
+                ))}
+            </div>
+
+            <div className='jbd-content'>
+                {service ? <ServiceBody {...bodyProps} service={service} /> : <FeaturedBody {...bodyProps} />}
+            </div>
 
             {opened && <TitleDialog item={opened} canRequest={meta.canRequest} onClose={closeDialog} />}
         </div>

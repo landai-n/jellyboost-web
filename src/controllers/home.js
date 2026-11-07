@@ -4,8 +4,16 @@ import '../elements/emby-tabs/emby-tabs';
 import '../elements/emby-button/emby-button';
 import '../elements/emby-scroller/emby-scroller';
 import LibraryMenu from '../scripts/libraryMenu';
+import { appRouter } from '../components/router/appRouter'; // JELLYBOOST
 
 class HomeView extends TabbedView {
+    // JELLYBOOST: Discover was the third home tab; it is its own destination now, and old links to it go there
+    constructor(view, params) {
+        const toDiscover = params.tab === '2';
+        super(view, toDiscover ? { ...params, tab: '0' } : params);
+        if (toDiscover) setTimeout(() => appRouter.show('/discover'));
+    }
+
     setTitle() {
         LibraryMenu.setTitle(null);
     }
@@ -29,9 +37,6 @@ class HomeView extends TabbedView {
             name: globalize.translate('Home')
         }, {
             name: globalize.translate('Favorites')
-        }, {
-            // JELLYBOOST: Discover tab (index 2, see getTabController)
-            name: globalize.translate('JellyboostDiscover')
         }];
     }
 
@@ -52,11 +57,7 @@ class HomeView extends TabbedView {
         }
 
         const instance = this;
-        // JELLYBOOST: the Discover tab (index 2) is a Jellyboost controller
-        const loadController = index === 2 ?
-            import('apps/jellyboost/discover/DiscoverTab') :
-            import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`);
-        return loadController.then(({ default: ControllerFactory }) => {
+        return import(/* webpackChunkName: "[request]" */ `../controllers/${depends}`).then(({ default: ControllerFactory }) => {
             let controller = instance.tabControllers[index];
 
             if (!controller) {

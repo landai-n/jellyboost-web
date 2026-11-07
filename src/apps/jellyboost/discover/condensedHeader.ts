@@ -2,8 +2,8 @@ import { type RefObject, useEffect } from 'react';
 
 /** On `body` while the header is out of the way. */
 export const CONDENSED_CLASS = 'dscv-condensed';
-/** Phones only: wider screens have room for the header and the bar together. */
-const PHONE_QUERY = '(max-width: 40em)';
+/** Phones only (below bp-medium): wider screens have room for the header and the chip band together. */
+const PHONE_QUERY = '(max-width: 839px)';
 /** Near the top, the header always shows. */
 const TOP_ZONE = 60;
 /** Scrolled less than this since the last decision: a jitter, not a direction. */

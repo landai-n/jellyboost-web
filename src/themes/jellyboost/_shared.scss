@@ -2012,8 +2012,8 @@ body:has(.standalonePage:not(.hide)) .skinHeader .mainDrawerButton {
 
 /* ── Search ─────────────────────────────────────────────────────────────── */
 
-/* Search is a top-level destination: the nav is its context, so it draws no Back (navigation chrome, rule 01). */
-html.jbNav body:has(#searchPage:not(.hide)) .skinHeader .headerBackButton {
+/* Search and Discover are top-level destinations: the nav is their context, so they draw no Back (navigation chrome, rule 01). */
+html.jbNav body:has(#searchPage:not(.hide), #jellyboostDiscoverPage:not(.hide)) .skinHeader .headerBackButton {
     display: none !important;
 }
 

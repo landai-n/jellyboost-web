@@ -18,7 +18,7 @@ const HIDDEN_PATHS = [
     '/video', '/login', '/selectserver', '/addserver', '/forgotpassword', '/forgotpasswordpin', '/wizard', '/connectlogin'
 ];
 
-type Destination = 'home' | 'libraries' | 'search' | 'settings' | undefined;
+type Destination = 'home' | 'libraries' | 'discover' | 'search' | 'settings' | undefined;
 
 /** The library a route belongs to, from its `topParentId` (or `parentId`) query parameter. */
 const libraryOf = (search: string) => (
@@ -26,8 +26,8 @@ const libraryOf = (search: string) => (
 );
 
 function currentDestination(pathname: string, libraryId: string | undefined, libraries: NavLibrary[]): Destination {
-    // Discover is one of Home's tabs; its full page belongs to Home too.
-    if (pathname === '/' || pathname.startsWith('/home') || pathname.startsWith('/discover')) return 'home';
+    if (pathname === '/' || pathname.startsWith('/home')) return 'home';
+    if (pathname.startsWith('/discover')) return 'discover';
     if (pathname.startsWith('/search')) return 'search';
     if (pathname.startsWith('/mypreferences') || pathname.startsWith('/userprofile')) return 'settings';
     if (libraryId && libraries.some(l => l.id === libraryId)) return 'libraries';
@@ -117,6 +117,8 @@ const JellyboostNav: FC = () => {
     const primary = [
         { id: 'home', href: '#/home', icon: 'home', label: globalize.translate('Home') },
         { id: 'libraries', href: '#', icon: 'video_library', label: globalize.translate('HeaderLibraries'), onClick: openLibraries },
+        // Discover takes the slot Downloads holds on Android: the web has no offline storage
+        { id: 'discover', href: '#/discover', icon: 'explore', label: globalize.translate('JellyboostDiscover') },
         { id: 'search', href: '#/search', icon: 'search', label: globalize.translate('Search') }
     ];
 

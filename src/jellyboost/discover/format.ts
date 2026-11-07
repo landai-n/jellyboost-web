@@ -101,3 +101,20 @@ export function rowTitle(row: RowInfo, type: MediaType | null = null): string {
     if (only === 'tv') return `${base} · ${globalize.translate('JellyboostSeries')}`;
     return base;
 }
+
+/** The head of a download panel: "Downloading · 42%", the status and the floored percent. */
+export function downloadHead(entry: DownloadEntry): string {
+    return `${downloadStatusLabel(entry.status)} · ${formatPercent(Math.floor(entry.progress * 100) / 100, uiLocale())}`;
+}
+
+/** The details under it: "1.2 GB of 2.8 GB · 12 min left, around 14:04". */
+export function downloadDetails(entry: DownloadEntry): string {
+    const parts: string[] = [];
+    if (entry.size > 0) parts.push(globalize.translate('JellyboostDlOf', formatBytes(entry.size - entry.sizeLeft), formatBytes(entry.size)));
+    const eta = formatEta(entry.eta);
+    if (eta) parts.push(eta);
+    return parts.join(' · ');
+}
+
+/** Paused and queued downloads are waiting: their bar and ring are drawn muted. */
+export const isWaitingDownload = (status: string) => status === 'paused' || status === 'queued' || status === 'delay';

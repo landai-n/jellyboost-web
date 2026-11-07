@@ -9,6 +9,7 @@ import SearchSuggestions from 'apps/stable/features/search/components/SearchSugg
 import Page from 'components/Page';
 import useSearchParam from 'hooks/useSearchParam';
 import globalize from 'lib/globalize';
+import SearchDiscoverRow from 'apps/jellyboost/discover/SearchDiscoverRow'; // JELLYBOOST
 
 const COLLECTION_TYPE_PARAM = 'collectionType';
 const PARENT_ID_PARAM = 'parentId';
@@ -39,6 +40,8 @@ const Search: FC = () => {
                     query={debouncedQuery}
                 />
             )}
+            {/* JELLYBOOST: Discover titles that match, under the library's */}
+            {debouncedQuery && !parentIdQuery && <SearchDiscoverRow query={debouncedQuery} />}
         </Page>
     );
 };

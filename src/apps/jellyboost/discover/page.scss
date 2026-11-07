@@ -1,0 +1,1263 @@
+// JELLYBOOST: the Discover destination and its title dialog (Jellyboost Design System: DiscoverNavigation,
+// DiscoverBar, DiscoverCard, DiscoverSection, CatalogSection, TitleDialog, RequestPanel, DownloadPanel,
+// DesktopDiscover; screens discover.html and discover-landscape.html). Scoped under `.jbd` and the
+// dialog's own root. Colours are the theme's --jb-* tokens, with neutral values under other themes.
+@use "../../../themes/jellyboost/tokens";
+
+/* stylelint-disable no-descending-specificity -- the rules are grouped by component, not by specificity */
+$background: var(--jb-background, #101010);
+$surface: var(--jb-surface, #202020);
+$surface-variant: var(--jb-surface-variant, #292929);
+$on-background: var(--jb-on-background, #fff);
+$muted: var(--jb-on-surface-variant, rgba(255, 255, 255, 0.7));
+$primary: var(--jb-primary, #00a4dc);
+$glass: var(--jb-glass, rgba(255, 255, 255, 0.06));
+$glass-line: var(--jb-glass-line, rgba(255, 255, 255, 0.09));
+$blur: var(--jb-blur, blur(18px));
+$hairline: var(--jb-hairline, rgba(255, 255, 255, 0.07));
+$ghost-line: var(--jb-ghost-border, rgba(255, 255, 255, 0.12));
+$outline: var(--jb-outline, #3c3c3c);
+$fill-strong: var(--jb-fill-strong, #fff);
+$on-fill-strong: var(--jb-on-fill-strong, #101010);
+$icon-fg: var(--jb-icon-fg, rgba(255, 255, 255, 0.8));
+$track: var(--jb-track, rgba(255, 255, 255, 0.14));
+$disabled-bg: var(--jb-disabled-bg, rgba(255, 255, 255, 0.07));
+$disabled-fg: var(--jb-disabled-fg, rgba(255, 255, 255, 0.35));
+$error: var(--jb-error, #cf6679);
+$error-bg: var(--jb-error-bg, rgba(207, 102, 121, 0.1));
+$error-line: var(--jb-error-line, rgba(207, 102, 121, 0.28));
+$error-fg: var(--jb-error-fg, #f0a3ae);
+$elev-card: var(--jb-elev-card, 0 8px 24px rgba(0, 0, 0, 0.45));
+$elev-pop: var(--jb-elev-pop, 0 16px 44px rgba(0, 0, 0, 0.55));
+$hover: var(--jb-hover-overlay, rgba(255, 255, 255, 0.06));
+$focus: var(--jb-focus-ring, var(--jb-primary, #00a4dc));
+$gutter: var(--jb-gutter, 16px);
+$radius-md: 12px;
+$radius-lg: 16px;
+$placeholder-art: linear-gradient(160deg, #262a33, #14161b);
+$desktop: tokens.$bp-expanded;
+
+// ---- shared parts: buttons, chips, tabs, states (also inside the dialog)
+@mixin hover-layer {
+    @media (hover: hover) {
+        &:hover:not(.selected, :disabled) {
+            box-shadow: inset 0 0 0 999px $hover;
+        }
+    }
+}
+
+@mixin focus-ring($offset: 2px) {
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $focus;
+        outline-offset: $offset;
+    }
+}
+
+@mixin parts {
+    button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+    }
+
+    .jbd-icon-btn {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        background: $glass;
+        border: 1px solid $glass-line;
+        border-radius: 50%;
+        backdrop-filter: $blur;
+
+        @include hover-layer;
+        @include focus-ring;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $icon-fg;
+        }
+    }
+
+    .jbd-btn {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 44px;
+        padding: 0 22px;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: 999px;
+        transition: box-shadow 0.12s, opacity 0.12s, transform 0.08s;
+
+        @include focus-ring;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+    }
+
+    .jbd-btn-primary {
+        color: $on-fill-strong;
+        background: $fill-strong;
+
+        @media (hover: hover) {
+            &:hover:not(:disabled) {
+                opacity: 0.88;
+            }
+        }
+    }
+
+    .jbd-btn-ghost {
+        color: $on-background;
+        background: $glass;
+        border: 1px solid $ghost-line;
+
+        @include hover-layer;
+    }
+
+    .jbd-btn-sm {
+        height: 36px;
+        padding: 0 16px;
+        font-size: 13px;
+    }
+
+    .jbd-btn.disabled,
+    .jbd-btn:disabled {
+        color: $disabled-fg;
+        cursor: default;
+        background: $disabled-bg;
+        border-color: transparent;
+    }
+
+    .jbd-chip {
+        flex: none;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        color: $muted;
+        white-space: nowrap;
+        background: $glass;
+        border: 1px solid $glass-line;
+        border-radius: 999px;
+        transition: box-shadow 0.12s, transform 0.08s;
+
+        @include hover-layer;
+        @include focus-ring;
+
+        &.selected {
+            color: $on-fill-strong;
+            background: $fill-strong;
+            border-color: $fill-strong;
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+
+    .jbd-tabs {
+        display: flex;
+        flex: none;
+        gap: 2px;
+        align-items: center;
+        padding: 4px;
+        background: $glass;
+        border: 1px solid $glass-line;
+        border-radius: 999px;
+        backdrop-filter: $blur;
+    }
+
+    .jbd-tab {
+        height: 36px;
+        padding: 0 16px;
+        font-size: 14px;
+        font-weight: 500;
+        color: $muted;
+        border-radius: 999px;
+
+        @include hover-layer;
+        @include focus-ring;
+
+        &.selected {
+            color: $on-fill-strong;
+            background: $fill-strong;
+        }
+    }
+
+    .jbd-hint {
+        font-size: 12px;
+        line-height: 17px;
+        color: $muted;
+    }
+
+    .jbd-banner {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        max-width: 640px;
+        padding: 14px 16px;
+        font-size: 13px;
+        line-height: 19px;
+        color: $error-fg;
+        background: $error-bg;
+        border: 1px solid $error-line;
+        border-radius: $radius-md;
+
+        svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+        }
+    }
+
+    .jbd-empty {
+        padding: 32px 16px;
+        font-size: 14px;
+        color: $muted;
+        text-align: center;
+        border: 1px dashed $outline;
+        border-radius: $radius-md;
+    }
+
+    .jbd-spinner {
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
+        border: 3px solid $track;
+        border-top-color: $primary;
+        border-radius: 50%;
+        animation: jbd-spin 1s linear infinite;
+    }
+
+    // the poster artwork: image territory, so its badges keep their dark-theme values in both themes
+    .jbd-art {
+        position: relative;
+        overflow: hidden;
+        background: $placeholder-art;
+        border-radius: $radius-md;
+        box-shadow: $elev-card;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &::after {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            content: "";
+            border: 1px solid $hairline;
+            border-radius: inherit;
+        }
+    }
+
+    .jbd-art-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .jbd-art-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.7);
+    }
+}
+
+@keyframes jbd-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// ---- the page
+.jbd-routepage.libraryPage {
+    // the page starts right under the app's header; the screen head brings its own space
+    padding-top: var(--jbd-top, 64px) !important;
+}
+
+// the screen title is the page's own (it carries Movies | Series): the header does not repeat it
+body:has(#jellyboostDiscoverPage:not(.hide)) .skinHeader .pageTitle:not(.pageTitleWithLogo, .pageTitleWithDefaultLogo) {
+    display: none;
+}
+
+.jbd {
+    @include parts;
+
+    padding-bottom: 32px;
+    color: $on-background;
+
+    .jbd-screen-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        min-height: 44px;
+        padding: 12px $gutter 4px;
+    }
+
+    .jbd-screen-title {
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 36px;
+        text-overflow: ellipsis;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+    }
+
+    .jbd-screen-head .jbd-tabs {
+        margin-inline-start: auto;
+    }
+
+    // the service chips: the screen's one navigation row, the only one that sticks
+    .jbd-chip-band {
+        position: sticky;
+        top: var(--jbd-top, 0);
+        z-index: 4;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px $gutter 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: $background;
+        transition: top 200ms linear;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &.stuck {
+            border-bottom: 1px solid $hairline;
+        }
+    }
+
+    .jbd-svc {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        padding: 5px 14px 5px 6px;
+
+        &.text {
+            padding: 7px 14px;
+        }
+    }
+
+    .jbd-svc-logo {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        overflow: hidden;
+        font-size: 10px;
+        font-weight: 800;
+        color: #fff;
+        background: #141414;
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .jbd-content {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding-top: 12px;
+    }
+
+    // ---- sections and rows
+    .jbd-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .jbd-section-head {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 0 $gutter;
+    }
+
+    .jbd-section-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }
+
+    .jbd-section-note {
+        margin-inline-start: 8px;
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0;
+        color: $muted;
+    }
+
+    .jbd-see-all {
+        flex: none;
+        font-size: 12px;
+        font-weight: 500;
+        color: $muted;
+        text-decoration: none;
+
+        @include focus-ring;
+
+        @media (hover: hover) {
+            &:hover {
+                color: $on-background;
+            }
+        }
+    }
+
+    .jbd-row-wrap {
+        position: relative;
+    }
+
+    .jbd-row {
+        display: flex;
+        gap: 16px;
+        padding: 0 $gutter 4px;
+        overflow-x: auto;
+        scroll-padding-inline: $gutter;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    // edge arrows: pointers only, while the row is hovered, hidden at their end of the row
+    .jbd-row-arrow {
+        position: absolute;
+        top: calc(var(--jbd-art-h) / 2 - 18px);
+        z-index: 3;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: $surface;
+        border: 1px solid $glass-line;
+        border-radius: 50%;
+        box-shadow: $elev-pop;
+
+        @include hover-layer;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &.prev {
+            inset-inline-start: calc(#{$gutter} - 18px);
+        }
+
+        &.next {
+            inset-inline-end: calc(#{$gutter} - 18px);
+        }
+    }
+
+    @media (hover: hover) {
+        .jbd-row-wrap:hover .jbd-row-arrow {
+            display: flex;
+        }
+    }
+
+    // ---- the poster card
+    --jbd-card-w: 128px;
+    --jbd-art-h: 192px;
+
+    .jbd-card {
+        position: relative;
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 10px;
+        width: var(--jbd-card-w);
+        min-width: 0;
+
+        .jbd-art {
+            height: var(--jbd-art-h);
+        }
+    }
+
+    .jbd-card-hit {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 0;
+        border-radius: $radius-md;
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    .jbd-card:has(.jbd-card-hit:focus-visible) .jbd-art {
+        outline: 2px solid $focus;
+        outline-offset: 3px;
+    }
+
+    .jbd-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 3px 8px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 0.06em;
+        background: rgba(16, 16, 16, 0.6);
+        border-radius: 6px;
+        backdrop-filter: blur(8px);
+    }
+
+    .jbd-status {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 50%;
+
+        svg {
+            width: 13px;
+            height: 13px;
+            color: #fff;
+        }
+
+        &.available {
+            background: #00a4dc;
+
+            svg {
+                color: #000;
+            }
+        }
+
+        &.partial svg {
+            color: #00a4dc;
+        }
+
+        &.failed {
+            background: #cf6679;
+
+            svg {
+                color: #101010;
+            }
+        }
+    }
+
+    .jbd-ring {
+        width: 16px;
+        height: 16px;
+        background: conic-gradient(#00a4dc 0 var(--pct, 0%), rgba(255, 255, 255, 0.22) var(--pct, 0%) 100%);
+        border-radius: 50%;
+        mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    }
+
+    .jbd-status.paused .jbd-ring {
+        background: conic-gradient(rgba(255, 255, 255, 0.7) 0 var(--pct, 0%), rgba(255, 255, 255, 0.22) var(--pct, 0%) 100%);
+    }
+
+    // hover darkens the art; titles in the library also show the play disc
+    .jbd-art-play {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        background: rgba(0, 0, 0, 0.32);
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+
+    .jbd-play-disc {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        pointer-events: auto;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+
+        svg {
+            width: 22px;
+            height: 22px;
+            color: #101010;
+        }
+    }
+
+    .jbd-card-meta {
+        display: flex;
+        gap: 6px;
+        align-items: flex-start;
+
+        > div:first-child {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    .jbd-ttl {
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 18px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .jbd-sub {
+        margin-top: 2px;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 16px;
+        color: $muted;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .jbd-card-more {
+        position: relative;
+        z-index: 2;
+        display: none;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin: -4px -4px 0 0;
+        padding: 0;
+        border-radius: 50%;
+        opacity: 0;
+
+        @include hover-layer;
+        @include focus-ring;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $icon-fg;
+        }
+
+        &:focus-visible {
+            opacity: 1;
+        }
+    }
+
+    @media (hover: hover) {
+        .jbd-card-more {
+            display: flex;
+        }
+
+        .jbd-card:hover .jbd-art-play,
+        .jbd-card:hover .jbd-card-more,
+        .jbd-card:focus-within .jbd-card-more {
+            opacity: 1;
+        }
+    }
+
+    // ---- grids: the library grid, on every route
+    .jbd-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(var(--jbd-card-w), 1fr));
+        gap: 20px 16px;
+        padding: 0 $gutter;
+
+        .jbd-card {
+            width: auto;
+        }
+
+        .jbd-card .jbd-art {
+            height: auto;
+            aspect-ratio: 2 / 3;
+        }
+    }
+
+    .jbd-sentinel {
+        display: flex;
+        justify-content: center;
+        min-height: 1px;
+        padding: 16px 0;
+    }
+
+    > .jbd-banner,
+    .jbd-content > .jbd-empty,
+    .jbd-section > .jbd-banner,
+    .jbd-section > .jbd-empty,
+    .jbd-seeall > .jbd-banner,
+    .jbd-seeall > .jbd-empty {
+        margin: 0 $gutter;
+    }
+
+    // ---- Full catalogue: genre chips with Sort at the row's end
+    .jbd-filters {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 0 $gutter;
+    }
+
+    .jbd-chip-scroll {
+        position: relative;
+        display: flex;
+        flex: 1;
+        gap: 8px;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .jbd-sort {
+        flex: none;
+        padding: 0 10px 0 16px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .jbd-catalog .jbd-grid {
+        margin-top: 4px;
+    }
+
+    // ---- See all: a pushed page
+    .jbd-seeall {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-top: 12px;
+    }
+
+    .jbd-seeall-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0 $gutter;
+    }
+
+    .jbd-seeall-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 30px;
+        letter-spacing: -0.02em;
+    }
+
+    .jbd-seeall-note {
+        font-size: 12px;
+        color: $muted;
+    }
+
+    // ---- desktop: poster-lg cards, larger titles, rows 32px apart
+    @media (min-width: $desktop) {
+        --jbd-card-w: var(--jb-poster-width-lg, 160px);
+        --jbd-art-h: var(--jb-poster-height-lg, 240px);
+
+        max-width: var(--jb-content-max, 1600px);
+
+        .jbd-screen-head {
+            padding-top: 8px;
+        }
+
+        .jbd-screen-title {
+            font-size: 32px;
+            line-height: 40px;
+        }
+
+        .jbd-chip-band {
+            padding-top: 16px;
+        }
+
+        .jbd-content {
+            gap: 32px;
+        }
+
+        .jbd-section-title {
+            font-size: 20px;
+        }
+
+        .jbd-grid {
+            gap: 28px 24px;
+        }
+
+        .jbd-seeall-title {
+            font-size: 32px;
+            line-height: 40px;
+        }
+    }
+}
+
+// phones scrolling down Discover: the header slides away and the chip band takes the top edge (condensedHeader.ts)
+body.dscv-condensed .skinHeader {
+    transform: translateY(-100%);
+}
+
+body:has(.jbd-chip-band) .skinHeader {
+    transition: transform 200ms linear;
+}
+
+// ---- menus: the card's overflow menu and Sort (MUI menus whose paper carries .jbd-menu)
+.MuiPaper-root.jbd-menu {
+    box-sizing: border-box;
+    min-width: 228px;
+    padding: 0;
+    color: $on-background;
+    background: $surface;
+    background-image: none;
+    border: 1px solid $hairline;
+    border-radius: $radius-md;
+    box-shadow: $elev-pop;
+
+    .MuiList-root {
+        padding: 6px;
+    }
+
+    .jbd-menu-item {
+        gap: 12px;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 14px;
+        border-radius: 8px;
+
+        svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: $icon-fg;
+        }
+
+        &:hover,
+        &.Mui-focusVisible {
+            background: none;
+            box-shadow: inset 0 0 0 999px $hover;
+        }
+
+        &.Mui-selected {
+            background: none;
+        }
+    }
+
+    .jbd-menu-check {
+        margin-inline-start: auto;
+        color: $primary;
+    }
+}
+
+// ---- the title dialog (a MUI Dialog whose root and paper carry these classes)
+.jbd-dialog-root {
+    z-index: 1100;
+
+    .MuiBackdrop-root {
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .MuiDialog-container {
+        padding: 16px;
+    }
+
+    .MuiPaper-root.jbd-dialog {
+        @include parts;
+
+        position: relative;
+        box-sizing: border-box;
+        width: min(835px, 100%);
+        max-width: none;
+        max-height: calc(100vh - 32px);
+        margin: 0;
+        overflow-y: auto;
+        color: $on-background;
+        background: $surface;
+        background-image: none;
+        border: 1px solid $hairline;
+        border-radius: $radius-lg;
+        box-shadow: $elev-pop;
+    }
+
+    .jbd-dialog-hero {
+        position: relative;
+        height: 220px;
+        background: $placeholder-art center top / cover;
+
+        &::after {
+            position: absolute;
+            inset: 0;
+            content: "";
+            background: linear-gradient(180deg, transparent 30%, #{$surface} 100%);
+        }
+    }
+
+    .jbd-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 2;
+    }
+
+    .jbd-dialog-main {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        gap: 24px;
+        padding: 0 24px 24px;
+        margin-top: -128px;
+    }
+
+    .jbd-dialog-poster {
+        flex: none;
+        width: 128px;
+        height: 192px;
+    }
+
+    .jbd-dialog-info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        padding-top: 76px;
+    }
+
+    .jbd-dialog-title {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 36px;
+        letter-spacing: -0.02em;
+    }
+
+    .jbd-meta {
+        font-size: 13px;
+        line-height: 19px;
+        color: $muted;
+    }
+
+    .jbd-state {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 500;
+
+        svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: $primary;
+        }
+    }
+
+    .jbd-pill {
+        padding: 2px 8px;
+        font-size: 11px;
+        color: $muted;
+        letter-spacing: 0.04em;
+        border: 1px solid $outline;
+        border-radius: 6px;
+    }
+
+    .jbd-eyebrow {
+        margin-bottom: 8px;
+        font-size: 11px;
+        color: $muted;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+    }
+
+    .jbd-checklist {
+        overflow: hidden;
+        border: 1px solid $hairline;
+        border-radius: $radius-md;
+    }
+
+    .jbd-check-row {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        box-sizing: border-box;
+        min-height: 48px;
+        padding: 0 14px;
+        font-size: 14px;
+        cursor: pointer;
+
+        & + & {
+            border-top: 1px solid $hairline;
+        }
+
+        input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .jbd-hint {
+            margin-inline-start: auto;
+            text-align: end;
+        }
+
+        &.disabled {
+            color: $disabled-fg;
+            cursor: default;
+        }
+
+        @media (hover: hover) {
+            &:not(.disabled):hover {
+                box-shadow: inset 0 0 0 999px $hover;
+            }
+        }
+    }
+
+    .jbd-check-box {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 20px;
+        height: 20px;
+        border: 2px solid $outline;
+        border-radius: 6px;
+
+        svg {
+            width: 16px;
+            height: 16px;
+            color: var(--jb-on-primary, #000);
+            opacity: 0;
+        }
+    }
+
+    .jbd-check-row input:checked + .jbd-check-box {
+        background: $primary;
+        border-color: $primary;
+
+        svg {
+            opacity: 1;
+        }
+    }
+
+    .jbd-check-row input:disabled + .jbd-check-box {
+        background: $disabled-bg;
+        border-color: transparent;
+    }
+
+    .jbd-check-row input:focus-visible + .jbd-check-box {
+        outline: 2px solid $focus;
+        outline-offset: 2px;
+    }
+
+    .jbd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .jbd-tagline {
+        margin: 0;
+        font-size: 14px;
+        font-style: italic;
+        color: $muted;
+    }
+
+    .jbd-prose {
+        max-width: 68ch;
+        margin: 0;
+        font-size: 14px;
+        line-height: 21px;
+        color: $muted;
+    }
+
+    // request and download panels
+    .jbd-info-box {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-sizing: border-box;
+        max-width: 506px;
+        padding: 14px 16px;
+        background: $surface-variant;
+        border: 1px solid $hairline;
+        border-radius: $radius-md;
+    }
+
+    .jbd-info-head {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+
+        svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: $icon-fg;
+        }
+
+        &.failed,
+        &.failed svg {
+            color: $error-fg;
+        }
+    }
+
+    .jbd-bar {
+        height: 4px;
+        overflow: hidden;
+        background: $track;
+        border-radius: 2px;
+
+        span {
+            display: block;
+            height: 100%;
+            background: $primary;
+            border-radius: 2px;
+            transition: width 0.6s;
+        }
+
+        &.paused span {
+            background: $muted;
+        }
+
+        &.failed span {
+            background: $error;
+        }
+    }
+
+    .jbd-release {
+        word-break: break-all;
+    }
+
+    .jbd-dl-entry {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 8px;
+        border-top: 1px solid $hairline;
+    }
+
+    .jbd-dl-entry-name {
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .jbd-snackbar {
+        position: sticky;
+        bottom: 16px;
+        z-index: 3;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: max-content;
+        max-width: calc(100% - 32px);
+        padding: 14px 18px;
+        margin: 0 auto 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #fff;
+        background: var(--jb-snackbar, rgba(32, 32, 32, 0.92));
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 999px;
+        box-shadow: $elev-pop;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: #00a4dc;
+        }
+    }
+
+    // phones: a full-screen sheet, the poster above the info, full-width buttons
+    .MuiPaper-root.jbd-dialog.sheet {
+        width: 100%;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+
+        .jbd-close {
+            top: calc(12px + env(safe-area-inset-top));
+        }
+
+        .jbd-dialog-main {
+            flex-direction: column;
+            gap: 16px;
+            padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+        }
+
+        .jbd-dialog-info {
+            padding-top: 0;
+        }
+
+        .jbd-actions .jbd-btn {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .jbd-bar span {
+            transition: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jbd :is(.jbd-chip, .jbd-btn, .jbd-art-play, .jbd-chip-band),
+    .jbd-dialog-root .jbd-btn {
+        transition: none;
+    }
+
+    .jbd-spinner {
+        animation-duration: 3s;
+    }
+}
