@@ -27,6 +27,7 @@ import type { CatalogSort, DiscoverItem, MediaType, RowInfo, RowsResponse, Servi
 
 import './discover.scss';
 import CatalogSection from './CatalogSection';
+import { useCondensedHeader } from './condensedHeader';
 import { FeedRow, formatWeek, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
 import LazyMount from './LazyMount';
 import TitleDialog from './TitleDialog';
@@ -49,8 +50,8 @@ const ServiceTab: FC<ServiceTabProps> = ({ id, label, service, active, onSelect 
     const select = useCallback(() => onSelect(id), [ id, onSelect ]);
 
     return (
-        <button type='button' role='tab' aria-selected={active} className={classNames('dscv-tab', { active })} onClick={select}>
-            {logo && <img src={logo} alt='' loading='lazy' />}
+        <button type='button' role='tab' aria-selected={active} className={classNames('dscv-tab', { active, 'has-logo': !!logo })} onClick={select}>
+            {logo && <img src={logo} alt={label} loading='lazy' />}
             <span>{label}</span>
         </button>
     );
@@ -124,12 +125,22 @@ const SEARCH_DELAY_MS = 350;
 interface SearchBoxProps {
     query: string
     onSearch: (query: string) => void
+    /** Phones: the field replaces the services while open; the bar only shows a button otherwise. */
+    open: boolean
+    onOpenChange: (open: boolean) => void
 }
 
-/** The search field of the bar: searches as you type, Escape or the cross clears it. */
-const SearchBox: FC<SearchBoxProps> = ({ query, onSearch }) => {
+/** The search of the bar: searches as you type, Escape or the cross clears it. */
+const SearchBox: FC<SearchBoxProps> = ({ query, onSearch, open, onOpenChange }) => {
     const [ text, setText ] = useState(query);
     const input = useRef<HTMLInputElement>(null);
+    const wasOpen = useRef(open);
+
+    // opened from the button: type straight away
+    useEffect(() => {
+        if (open && !wasOpen.current) input.current?.focus();
+        wasOpen.current = open;
+    }, [ open ]);
 
     // the search can be left from elsewhere (a tab, the back button)
     useEffect(() => {
@@ -143,6 +154,11 @@ const SearchBox: FC<SearchBoxProps> = ({ query, onSearch }) => {
     }, [ text, query, onSearch ]);
 
     const onInput = useCallback((e: ChangeEvent<HTMLInputElement>) => setText(e.target.value), []);
+    const openField = useCallback(() => onOpenChange(true), [ onOpenChange ]);
+    // an empty field gives the services their place back
+    const onBlur = useCallback(() => {
+        if (!text.trim()) onOpenChange(false);
+    }, [ text, onOpenChange ]);
     const clear = useCallback(() => {
         setText('');
         onSearch('');
@@ -159,24 +175,36 @@ const SearchBox: FC<SearchBoxProps> = ({ query, onSearch }) => {
     }, [ text, clear, onSearch ]);
 
     return (
-        <div className={classNames('dscv-search', { filled: !!text })} role='search'>
-            <Search className='dscv-search-icon' aria-hidden='true' />
-            <input
-                ref={input}
-                type='search'
-                enterKeyHint='search'
-                value={text}
-                placeholder={globalize.translate('JellyboostSearchPlaceholder')}
+        <>
+            <button
+                type='button'
+                className='dscv-search-toggle'
                 aria-label={globalize.translate('JellyboostSearchPlaceholder')}
-                onChange={onInput}
-                onKeyDown={onKeyDown}
-            />
-            {text && (
-                <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostSearchClear')} onClick={clear}>
-                    <Close aria-hidden='true' />
-                </button>
-            )}
-        </div>
+                onClick={openField}
+            >
+                <Search aria-hidden='true' />
+            </button>
+            <div className={classNames('dscv-search', { filled: !!text })} role='search'>
+                <Search className='dscv-search-icon' aria-hidden='true' />
+                <input
+                    ref={input}
+                    type='search'
+                    enterKeyHint='search'
+                    value={text}
+                    placeholder={globalize.translate('JellyboostSearchPlaceholder')}
+                    aria-label={globalize.translate('JellyboostSearchPlaceholder')}
+                    onChange={onInput}
+                    onKeyDown={onKeyDown}
+                    onFocus={openField}
+                    onBlur={onBlur}
+                />
+                {text && (
+                    <button type='button' className='dscv-iconbtn' aria-label={globalize.translate('JellyboostSearchClear')} onClick={clear}>
+                        <Close aria-hidden='true' />
+                    </button>
+                )}
+            </div>
+        </>
     );
 };
 
@@ -278,9 +306,11 @@ interface DiscoverViewProps {
 const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
     const { data: meta, isPending, isError, error } = useDiscoverRows();
     const [ opened, setOpened ] = useState<DiscoverItem | null>(null);
+    const [ searchOpen, setSearchOpen ] = useState(false);
     const root = useRef<HTMLDivElement>(null);
     const tabs = useRef<HTMLDivElement>(null);
     const closeDialog = useCallback(() => setOpened(null), []);
+    useCondensedHeader(root);
 
     const onTypeChange = useCallback((value: MediaType) => {
         if (value === state.type) return;
@@ -312,7 +342,8 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
     useEffect(() => {
         const bar = tabs.current;
         const active = bar?.querySelector<HTMLElement>('.dscv-tab.active');
-        if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+        // centred, but never past its start when the bar is narrower than the tab
+        if (bar && active) bar.scrollLeft = Math.min(active.offsetLeft, active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2);
     }, [ state.tab, meta ]);
 
     if (isPending) return <Loading />;
@@ -347,7 +378,7 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
     return (
         <div ref={root} className='jellyboost-discover dscv-root dscv-page'>
             {!state.rowId && (
-                <div className='dscv-bar'>
+                <div className={classNames('dscv-bar', { searching: searchOpen || !!state.query })}>
                     <div className='dscv-seg dscv-typeswitch' role='group'>
                         <TypeButton value='movie' active={type === 'movie'} onSelect={onTypeChange}>
                             {globalize.translate('JellyboostMovies')}
@@ -376,7 +407,7 @@ const DiscoverView: FC<DiscoverViewProps> = ({ state, onChange }) => {
                             />
                         ))}
                     </div>
-                    <SearchBox query={state.query ?? ''} onSearch={onSearch} />
+                    <SearchBox query={state.query ?? ''} onSearch={onSearch} open={searchOpen || !!state.query} onOpenChange={setSearchOpen} />
                 </div>
             )}
 

@@ -233,6 +233,7 @@ $radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
     .dscv-bar {
         position: sticky;
         top: var(--dscv-top, 3.5em);
+        transition: top 200ms linear;
         z-index: 10;
         display: flex;
         gap: 0.6em;
@@ -252,6 +253,7 @@ $radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
         // Jellyboost floats its header tabs on glass: the bar does the same
         .dscv-seg,
         .dscv-search,
+        .dscv-search-toggle,
         .dscv-tab:not(.active) {
             background: var(--jb-chrome, #{$pill});
             box-shadow: inset 0 0 0 1px var(--jb-hairline, transparent);
@@ -312,16 +314,63 @@ $radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
         }
     }
 
-    @media (max-width: 40em) {
-        // phones: the search gets a line of its own under the switch and the services
-        .dscv-bar {
-            flex-wrap: wrap;
-        }
+    .dscv-search-toggle {
+        display: none;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 2.4em;
+        height: 2.4em;
+        padding: 0;
+        color: inherit;
+        cursor: pointer;
+        background: $pill;
+        border: 0;
+        border-radius: 50%;
+    }
 
-        .dscv-bar .dscv-search,
-        .dscv-bar .dscv-search:focus-within,
-        .dscv-bar .dscv-search.filled {
-            flex: 1 1 100%;
+    @media (max-width: 40em) {
+        // phones: one line. Movies | Series, the services by their logo (the selected one named) and
+        // a search button; the search field takes the place of the services while it is open
+        .dscv-bar {
+            gap: 0.4em;
+            justify-content: flex-start;
+            padding: 0.2em 1em 0.6em;
+
+            .dscv-seg button {
+                padding: 0.35em 0.7em;
+            }
+
+            .dscv-tabs {
+                flex: 1 1 auto;
+            }
+
+            .dscv-tab.has-logo:not(.active) {
+                padding: 0.35em 0.4em;
+
+                img {
+                    margin-left: 0;
+                }
+
+                span {
+                    display: none;
+                }
+            }
+
+            .dscv-search-toggle {
+                display: flex;
+            }
+
+            &:not(.searching) .dscv-search,
+            &.searching .dscv-tabs,
+            &.searching .dscv-search-toggle {
+                display: none;
+            }
+
+            &.searching .dscv-search {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
         }
     }
 
@@ -807,4 +856,20 @@ $radius-lg: var(--dscv-radius-lg, var(--jb-radius-xl, 0.6em));
 // inside the home page's Discover tab, which has room reserved for its own tab strip
 .pageTabContent .dscv-root.dscv-page {
     margin-top: -9px;
+}
+
+// phones scrolling down Discover: the header slides away and the bar takes the top edge (condensedHeader.ts)
+body.dscv-condensed {
+    .skinHeader {
+        transform: translateY(-100%);
+    }
+
+    .dscv-root .dscv-bar {
+        top: env(safe-area-inset-top, 0);
+    }
+}
+
+// it slides back too
+body:has(.dscv-root .dscv-bar) .skinHeader {
+    transition: transform 200ms linear;
 }
