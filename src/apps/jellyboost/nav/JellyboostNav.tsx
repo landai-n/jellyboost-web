@@ -146,10 +146,7 @@ const JellyboostNav: FC = () => {
 
             {/* Desktop: the persistent sidebar */}
             <nav className='jbNav-sidebar' aria-label={globalize.translate('JellyboostNavLabel')}>
-                <a className='jbNav-brand' href='#/home'>
-                    <span className='jbNav-mark' aria-hidden='true' />
-                    <span>Jellyboost</span>
-                </a>
+                <a className='jbNav-brand' href='#/home' aria-label='Jellyboost' />
                 <div className='jbNav-group'>
                     {primary.filter(d => d.id !== 'libraries').map(d => (
                         <a
