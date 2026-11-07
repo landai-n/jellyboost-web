@@ -2141,14 +2141,21 @@ html.jbNav body:has(#searchPage:not(.hide), #jellyboostDiscoverPage:not(.hide)) 
         width: calc(var(--jb-poster-width-lg) + 16px) !important;
     }
 
-    /* Library grids: repeat(auto-fill, minmax(poster-width-lg, 1fr)), 24px columns and 28px rows. */
-    .libraryPage .itemsContainer.vertical-wrap:has(> .portraitCard, > .squareCard) {
+    /* Library grids: repeat(auto-fill, minmax(poster-width-lg, 1fr)), 24px columns and 28px rows. Wrapped
+       lists of overflow cards (a series' seasons on its detail page) are grids too: their cards' own
+       widths are percentages of a scroller, and in a wrapping list they collapsed to their content. */
+    .libraryPage .itemsContainer.vertical-wrap:has(> .portraitCard, > .squareCard, > .overflowPortraitCard, > .overflowSquareCard) {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(var(--jb-poster-width-lg), 1fr));
         gap: 28px 24px;
     }
 
-    .libraryPage .itemsContainer.vertical-wrap:has(> .backdropCard) {
+    /* Those lists sit in a narrower column than a library: the cards keep the poster-lg size, not 1fr. */
+    .libraryPage .itemsContainer.vertical-wrap:has(> .overflowPortraitCard, > .overflowSquareCard) {
+        grid-template-columns: repeat(auto-fill, var(--jb-poster-width-lg));
+    }
+
+    .libraryPage .itemsContainer.vertical-wrap:has(> .backdropCard, > .overflowBackdropCard) {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(var(--jb-thumb-width-lg), 1fr));
         gap: 28px 24px;
