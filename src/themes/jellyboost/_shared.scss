@@ -6,6 +6,43 @@
 
 /* ── Ground & type ──────────────────────────────────────────────────────── */
 
+/* One content gutter (screen-padding): 16px on phones, 24px on tablets, desktop-gutter from 1200px. Page
+   content and a screen's tab chips both sit on it. Detail keeps web's own inset: its lockup clears the
+   poster with it. */
+html {
+    --jb-gutter: 16px;
+}
+
+@media (min-width: tokens.$bp-medium) {
+    html {
+        --jb-gutter: 24px;
+    }
+}
+
+@media (min-width: tokens.$bp-expanded) {
+    html {
+        --jb-gutter: var(--jb-desktop-gutter);
+    }
+}
+
+.page:not(.itemDetailPage) .padded-left {
+    padding-inline-start: var(--jb-gutter) !important;
+}
+
+.page:not(.itemDetailPage) .padded-right {
+    padding-inline-end: var(--jb-gutter) !important;
+}
+
+/* Rows start on the gutter too: the first card lines up with its section title, and cards keep the
+   design's 16px gap as their trailing margin. */
+.page:not(.itemDetailPage) .emby-scroller {
+    padding-inline: var(--jb-gutter) !important;
+}
+
+.page:not(.itemDetailPage) .emby-scroller .scrollSlider > .card .cardBox {
+    margin-inline: 0 16px !important;
+}
+
 html,
 .backgroundContainer,
 .mainDrawer,
@@ -155,11 +192,51 @@ body:has(.itemDetailPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
     gap: 8px;
 }
 
+/* Trailing actions in the app's order (AppActionCluster): Cast, SyncPlay, then overflow. */
+.skinHeader .headerCastButton {
+    order: 1;
+}
+
+.skinHeader .headerSyncButton {
+    order: 2;
+}
+
+.skinHeader .headerAudioPlayerButton {
+    order: 3;
+}
+
+.skinHeader .headerUserButton {
+    order: 4;
+}
+
+/* Phone Home draws no bar behind its row: the mark and the action circles float over the page. */
+@media (max-width: #{tokens.$bp-medium - 1px}) {
+    body:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
+        background: none;
+    }
+}
+
+/* With a chip row under the bar, the scrim covers both rows: content scrolling up fades out behind the
+   chips instead of running into them. */
+.skinHeader:not(.osdHeader):has(.headerTabs:not(.hide) .emby-tab-button) {
+    padding-bottom: 20px;
+    background: linear-gradient(180deg, rgba(var(--jb-background-rgb), 0.8) 0%, rgba(var(--jb-background-rgb), 0.55) 60%, rgba(var(--jb-background-rgb), 0) 100%) !important;
+    pointer-events: none;
+}
+
+.skinHeader:not(.osdHeader):has(.headerTabs:not(.hide) .emby-tab-button) > * {
+    pointer-events: auto;
+}
+
+.skinHeader:not(.osdHeader):has(.headerTabs:not(.hide) .emby-tab-button) .headerTop {
+    background: none;
+}
+
 .skinHeader .headerTabs {
     margin-top: 4px !important;
 }
 
-/* web pads tabbed pages for its own two-row header; ours is 64px plus the capsule row. */
+/* web pads tabbed pages for its own two-row header; ours is 64px plus the chip row. */
 .page.pageWithAbsoluteTabs,
 .page.withTabs {
     padding-top: calc(64px + 52px) !important;
@@ -264,32 +341,34 @@ body:has(.itemDetailPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
     border-bottom: 0;
 }
 
-/* m-tabs: glass capsule, 36px pill tabs, the selected one on fill-strong. */
+/* A screen's own tabs (Home | Favourites | Discover, Movies | Suggestions | Genres…) are a centred row of
+   m-chip glass chips, the selected one on fill-strong; the one tab capsule is the navigation's. */
 .headerTabs .emby-tabs-slider,
 .sectionTabs .emby-tabs-slider {
     display: flex !important;
     align-items: center;
     width: fit-content;
     margin-inline: auto;
-    background: var(--jb-glass);
-    backdrop-filter: var(--jb-blur);
-    border: 1px solid var(--jb-glass-line);
-    border-radius: var(--jb-radius-pill);
-    padding: 4px;
-    gap: 2px;
+    padding: 0 var(--jb-gutter);
+    gap: 8px;
+    background: none;
+    border: 0;
 }
 
 .emby-tab-button {
     display: inline-flex !important;
     align-items: center;
+    flex: none;
     height: 36px;
     box-sizing: border-box;
-    border: 0 !important;
+    border: 1px solid var(--jb-glass-line) !important;
+    background: var(--jb-glass);
+    backdrop-filter: var(--jb-blur);
     color: var(--jb-on-surface-variant) !important;
     border-radius: var(--jb-radius-pill) !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
     font-weight: 500 !important;
-    padding: 0 16px !important;
+    padding: 0 14px !important;
     margin: 0 !important;
     transition: background-color 0.12s, box-shadow 0.12s;
 }
@@ -308,6 +387,7 @@ body:has(.itemDetailPage:not(.hide)) .skinHeader:not(.osdHeader) .headerTop {
 .emby-tab-button-active,
 .emby-tab-button-active:hover {
     background: var(--jb-fill-strong) !important;
+    border-color: var(--jb-fill-strong) !important;
     color: var(--jb-on-fill-strong) !important;
 }
 
@@ -1832,33 +1912,24 @@ body:has(.standalonePage:not(.hide)) .skinHeader .mainDrawerButton {
     }
 }
 
-/* The Jellyboost mark (logo/ic_launcher_foreground.svg, tight viewBox) and gradient wordmark in
-   place of Jellyfin's banner. Only the default logo: a server's own branding logo still wins. */
+/* The Jellyboost fin mark alone (34px, as GlassTopNav draws it) in place of Jellyfin's banner; the
+   wordmark is the desktop sidebar's. Only the default logo: a server's own branding logo still wins. */
 .pageTitleWithDefaultLogo {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 142'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='4' y1='4' x2='164' y2='138'%3E%3Cstop offset='0' stop-color='%23AA5CC3'/%3E%3Cstop offset='1' stop-color='%2300A4DC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M164 4C118 18 78 52 60 98c-6 14-8 28-6 40 36-2 70-26 90-60 14-24 20-50 20-74z'/%3E%3Cg stroke='url%28%23g%29' stroke-width='12' stroke-linecap='round' fill='none'%3E%3Cpath d='M24 38h50M10 72h44M22 110h20'/%3E%3C/g%3E%3C/svg%3E") !important;
-    background-size: auto 1.55em !important;
-    background-position: left center !important;
+    background-size: contain !important;
+    background-position: center !important;
     background-repeat: no-repeat !important;
-    width: auto !important;
-    height: 1.9em;
-    display: inline-flex !important;
-    align-items: center;
-    padding-inline-start: 2.05em;
+    width: 34px !important;
+    height: 29px;
+    flex: none;
+    display: inline-block !important;
+    margin: 0 !important;
+    padding: 0 !important;
     filter: none !important;
 }
 
 [dir="rtl"] .pageTitleWithDefaultLogo {
     background-position: right center !important;
-}
-
-.pageTitleWithDefaultLogo::after {
-    content: "Jellyboost";
-    font-size: 1.15em;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    background: var(--jb-accent);
-    background-clip: text;
-    color: transparent;
 }
 
 /* Home tab gets the screen glow from the top-left corner. */
@@ -1941,17 +2012,12 @@ body:has(.standalonePage:not(.hide)) .skinHeader .mainDrawerButton {
 
 /* ── Search ─────────────────────────────────────────────────────────────── */
 
-/* One field and no title: the nav already says where you are, and the field's placeholder says the rest.
-   The field is the top bar's m-search pill at page scale, its glyph inside the well. */
-body:has(#searchPage:not(.hide)) .skinHeader .pageTitle {
-    display: none;
-}
-
 /* Search is a top-level destination: the nav is its context, so it draws no Back (navigation chrome, rule 01). */
 html.jbNav body:has(#searchPage:not(.hide)) .skinHeader .headerBackButton {
     display: none !important;
 }
 
+/* One field, under the screen title like any other screen: an m-search pill, its glyph inside the well. */
 #searchPage .searchFieldsInner {
     position: relative;
     max-width: 640px;
@@ -1989,20 +2055,56 @@ html.jbNav body:has(#searchPage:not(.hide)) .skinHeader .headerBackButton {
     }
 }
 
+/* Suggestions before a query: a section under the field, its titles as glass chips (m-chip) rather
+   than web's centred column of links. */
+#searchPage .searchSuggestions {
+    text-align: start !important;
+}
+
+#searchPage .searchSuggestions .sectionTitle {
+    margin: 0 0 12px;
+}
+
+#searchPage .searchSuggestionsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 960px;
+}
+
+#searchPage .searchSuggestionsList a {
+    display: inline-flex !important;
+    align-items: center;
+    height: 36px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 14px !important;
+    border-radius: var(--jb-radius-pill);
+    background: var(--jb-glass);
+    border: 1px solid var(--jb-glass-line);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--jb-on-background) !important;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: box-shadow 0.12s, transform 0.08s;
+}
+
+@media (hover: hover) {
+    #searchPage .searchSuggestionsList a:hover {
+        box-shadow: inset 0 0 0 999px var(--jb-hover-overlay);
+    }
+}
+
+#searchPage .searchSuggestionsList a:active {
+    transform: scale(0.97);
+}
+
 /* ── Desktop web (>= bp-expanded) ────────────────────────────────────────── */
 
 /* Jellyboost Design System, desktop.md: a 40px gutter, content capped at content-max, cards a size up,
    library grids that fill the row, 20px section titles and 14px running text capped at 68ch. */
 @media (min-width: tokens.$bp-expanded) {
-    /* Detail keeps web's own inset: its lockup clears the poster with it. */
-    .page:not(.itemDetailPage) .padded-left {
-        padding-inline-start: var(--jb-desktop-gutter) !important;
-    }
-
-    .page:not(.itemDetailPage) .padded-right {
-        padding-inline-end: var(--jb-desktop-gutter) !important;
-    }
-
     .mainAnimatedPages > .page > :is(.padded-left, .verticalSection, .homeSectionsContainer, .sections),
     .homeSectionsContainer,
     .libraryPage .itemsContainer.vertical-wrap {
@@ -2019,10 +2121,6 @@ html.jbNav body:has(#searchPage:not(.hide)) .skinHeader .headerBackButton {
 
     .overflowSquareCard {
         width: calc(var(--jb-poster-width-lg) + 16px) !important;
-    }
-
-    .scrollSlider > .card .cardBox {
-        margin: 8px;
     }
 
     /* Library grids: repeat(auto-fill, minmax(poster-width-lg, 1fr)), 24px columns and 28px rows. */

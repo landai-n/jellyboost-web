@@ -7,8 +7,7 @@ $pill-clearance: calc(60px + 20px + 16px + env(safe-area-inset-bottom));
 
 .jbNav-pill,
 .jbNav-capsule,
-.jbNav-sidebar,
-.jbNav-search {
+.jbNav-sidebar {
     display: none;
 }
 
@@ -40,8 +39,7 @@ html[data-theme^="jellyboost"] {
         transform: scale(0.97);
     }
 
-    :is(.jbNav-pill, .jbNav-capsule, .jbNav-sidebar) a:focus-visible,
-    .jbNav-search:focus-within {
+    :is(.jbNav-pill, .jbNav-capsule, .jbNav-sidebar) a:focus-visible {
         outline: 2px solid var(--jb-focus-ring);
         outline-offset: 2px;
     }
@@ -62,11 +60,18 @@ html[data-theme^="jellyboost"] {
             left: 20px;
             right: 20px;
             bottom: calc(20px + env(safe-area-inset-bottom));
+
+            /* Phone-sized on a wide phone window: it stays a pill, centred, instead of a bar. */
+            max-width: 480px;
+            margin-inline: auto;
             height: 60px;
             box-sizing: border-box;
             display: flex;
             align-items: center;
-            justify-content: space-around;
+
+            /* Items take their own width and share the rest as equal gaps, so the spacing stays even
+               whichever item is the wide selected one. */
+            justify-content: space-evenly;
             padding: 0 8px;
             border-radius: var(--jb-radius-pill);
             background: var(--jb-glass);
@@ -76,8 +81,10 @@ html[data-theme^="jellyboost"] {
         }
 
         .jbNav-pillItem {
-            flex: 1;
-            min-width: 0;
+            flex: 0 1 auto;
+            min-width: 64px;
+            box-sizing: border-box;
+            padding: 6px 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -101,7 +108,6 @@ html[data-theme^="jellyboost"] {
         }
 
         .jbNav-pillItem.selected {
-            flex: none;
             flex-direction: row;
             gap: 7px;
             padding: 8px 16px;
@@ -314,45 +320,8 @@ html[data-theme^="jellyboost"] {
             color: var(--jb-icon-fg) !important;
         }
 
-        .jbNav-search {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            height: 40px;
-            width: min(440px, 100%);
-            min-width: 200px;
-            margin-inline-start: 8px;
-            padding: 0 8px 0 14px;
-            box-sizing: border-box;
-            border-radius: var(--jb-radius-pill);
-            background: var(--jb-field);
-            border: 1px solid var(--jb-glass-line);
-            backdrop-filter: var(--jb-blur);
-            color: var(--jb-on-surface-variant);
-        }
-
-        .jbNav-search input {
-            flex: 1;
-            min-width: 0;
-            height: 100%;
-            padding: 0;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            color: var(--jb-on-background);
-            font: inherit;
-            font-size: 14px;
-        }
-
-        .jbNav-search input::placeholder {
-            color: var(--jb-placeholder);
-        }
-
-        .jbNav-search input::-webkit-search-cancel-button {
-            display: none;
-        }
-
         .jbNav-kbd {
+            flex: none;
             display: inline-flex;
             align-items: center;
             height: 22px;
@@ -367,8 +336,8 @@ html[data-theme^="jellyboost"] {
             color: var(--jb-on-surface-variant);
         }
 
-        /* The sidebar is the shell: the header row and the pages start after it. Web's own search button
-           and the header logo go, the field and the sidebar brand take their places. */
+        /* The sidebar is the shell: the header row and the pages start after it. The header keeps Back,
+           the title and the screen actions; the logo and the account button are the sidebar's. */
         &.jbNav .skinHeader:not(.osdHeader) {
             inset-inline-start: var(--jb-sidebar-width);
         }
@@ -378,13 +347,33 @@ html[data-theme^="jellyboost"] {
             inset-inline-start: var(--jb-sidebar-width) !important;
         }
 
-        &.jbNav .skinHeader .pageTitleWithDefaultLogo {
+        &.jbNav .skinHeader .pageTitleWithDefaultLogo,
+        &.jbNav .skinHeader .headerUserButton {
             display: none !important;
         }
 
         &.jbNav .mainDrawer {
             display: none !important;
         }
+    }
+
+    /* The account button is the action cluster's overflow (⋮): same menu, no avatar beside Cast and SyncPlay.
+       On desktop the sidebar's account card replaces it. */
+    &.jbNav .skinHeader .headerUserButton {
+        background: var(--jb-glass) !important;
+        color: var(--jb-icon-fg);
+    }
+
+    &.jbNav .skinHeader .headerUserButton > * {
+        display: none !important;
+    }
+
+    &.jbNav .skinHeader .headerUserButton::before {
+        content: "\e5d4";
+        font-family: "Material Icons";
+        font-size: 18px;
+        line-height: 1;
+        -webkit-font-smoothing: antialiased;
     }
 
     /* Detail is immersive on phone and tablet: no pill or capsule, only its trailing Home (the theme). */

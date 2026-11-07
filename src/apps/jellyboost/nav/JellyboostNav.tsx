@@ -1,4 +1,4 @@
-import React, { type FC, type FormEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { type FC, type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 
@@ -18,7 +18,7 @@ const HIDDEN_PATHS = [
     '/video', '/login', '/selectserver', '/addserver', '/forgotpassword', '/forgotpasswordpin', '/wizard', '/connectlogin'
 ];
 
-type Destination = 'home' | 'libraries' | 'search' | 'discover' | 'settings' | undefined;
+type Destination = 'home' | 'libraries' | 'search' | 'settings' | undefined;
 
 /** The library a route belongs to, from its `topParentId` (or `parentId`) query parameter. */
 const libraryOf = (search: string) => (
@@ -26,9 +26,9 @@ const libraryOf = (search: string) => (
 );
 
 function currentDestination(pathname: string, libraryId: string | undefined, libraries: NavLibrary[]): Destination {
-    if (pathname === '/' || pathname.startsWith('/home')) return 'home';
+    // Discover is one of Home's tabs; its full page belongs to Home too.
+    if (pathname === '/' || pathname.startsWith('/home') || pathname.startsWith('/discover')) return 'home';
     if (pathname.startsWith('/search')) return 'search';
-    if (pathname.startsWith('/discover')) return 'discover';
     if (pathname.startsWith('/mypreferences') || pathname.startsWith('/userprofile')) return 'settings';
     if (libraryId && libraries.some(l => l.id === libraryId)) return 'libraries';
     return undefined;
@@ -38,9 +38,17 @@ const Icon: FC<{ name: string }> = ({ name }) => (
     <span className={`material-icons ${name}`} aria-hidden='true' />
 );
 
-/** The slot JellyboostNav renders into inside web's header row, once libraryMenu has built it. */
+/**
+ * The element JellyboostNav renders its header part into. The component owns it, so React never works
+ * on nodes of web's header; it is (re)attached to web's header row whenever libraryMenu builds or
+ * rebuilds that row.
+ */
 function useHeaderSlot() {
-    const [ slot, setSlot ] = useState<HTMLElement | null>(null);
+    const [ slot ] = useState(() => {
+        const el = document.createElement('div');
+        el.className = 'jbHeaderSlot';
+        return el;
+    });
 
     useEffect(() => {
         const header = document.querySelector('.skinHeader');
@@ -48,24 +56,17 @@ function useHeaderSlot() {
 
         const attach = () => {
             const left = header.querySelector('.headerLeft');
-            if (!left) return false;
-            let el = left.querySelector<HTMLElement>(':scope > .jbHeaderSlot');
-            if (!el) {
-                el = document.createElement('div');
-                el.className = 'jbHeaderSlot';
-                left.appendChild(el);
-            }
-            setSlot(el);
-            return true;
+            if (left && !left.contains(slot)) left.appendChild(slot);
         };
 
-        if (attach()) return;
-        const observer = new MutationObserver(() => {
-            if (attach()) observer.disconnect();
-        });
+        attach();
+        const observer = new MutationObserver(attach);
         observer.observe(header, { childList: true, subtree: true });
-        return () => observer.disconnect();
-    }, []);
+        return () => {
+            observer.disconnect();
+            slot.remove();
+        };
+    }, [ slot ]);
 
     return slot;
 }
@@ -73,7 +74,8 @@ function useHeaderSlot() {
 /**
  * The app's primary destinations, in the layout the window width calls for (Jellyboost Design System,
  * navigation chrome): a floating pill at the bottom on phones, a tab capsule in the header row on
- * landscape tablets, and from 1200px the persistent sidebar with the search field in the top bar.
+ * landscape tablets, and from 1200px the persistent sidebar. Each destination has one control: the
+ * header keeps only Back, the title and screen actions (nav.scss), and Search keeps the one search field.
  * One element tree; nav.scss picks which part shows. Mounted once, from AppHeader.
  */
 const JellyboostNav: FC = () => {
@@ -82,12 +84,11 @@ const JellyboostNav: FC = () => {
     const libraries = useLibraries();
     const { data: systemInfo } = useSystemInfo();
     const slot = useHeaderSlot();
-    const searchInput = useRef<HTMLInputElement>(null);
-    useSearchShortcut(searchInput);
 
     const isHidden = !user || HIDDEN_PATHS.some(p => pathname.startsWith(p));
     const libraryId = libraryOf(search);
     const current = currentDestination(pathname, libraryId, libraries);
+    useSearchShortcut(current === 'search');
 
     useEffect(() => {
         document.documentElement.classList.toggle('jbNav', !isHidden);
@@ -105,12 +106,6 @@ const JellyboostNav: FC = () => {
         }).catch(() => { /* dismissed */ });
     }, [ libraries, libraryId ]);
 
-    const onSearch = useCallback((e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const query = searchInput.current?.value.trim() ?? '';
-        void appRouter.show(query ? `/search?query=${encodeURIComponent(query)}` : '/search');
-    }, []);
-
     const avatarUrl = useMemo(() => (
         user?.Id && user.PrimaryImageTag && apiClient ?
             apiClient.getUserImageUrl(user.Id, { type: 'Primary', tag: user.PrimaryImageTag, height: 72 }) :
@@ -122,8 +117,7 @@ const JellyboostNav: FC = () => {
     const primary = [
         { id: 'home', href: '#/home', icon: 'home', label: globalize.translate('Home') },
         { id: 'libraries', href: '#', icon: 'video_library', label: globalize.translate('HeaderLibraries'), onClick: openLibraries },
-        { id: 'search', href: '#/search', icon: 'search', label: globalize.translate('Search') },
-        { id: 'discover', href: '#/discover', icon: 'explore', label: globalize.translate('JellyboostDiscover') }
+        { id: 'search', href: '#/search', icon: 'search', label: globalize.translate('Search') }
     ];
 
     const tabs = (variant: 'pill' | 'capsule') => primary.map(d => (
@@ -140,6 +134,7 @@ const JellyboostNav: FC = () => {
     ));
 
     const kbd = isApplePlatform() ? '⌘ K' : 'Ctrl K';
+    const keyShortcuts = isApplePlatform() ? 'Meta+K /' : 'Control+K /';
     const serverName = systemInfo?.ServerName;
 
     return (
@@ -162,9 +157,11 @@ const JellyboostNav: FC = () => {
                             href={d.href}
                             className={`jbNav-sideItem${current === d.id ? ' selected' : ''}`}
                             aria-current={current === d.id ? 'page' : undefined}
+                            aria-keyshortcuts={d.id === 'search' ? keyShortcuts : undefined}
                         >
                             <Icon name={d.icon} />
-                            <span>{d.label}</span>
+                            <span className='jbNav-name'>{d.label}</span>
+                            {d.id === 'search' && <kbd className='jbNav-kbd'>{kbd}</kbd>}
                         </a>
                     ))}
                 </div>
@@ -210,26 +207,11 @@ const JellyboostNav: FC = () => {
                 </div>
             </nav>
 
-            {slot && createPortal(
-                <>
-                    {/* Landscape tablet: the tab capsule in the header row */}
-                    <nav className='jbNav-capsule' aria-label={globalize.translate('JellyboostNavLabel')}>
-                        {tabs('capsule')}
-                    </nav>
-
-                    {/* Desktop: the search field leads the top bar, except on Search, whose own field has the live results */}
-                    {current !== 'search' && <form className='jbNav-search' role='search' onSubmit={onSearch}>
-                        <Icon name='search' />
-                        <input
-                            ref={searchInput}
-                            type='search'
-                            placeholder={globalize.translate('Search')}
-                            aria-label={globalize.translate('Search')}
-                            aria-keyshortcuts={isApplePlatform() ? 'Meta+K /' : 'Control+K /'}
-                        />
-                        <kbd className='jbNav-kbd'>{kbd}</kbd>
-                    </form>}
-                </>,
+            {/* Landscape tablet: the tab capsule in the header row */}
+            {createPortal(
+                <nav className='jbNav-capsule' aria-label={globalize.translate('JellyboostNavLabel')}>
+                    {tabs('capsule')}
+                </nav>,
                 slot
             )}
         </>
