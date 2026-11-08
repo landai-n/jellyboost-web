@@ -59,6 +59,18 @@ html,
     color: var(--jb-on-background);
 }
 
+/* The header that hides while scrolling down (headroom, phones) slides away and back instead of jumping: web's
+   .skinHeader background transition, declared later, otherwise replaces headroom's slide. */
+.skinHeader.headroom {
+    transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), background 0.5s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skinHeader.headroom {
+        transition: background 0.5s ease-in-out;
+    }
+}
+
 body,
 .emby-button,
 .emby-input,
@@ -1489,6 +1501,16 @@ body:not(:has(.backgroundContainer.withBackdrop)) .itemDetailPage .itemBackdrop:
     letter-spacing: normal !important;
     font-size: inherit !important;
     font-weight: 400;
+}
+
+/* Each picker's label on the line of its value: centred on the well, without the caption's gap below it. */
+.itemDetailPage .trackSelections .selectContainer {
+    align-items: center;
+}
+
+.itemDetailPage .trackSelections .selectLabel {
+    margin-bottom: 0 !important;
+    line-height: normal;
 }
 
 .noBackdropTransparency .detailPagePrimaryContainer,
