@@ -983,6 +983,11 @@ body:has(.jbd-chip-band) .skinHeader {
     }
 
     .jbd-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+        margin-top: 4px;
         font-size: 13px;
         line-height: 19px;
         color: $muted;
@@ -1008,14 +1013,23 @@ body:has(.jbd-chip-band) .skinHeader {
         padding: 2px 8px;
         font-size: 11px;
         color: $muted;
+        text-transform: uppercase;
         letter-spacing: 0.04em;
         border: 1px solid $outline;
         border-radius: 6px;
     }
 
+    // "Seasons to request" over the checklist
+    .jbd-seasons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 4px;
+    }
+
     .jbd-eyebrow {
-        margin-bottom: 8px;
         font-size: 11px;
+        font-weight: 600;
         color: $muted;
         text-transform: uppercase;
         letter-spacing: 0.14em;
@@ -1107,13 +1121,6 @@ body:has(.jbd-chip-band) .skinHeader {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-    }
-
-    .jbd-tagline {
-        margin: 0;
-        font-size: 14px;
-        font-style: italic;
-        color: $muted;
     }
 
     .jbd-prose {
@@ -1236,6 +1243,10 @@ body:has(.jbd-chip-band) .skinHeader {
         border-radius: 0;
         box-shadow: none;
 
+        .jbd-dialog-hero {
+            height: 180px;
+        }
+
         .jbd-close {
             top: calc(12px + env(safe-area-inset-top));
         }
@@ -1244,6 +1255,7 @@ body:has(.jbd-chip-band) .skinHeader {
             flex-direction: column;
             gap: 16px;
             padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+            margin-top: -104px;
         }
 
         .jbd-dialog-info {

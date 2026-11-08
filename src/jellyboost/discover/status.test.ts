@@ -7,6 +7,7 @@ import {
     normalizeLive,
     pruneLocalStatuses,
     resolveBadge,
+    seasonSpan,
     statusOf,
     toSnapshot,
     withLive,
@@ -120,5 +121,21 @@ describe('normalizeLive', () => {
     it('survives garbage', () => {
         expect(normalizeLive(null)).toEqual({ downloads: [], requests: [], statuses: {} });
         expect(normalizeLive('x')).toEqual({ downloads: [], requests: [], statuses: {} });
+    });
+});
+
+describe('seasonSpan', () => {
+    it('says one or two seasons as they are', () => {
+        expect(seasonSpan([])).toBeNull();
+        expect(seasonSpan([ 3 ])).toEqual({ kind: 'one', season: 3 });
+        expect(seasonSpan([ 3, 2 ])).toEqual({ kind: 'pair', first: 2, second: 3 });
+    });
+
+    it('folds a run of seasons into a range', () => {
+        expect(seasonSpan([ 5, 3, 4, 12, 6, 7, 8, 9, 10, 11 ])).toEqual({ kind: 'range', from: 3, to: 12 });
+    });
+
+    it('lists seasons with gaps, once each', () => {
+        expect(seasonSpan([ 5, 1, 3, 3 ])).toEqual({ kind: 'list', head: [ 1, 3 ], last: 5 });
     });
 });

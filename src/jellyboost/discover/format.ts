@@ -2,7 +2,7 @@ import globalize from 'lib/globalize';
 
 import { formatDateTime, uiLocale } from '../locale';
 
-import { formatPercent } from './status';
+import { formatPercent, seasonSpan } from './status';
 import { formatBytesIn } from './units';
 import type { DownloadEntry, MediaType, RequestInfo, RowInfo } from './types';
 
@@ -78,10 +78,26 @@ const REQUEST_STATE_KEYS = {
     notFound: 'JellyboostRqNotFound'
 } as const;
 
-/** "Season 2, Season 3 · Not found yet" */
+/** "Season 3", "Season 2 and season 3", "Seasons 3 to 12", "Seasons 1, 3 and 5"; empty for none. */
+export function seasonsLabel(seasons: number[]): string {
+    const span = seasonSpan(seasons);
+    switch (span?.kind) {
+        case 'one':
+            return globalize.translate('JellyboostSeason', span.season);
+        case 'pair':
+            return globalize.translate('JellyboostSeasonPair', span.first, span.second);
+        case 'range':
+            return globalize.translate('JellyboostSeasonRange', span.from, span.to);
+        case 'list':
+            return globalize.translate('JellyboostSeasonList', span.head.join(', '), span.last);
+        default:
+            return '';
+    }
+}
+
+/** "Season 2 and season 3 · Not found yet" */
 export function requestLabel(request: RequestInfo): string {
-    const seasons = request.seasons.map(n => globalize.translate('JellyboostSeason', n)).join(', ');
-    return [ seasons, globalize.translate(REQUEST_STATE_KEYS[request.state]) ].filter(Boolean).join(' · ');
+    return [ seasonsLabel(request.seasons), globalize.translate(REQUEST_STATE_KEYS[request.state]) ].filter(Boolean).join(' · ');
 }
 
 export const tmdbImage = (path: string | null | undefined, size: 'w300' | 'w342' | 'w780' | 'w1280'): string | undefined =>

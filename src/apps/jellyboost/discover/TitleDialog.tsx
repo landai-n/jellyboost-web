@@ -1,3 +1,4 @@
+import Add from '@mui/icons-material/Add';
 import Close from '@mui/icons-material/Close';
 import LibraryAddCheck from '@mui/icons-material/LibraryAddCheck';
 import PlayArrow from '@mui/icons-material/PlayArrow';
@@ -126,13 +127,14 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
 
     const backdrop = tmdbImage(item.backdropPath, 'w1280');
     const poster = tmdbImage(item.posterPath, 'w342');
-    const meta = useMemo(() => [
+    // "2017 · Series · 4 seasons", then the genres on their own
+    const facts = useMemo(() => [
         item.year ? String(item.year) : null,
         globalize.translate(isTv ? 'JellyboostTv' : 'JellyboostMovie'),
         isTv && details.seasons.length ? counted(details.seasons.length, 'JellyboostOneSeason', 'JellyboostSeasons') : null,
-        !isTv && details.runtime ? globalize.translate('JellyboostRuntimeMinutes', details.runtime) : null,
-        details.genres.slice(0, 3).join(', ') || null
-    ].filter(Boolean).join(' · '), [ item.year, isTv, details.runtime, details.genres, details.seasons.length ]);
+        !isTv && details.runtime ? globalize.translate('JellyboostRuntimeMinutes', details.runtime) : null
+    ].filter(Boolean).join(' · '), [ item.year, isTv, details.runtime, details.seasons.length ]);
+    const genres = details.genres.slice(0, 3).join(', ');
 
     const seasonOptions: ChecklistOption[] = details.seasons.map(season => ({
         value: season.seasonNumber,
@@ -180,8 +182,13 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
                     {poster ? <img src={poster} alt='' /> : <span className='jbd-art-title'>{item.title}</span>}
                 </div>
                 <div className='jbd-dialog-info'>
-                    <h2 className='jbd-dialog-title'>{item.title}</h2>
-                    <div className='jbd-meta'>{meta}</div>
+                    <div>
+                        <h2 className='jbd-dialog-title'>{item.title}</h2>
+                        <div className='jbd-meta'>
+                            <span>{facts}</span>
+                            {genres && <span>{genres}</span>}
+                        </div>
+                    </div>
                     <div className='jbd-state'>
                         <StateIcon aria-hidden='true' />
                         <span>{globalize.translate(STATUS_KEY[item.status])}</span>
@@ -208,6 +215,7 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
                                     disabled={requestDisabled}
                                     onClick={onRequest}
                                 >
+                                    <Add aria-hidden='true' />
                                     {requestText}
                                 </button>
                             )}
@@ -227,7 +235,6 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
                         <div className='jbd-hint'>{globalize.translate('JellyboostNotAllowed')}</div>
                     )}
 
-                    {details.tagline && <p className='jbd-tagline'>{details.tagline}</p>}
                     {item.overview && <p className='jbd-prose'>{item.overview}</p>}
                 </div>
             </div>

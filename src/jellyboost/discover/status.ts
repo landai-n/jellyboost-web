@@ -133,3 +133,21 @@ export function withLive(
 
 /** The seasons that can still be requested: whole seasons missing, or partly there. */
 export const isRequestableSeason = (status: ItemStatus) => status === 'missing' || status === 'partial';
+
+/** How a set of seasons is said: one, two, a run ("3 to 12") or a list ("1, 3 and 5"). */
+export type SeasonSpan =
+    | { kind: 'one', season: number }
+    | { kind: 'pair', first: number, second: number }
+    | { kind: 'range', from: number, to: number }
+    | { kind: 'list', head: number[], last: number };
+
+export function seasonSpan(seasons: number[]): SeasonSpan | null {
+    const sorted = [ ...new Set(seasons) ].sort((a, b) => a - b);
+    if (!sorted.length) return null;
+    if (sorted.length === 1) return { kind: 'one', season: sorted[0] };
+    if (sorted.length === 2) return { kind: 'pair', first: sorted[0], second: sorted[1] };
+    const from = sorted[0];
+    const to = sorted[sorted.length - 1];
+    if (to - from === sorted.length - 1) return { kind: 'range', from, to };
+    return { kind: 'list', head: sorted.slice(0, -1), last: to };
+}
