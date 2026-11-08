@@ -119,6 +119,12 @@ html[data-theme^="jellyboost"] {
             padding-bottom: $pill-clearance !important;
         }
 
+        /* The search page is a viewport-high box its results overflow, so its padding sits behind them: the
+           Discover rows that end it clear the pill themselves. */
+        &.jbNav .jbd-search {
+            padding-bottom: $pill-clearance;
+        }
+
         &.jbNav .nowPlayingBar {
             bottom: $pill-clearance !important;
         }

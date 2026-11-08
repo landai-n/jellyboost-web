@@ -1,0 +1,19 @@
+// JELLYBOOST: Discover's rows under the library's on the Search page (SearchDiscoverRow), spaced the way the library
+// spaces its own rows, so the page reads as one list: 30px from a row's last line to the next row's title.
+// The library's rows get that from their cards' footer (21px) and their title's top padding (8.5px).
+
+$row-gap: 30px;
+$card-footer: 21px; // under the library's last row
+$row-bottom: 4px; // a Discover row's own bottom padding (.jbd-row)
+
+// the library's results end the page with its bottom padding; when Discover's rows follow, they end it instead
+.searchResults:has(+ .jbd-search) {
+    padding-bottom: 0 !important;
+}
+
+.jbd.jbd-search {
+    display: flex;
+    flex-direction: column;
+    gap: $row-gap - $row-bottom;
+    padding-top: $row-gap - $card-footer;
+}

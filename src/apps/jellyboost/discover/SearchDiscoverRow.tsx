@@ -9,14 +9,21 @@ import { TitleRow } from './DiscoverRows';
 import TitleDialog from './TitleDialog';
 
 import './page.scss';
+import './search.scss';
 
 /** The row shows the most popular matches, movies and series together. */
 const ROW_LENGTH = 20;
 
+/** The matches to show: by popularity, movies and series together, at most a row's worth. */
+const byPopularity = (items: DiscoverItem[]) =>
+    [ ...items ].sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0)).slice(0, ROW_LENGTH);
+
 /**
  * Under the library results of the Search destination: "Not in your library", the Discover titles that
- * match (Jellyboost Design System, DiscoverNavigation: Search searches the library and Discover together).
- * Draws nothing while Discover is not set up, or when every match is already in the library.
+ * match (Jellyboost Design System, DiscoverNavigation: Search searches the library and Discover together),
+ * then the matching series the library has, whose other seasons can be requested from their dialog (a series
+ * nobody follows any more shows nowhere else, and the library only knows the seasons it has).
+ * Draws nothing while Discover is not set up, or when nothing matches.
  */
 const SearchDiscoverRow: FC<{ query: string }> = ({ query }) => {
     const { data: meta } = useDiscoverRows();
@@ -25,18 +32,20 @@ const SearchDiscoverRow: FC<{ query: string }> = ({ query }) => {
     const [ opened, setOpened ] = useState<DiscoverItem | null>(null);
     const close = useCallback(() => setOpened(null), []);
 
-    const items = useMemo(() => {
-        const missing = (list: DiscoverItem[] | undefined) => (list ?? []).filter(item => item.status !== 'available');
-        const both = [ ...missing(movies.data?.items), ...missing(series.data?.items) ];
-        both.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0));
-        return both.slice(0, ROW_LENGTH);
+    const [ missing, seasons ] = useMemo(() => {
+        const shows = series.data?.items ?? [];
+        return [
+            byPopularity([ ...movies.data?.items ?? [], ...shows ].filter(item => item.status !== 'available')),
+            byPopularity(shows.filter(item => item.status === 'available'))
+        ];
     }, [ movies.data, series.data ]);
 
-    if (!meta || !query || !items.length) return null;
+    if (!meta || !query || !(missing.length || seasons.length)) return null;
 
     return (
         <div className='jbd jbd-search'>
-            <TitleRow title={globalize.translate('JellyboostNotInLibrary')} items={items} onOpen={setOpened} />
+            {missing.length > 0 && <TitleRow title={globalize.translate('JellyboostNotInLibrary')} items={missing} onOpen={setOpened} />}
+            {seasons.length > 0 && <TitleRow title={globalize.translate('JellyboostOtherSeasons')} items={seasons} hideAvailable onOpen={setOpened} />}
             {opened && <TitleDialog item={opened} canRequest={meta.canRequest} onClose={close} />}
         </div>
     );
