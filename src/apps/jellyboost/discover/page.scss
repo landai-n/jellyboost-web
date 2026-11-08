@@ -930,6 +930,13 @@ body:has(.jbd-chip-band) .skinHeader {
         box-shadow: $elev-pop;
     }
 
+    // The paper is a flex column (MUI). Without flex: none, a tall dialog shrinks the empty hero to nothing, and
+    // .jbd-dialog-main's negative margin then pulls the poster and title above the paper, where nothing scrolls to.
+    .jbd-dialog-hero,
+    .jbd-dialog-main {
+        flex: none;
+    }
+
     .jbd-dialog-hero {
         position: relative;
         height: 220px;
