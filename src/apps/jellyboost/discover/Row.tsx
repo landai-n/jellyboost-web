@@ -18,7 +18,7 @@ const PAGE = 0.85;
 /**
  * A titled row of cards (Jellyboost Design System, DiscoverSection): the section head with See all at
  * its end, then the cards, scrolling sideways. With a pointer, arrows sit on the row's edges while it
- * is hovered, each hidden at its end of the row; the wheel and the trackpad scroll it too.
+ * is hovered, each hidden at its end of the row; a sideways trackpad swipe or Shift+wheel scrolls it too.
  */
 const Row: FC<PropsWithChildren<RowProps>> = ({ title, note, url, children }) => {
     const track = useRef<HTMLDivElement>(null);
@@ -35,20 +35,12 @@ const Row: FC<PropsWithChildren<RowProps>> = ({ title, note, url, children }) =>
         if (!el) return;
         measure();
 
-        // a vertical wheel scrolls the row while it can move that way, then gives the page its scroll back
-        const onWheel = (e: WheelEvent) => {
-            if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-            const max = el.scrollWidth - el.clientWidth;
-            if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
-            e.preventDefault();
-            el.scrollLeft += e.deltaY;
-        };
-        el.addEventListener('wheel', onWheel, { passive: false });
+        // no wheel handler: a vertical wheel always scrolls the page; the row scrolls natively with a
+        // sideways trackpad swipe or Shift+wheel (as jellyfin-web's own rows, which only take deltaX)
 
         const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
         observer?.observe(el);
         return () => {
-            el.removeEventListener('wheel', onWheel);
             observer?.disconnect();
         };
     }, [ measure ]);
