@@ -2,6 +2,8 @@
 export interface StreamLike {
     Type?: string | null
     Language?: string | null
+    Title?: string | null
+    IsForced?: boolean | null
 }
 
 /** Audio and subtitle languages of a file, as ISO 639-1 codes when known ("en", "fr"), else as given. */
@@ -48,12 +50,21 @@ export function languageCode(language: string | null | undefined): string | null
 
 const unique = (values: (string | null)[]) => values.filter((v, i): v is string => !!v && values.indexOf(v) === i);
 
-/** The languages of the file's audio and subtitle tracks, in track order, one code per language ("ind" and "id" are one). */
+/**
+ * A forced subtitle: flagged so, or titled so ("FR Forced", "Forcés"). It carries only the foreign lines, so it does not
+ * give the file subtitles in its language (as the server and jellyboost-grab count them).
+ */
+export const isForced = (stream: StreamLike) => !!stream.IsForced || /forc/i.test(stream.Title ?? '');
+
+/**
+ * The languages of the file's audio and subtitle tracks, in track order, one code per language ("ind" and "id" are one).
+ * Forced subtitles leave their language out.
+ */
 export function tracksOf(streams: readonly StreamLike[] | null | undefined): Tracks | null {
     if (!streams?.length) return null;
     return {
         audio: unique(streams.filter(s => s.Type === 'Audio').map(s => languageCode(s.Language))),
-        subtitles: unique(streams.filter(s => s.Type === 'Subtitle').map(s => languageCode(s.Language)))
+        subtitles: unique(streams.filter(s => s.Type === 'Subtitle' && !isForced(s)).map(s => languageCode(s.Language)))
     };
 }
 

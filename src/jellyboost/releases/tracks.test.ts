@@ -24,6 +24,17 @@ describe('tracks', () => {
         expect(tracksOf([])).toBeNull();
     });
 
+    it('leaves forced subtitles out: they carry only the foreign lines', () => {
+        // The Substance: English audio, a forced English subtitle, Spanish subtitles
+        const tracks = tracksOf([
+            { Type: 'Audio', Language: 'eng' },
+            { Type: 'Subtitle', Language: 'eng', IsForced: true },
+            { Type: 'Subtitle', Language: 'fre', Title: 'FR Forced : SRT' },
+            { Type: 'Subtitle', Language: 'spa' }
+        ]);
+        expect(tracks).toEqual({ audio: [ 'en' ], subtitles: [ 'es' ] });
+    });
+
     it('reads Indonesian under every code files use, as one language', () => {
         const tracks = tracksOf([
             { Type: 'Audio', Language: 'fre' },
