@@ -1451,22 +1451,168 @@ body:not(:has(.backgroundContainer.withBackdrop)) .itemDetailPage .itemBackdrop:
     color: var(--jb-on-surface-variant);
 }
 
-/* Episodes: each on a panel. */
+/* Episodes: each on a panel, the still beside its title, facts, overview and buttons. Web's row
+   (a 19.5vw still, body and buttons side by side) assumed the full page width; in the details
+   column it crushed the text to a sliver. The whole panel opens the episode. */
 .itemDetailPage #childrenContent .listItem {
+    position: relative;
+    container-type: inline-size;
     background: var(--jb-surface);
     border: 1px solid var(--jb-panel-hairline);
     border-radius: var(--jb-radius-panel);
-    padding: 0.6em !important;
-    margin-bottom: 0.6em;
+    padding: 12px !important;
+    margin-bottom: 10px;
+}
+
+.itemDetailPage #childrenContent .listItem:last-child {
+    margin-bottom: 0;
 }
 
 .itemDetailPage #childrenContent .listItem:hover {
     background: var(--jb-surface-variant) !important;
 }
 
+.itemDetailPage #childrenContent .listItem-content {
+    display: grid;
+    grid-template-columns: clamp(8.5em, 36%, 17em) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+        "image body"
+        "image actions";
+    column-gap: 16px;
+    align-items: start;
+}
+
 .itemDetailPage #childrenContent .listItemImage {
+    grid-area: image;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0 !important;
     border-radius: var(--jb-radius-card);
     overflow: hidden;
+    align-self: center;
+    z-index: 1;
+}
+
+.itemDetailPage #childrenContent .listItemBody {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 2px 0 0 !important;
+    min-width: 0;
+    contain: none;
+    overflow: visible;
+}
+
+/* Stretched over the whole panel so a click anywhere opens the episode. */
+.itemDetailPage #childrenContent .listItemBody::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.itemDetailPage #childrenContent .listItemBodyText {
+    padding: 0;
+    line-height: 1.4;
+}
+
+.itemDetailPage #childrenContent .listItemBody > .listItemBodyText:first-child {
+    font-size: 1.05em;
+    font-weight: 600;
+    color: var(--jb-on-background);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.itemDetailPage #childrenContent .listItemMediaInfo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    margin: 0;
+    font-size: 0.9em;
+}
+
+.itemDetailPage #childrenContent .listItemMediaInfo .mediaInfoItem {
+    margin: 0 !important;
+    white-space: nowrap;
+}
+
+/* The end time belongs on the episode itself, not in a list of them. */
+.itemDetailPage #childrenContent .listItemMediaInfo .endsAt {
+    display: none;
+}
+
+/* Web moves the overview under the panel on narrow screens, out of the clickable part; keep it in
+   the body, clamped, everywhere. */
+.itemDetailPage #childrenContent .listItem-overview {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    margin-top: 4px;
+    font-size: 0.9em;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.itemDetailPage #childrenContent .listItem-bottomoverview {
+    display: none !important;
+}
+
+.itemDetailPage #childrenContent .listViewUserDataButtons {
+    grid-area: actions;
+    display: flex;
+    justify-self: end;
+    margin: 4px -6px -6px 0;
+    position: relative;
+    z-index: 1;
+}
+
+.itemDetailPage #childrenContent .listItemButton {
+    padding: 0.4em;
+}
+
+/* A narrow panel (phones, a narrow details column): the still beside the title and facts, the
+   overview and the buttons across the panel under them. */
+@container (max-width: 28em) {
+    .itemDetailPage #childrenContent .listItem-content {
+        grid-template-columns: 7.5em minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas:
+            "image title"
+            "image info"
+            "overview overview"
+            "actions actions";
+        column-gap: 12px;
+        row-gap: 4px;
+    }
+
+    .itemDetailPage #childrenContent .listItemBody {
+        display: contents;
+    }
+
+    .itemDetailPage #childrenContent .listItemBody > .listItemBodyText:first-child {
+        grid-area: title;
+        align-self: end;
+    }
+
+    .itemDetailPage #childrenContent .listItemMediaInfo {
+        grid-area: info;
+        align-self: start;
+    }
+
+    .itemDetailPage #childrenContent .listItem-overview {
+        grid-area: overview;
+        margin-top: 6px;
+    }
 }
 
 /* Cast: round headshots with centred names. */

@@ -1471,11 +1471,11 @@ function renderChildren(page, item) {
                     showIndexNumber: false,
                     enableOverview: true,
                     enablePlayedButton: !layoutManager.mobile,
-                    infoButton: !layoutManager.mobile,
+                    infoButton: false, // JELLYBOOST: the whole row opens the episode
                     imageSize: 'large',
                     enableSideMediaInfo: false,
                     highlight: false,
-                    action: !layoutManager.desktop ? 'link' : 'none',
+                    action: 'link', // JELLYBOOST: was 'none' on desktop, leaving the row unclickable
                     imagePlayButton: true,
                     includeParentInfoInTitle: false
                 });
