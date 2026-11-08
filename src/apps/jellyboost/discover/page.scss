@@ -923,7 +923,8 @@ body:has(.jbd-chip-band) .skinHeader {
         margin: 0;
         overflow-y: auto;
         color: $on-background;
-        background: $surface;
+        // the page's own ground, as the detail page: a layer by its hairline and elev-pop, not a grey slab
+        background: $background;
         background-image: none;
         border: 1px solid $hairline;
         border-radius: $radius-lg;
@@ -946,7 +947,7 @@ body:has(.jbd-chip-band) .skinHeader {
             position: absolute;
             inset: 0;
             content: "";
-            background: linear-gradient(180deg, transparent 30%, #{$surface} 100%);
+            background: linear-gradient(180deg, transparent 30%, #{$background} 100%);
         }
     }
 
@@ -1146,7 +1147,7 @@ body:has(.jbd-chip-band) .skinHeader {
         box-sizing: border-box;
         max-width: 506px;
         padding: 14px 16px;
-        background: $surface-variant;
+        background: $surface;
         border: 1px solid $hairline;
         border-radius: $radius-md;
     }
