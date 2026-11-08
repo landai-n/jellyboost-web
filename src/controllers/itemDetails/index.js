@@ -37,6 +37,8 @@ import { destroyJellyboostKeepForever, loadJellyboostKeepForever } from 'apps/je
 import { destroyJellyboostLeaving, loadJellyboostLeaving } from 'apps/jellyboost/leaving'; // JELLYBOOST: "leaving soon" countdown and Keep it
 import { destroyJellyboostReleases, loadJellyboostReleases } from 'apps/jellyboost/releases'; // JELLYBOOST: native "better version" panel
 import { getItemBackdropImageUrl } from 'utils/jellyfin-apiclient/backdropImage';
+import { audioEntries, entryFor, subtitleEntries } from 'jellyboost/playback/trackMenu'; // JELLYBOOST: plain-language track pickers
+import { uiLocale } from 'jellyboost/locale'; // JELLYBOOST
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-checkbox/emby-checkbox';
@@ -239,46 +241,41 @@ function renderVideoSelections(page, mediaSources) {
     const select = page.querySelector('.selectVideo');
     select.setLabel(globalize.translate('Video'));
     const selectedId = tracks.length ? tracks[0].Index : -1;
+    // JELLYBOOST: tracks named by their resolution ("1080p", "4K"), not by their title (often the release's file name);
+    // a single track is no choice, so the picker hides
     select.innerHTML = tracks.map(function (v) {
         const selected = v.Index === selectedId ? ' selected' : '';
-        const titleParts = [];
-        const resolutionText = mediaInfo.getResolutionText(v);
-
-        if (resolutionText) {
-            titleParts.push(resolutionText);
-        }
-
-        if (v.Codec) {
-            titleParts.push(v.Codec.toUpperCase());
-        }
-
-        return '<option value="' + v.Index + '" ' + selected + '>' + (v.DisplayTitle || titleParts.join(' ')) + '</option>';
+        const label = mediaInfo.getResolutionText(v) || (v.Codec || '').toUpperCase();
+        return '<option value="' + v.Index + '" ' + selected + '>' + escapeHtml(label) + '</option>';
     }).join('');
     select.setAttribute('disabled', 'disabled');
 
-    if (tracks.length) {
+    if (tracks.length > 1) {
         page.querySelector('.selectVideoContainer').classList.remove('hide');
     } else {
         page.querySelector('.selectVideoContainer').classList.add('hide');
     }
 }
 
+// JELLYBOOST: the player's audio entries: one per language, plainly named; the value is the stream the play button sends
 function renderAudioSelections(page, mediaSources) {
     const mediaSource = getSelectedMediaSource(page, mediaSources);
 
     const tracks = mediaSource.MediaStreams.filter(function (m) {
         return m.Type === 'Audio';
     });
-    tracks.sort(itemHelper.sortTracks);
     const select = page.querySelector('.selectAudio');
     select.setLabel(globalize.translate('Audio'));
-    const selectedId = mediaSource.DefaultAudioStreamIndex;
-    select.innerHTML = tracks.map(function (v) {
-        const selected = v.Index === selectedId ? ' selected' : '';
-        return '<option value="' + v.Index + '" ' + selected + '>' + v.DisplayTitle + '</option>';
+    const entries = audioEntries(tracks, { locale: uiLocale() });
+    const current = entryFor(entries, mediaSource.DefaultAudioStreamIndex);
+    select.innerHTML = entries.map(function (entry) {
+        // the selected entry keeps the very track the server chose
+        const value = entry === current ? mediaSource.DefaultAudioStreamIndex : entry.index;
+        const selected = entry === current ? ' selected' : '';
+        return '<option value="' + value + '" ' + selected + '>' + escapeHtml(entry.label) + '</option>';
     }).join('');
 
-    if (tracks.length > 1) {
+    if (entries.length > 1) {
         select.removeAttribute('disabled');
     } else {
         select.setAttribute('disabled', 'disabled');
@@ -291,30 +288,43 @@ function renderAudioSelections(page, mediaSources) {
     }
 }
 
-function renderSubtitleSelections(page, mediaSources) {
+/**
+ * JELLYBOOST: the player's subtitle entries: Off (the forced track of the selected audio, or -1), then one per language;
+ * forced tracks are never listed.
+ * @param {HTMLElement} page The details page.
+ * @param {Array} mediaSources The item's media sources.
+ * @param {number} [subtitleIndex] The subtitle to keep selected; the source's default when not given.
+ */
+function renderSubtitleSelections(page, mediaSources, subtitleIndex) {
     const mediaSource = getSelectedMediaSource(page, mediaSources);
 
     const tracks = mediaSource.MediaStreams.filter(function (m) {
         return m.Type === 'Subtitle';
     });
-    tracks.sort(itemHelper.sortTracks);
+    const audioValue = parseInt(page.querySelector('.selectAudio').value, 10);
+    const audioStream = mediaSource.MediaStreams.find(function (m) {
+        return m.Type === 'Audio' && m.Index === audioValue;
+    });
     const select = page.querySelector('.selectSubtitles');
     select.setLabel(globalize.translate('Subtitles'));
-    const selectedId = mediaSource.DefaultSubtitleStreamIndex == null ? -1 : mediaSource.DefaultSubtitleStreamIndex;
-
-    let selected = selectedId === -1 ? ' selected' : '';
-    select.innerHTML = '<option value="-1">' + globalize.translate('Off') + '</option>' + tracks.map(function (v) {
-        selected = v.Index === selectedId ? ' selected' : '';
-        return '<option value="' + v.Index + '" ' + selected + '>' + v.DisplayTitle + '</option>';
+    const selectedId = subtitleIndex ?? mediaSource.DefaultSubtitleStreamIndex ?? -1;
+    const entries = subtitleEntries(tracks, audioStream, { locale: uiLocale(), offLabel: globalize.translate('Off') });
+    const current = entryFor(entries, selectedId) || entries[0];
+    select.innerHTML = entries.map(function (entry) {
+        // Off always plays the selected audio's forced track; a full track the server chose stays as it is
+        const value = entry === current && !entry.off ? selectedId : entry.index;
+        const selected = entry === current ? ' selected' : '';
+        return '<option value="' + value + '" ' + selected + '>' + escapeHtml(entry.label) + '</option>';
     }).join('');
 
-    if (tracks.length > 0) {
+    if (entries.length > 1) {
         select.removeAttribute('disabled');
     } else {
         select.setAttribute('disabled', 'disabled');
     }
 
-    if (tracks.length) {
+    // with only forced tracks there is nothing to pick, but the hidden value still plays the forced one
+    if (entries.length > 1) {
         page.querySelector('.selectSubtitlesContainer').classList.remove('hide');
     } else {
         page.querySelector('.selectSubtitlesContainer').classList.add('hide');
@@ -2119,6 +2129,11 @@ export default function (view, params) {
             renderAudioSelections(view, self._currentPlaybackMediaSources);
             renderSubtitleSelections(view, self._currentPlaybackMediaSources);
             updateMiscInfo();
+        });
+        // JELLYBOOST: another audio language re-picks the subtitle as the player does (Off follows the new forced track)
+        view.querySelector('.selectAudio').addEventListener('change', function () {
+            const subtitleIndex = parseInt(view.querySelector('.selectSubtitles').value, 10);
+            renderSubtitleSelections(view, self._currentPlaybackMediaSources, Number.isNaN(subtitleIndex) ? undefined : subtitleIndex);
         });
         view.addEventListener('viewshow', function (e) {
             const page = this;

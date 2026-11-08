@@ -33,6 +33,9 @@ import LibraryMenu from '../../../scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from '../../../components/backdrop/backdrop';
 import { pluginManager } from '../../../components/pluginManager';
 import { PluginType } from '../../../types/plugin.ts';
+// JELLYBOOST: plain-language audio and subtitle menus
+import { audioEntries, entryFor, subtitleAfterAudioChange, subtitleEntries } from '../../../jellyboost/playback/trackMenu';
+import { uiLocale } from '../../../jellyboost/locale';
 
 function getOpenedDialog() {
     return document.querySelector('.dialogContainer .dialog.opened');
@@ -1022,13 +1025,16 @@ export default function (view) {
         const player = currentPlayer;
         const audioTracks = playbackManager.audioTracks(player);
         const currentIndex = playbackManager.getAudioStreamIndex(player);
-        const menuItems = audioTracks.map(function (stream) {
+        // JELLYBOOST: one entry per language, plainly named
+        const audioMenu = audioEntries(audioTracks, { locale: uiLocale() });
+        const currentAudio = entryFor(audioMenu, currentIndex);
+        const menuItems = audioMenu.map(function (entry) {
             const opt = {
-                name: stream.DisplayTitle,
-                id: stream.Index
+                name: entry.label,
+                id: entry.index
             };
 
-            if (stream.Index === currentIndex) {
+            if (entry === currentAudio) {
                 opt.selected = true;
             }
 
@@ -1044,9 +1050,20 @@ export default function (view) {
             }).then(function (id) {
                 const index = parseInt(id, 10);
 
-                if (index !== currentIndex) {
+                // JELLYBOOST: the entry already playing stays as it is; while subtitles are Off, the new language's
+                // forced track comes on (set first, so a restarted transcode carries it)
+                const picked = audioMenu.find(entry => entry.index === index);
+                if (picked && picked !== currentAudio) {
+                    const subtitle = subtitleAfterAudioChange(playbackManager.subtitleTracks(player),
+                        playbackManager.getSubtitleStreamIndex(player),
+                        audioTracks.find(stream => stream.Index === index));
+                    if (subtitle !== null) {
+                        playbackManager.setSubtitleStreamIndex(subtitle, player);
+                    }
                     playbackManager.setAudioStreamIndex(index, player);
                 }
+            }).catch(() => {
+                // JELLYBOOST: closed without a pick: nothing to change
             }).finally(() => {
                 resetIdle();
             });
@@ -1065,18 +1082,17 @@ export default function (view) {
             currentIndex = -1;
         }
 
-        streams.unshift({
-            Index: -1,
-            DisplayTitle: globalize.translate('Off')
-        });
-
-        const menuItems = streams.map(function (stream) {
+        // JELLYBOOST: the same entries as the subtitle menu; Off is off here
+        const secondaryMenu = subtitleEntries(streams, null,
+            { locale: uiLocale(), offLabel: globalize.translate('Off'), plainOff: true });
+        const currentSecondary = entryFor(secondaryMenu, currentIndex);
+        const menuItems = secondaryMenu.map(function (entry) {
             const opt = {
-                name: stream.DisplayTitle,
-                id: stream.Index
+                name: entry.label,
+                id: entry.index
             };
 
-            if (stream.Index === currentIndex) {
+            if (entry === currentSecondary) {
                 opt.selected = true;
             }
 
@@ -1095,6 +1111,9 @@ export default function (view) {
                 }
             }
         })
+            .catch(() => {
+                // JELLYBOOST: closed without a pick: nothing to change
+            })
             .finally(() => {
                 resetIdle();
             });
@@ -1112,17 +1131,19 @@ export default function (view) {
             currentIndex = -1;
         }
 
-        streams.unshift({
-            Index: -1,
-            DisplayTitle: globalize.translate('Off')
-        });
-        const menuItems = streams.map(function (stream) {
+        // JELLYBOOST: Off, then one entry per language; forced tracks are what Off plays for the playing audio
+        const audioStream = playbackManager.audioTracks(player)
+            .find(stream => stream.Index === playbackManager.getAudioStreamIndex(player));
+        const subtitleMenu = subtitleEntries(streams, audioStream,
+            { locale: uiLocale(), offLabel: globalize.translate('Off') });
+        const currentSubtitle = entryFor(subtitleMenu, currentIndex);
+        const menuItems = subtitleMenu.map(function (entry) {
             const opt = {
-                name: stream.DisplayTitle,
-                id: stream.Index
+                name: entry.label,
+                id: entry.index
             };
 
-            if (stream.Index === currentIndex) {
+            if (entry === currentSubtitle) {
                 opt.selected = true;
             }
 
@@ -1138,9 +1159,9 @@ export default function (view) {
             * - primary subtitle has support
             */
         const currentTrackCanAddSecondarySubtitle = playbackManager.playerHasSecondarySubtitleSupport(player)
-                && streams.length > 1
+                && subtitleMenu.length > 1
                 && secondaryStreams.length > 0
-                && currentIndex !== -1
+                && !currentSubtitle?.off // JELLYBOOST: a forced track playing under Off is no primary subtitle
                 && playbackManager.trackHasSecondarySubtitleSupport(playbackManager.getSubtitleStream(player, currentIndex), player);
 
         if (currentTrackCanAddSecondarySubtitle) {
@@ -1168,12 +1189,16 @@ export default function (view) {
                 } else {
                     const index = parseInt(id, 10);
 
-                    if (index !== currentIndex) {
+                    // JELLYBOOST: the entry already playing stays as it is
+                    const picked = subtitleMenu.find(entry => entry.index === index);
+                    if (picked && picked !== currentSubtitle) {
                         playbackManager.setSubtitleStreamIndex(index, player);
                     }
                 }
 
                 toggleSubtitleSync();
+            }).catch(() => {
+                // JELLYBOOST: closed without a pick: nothing to change
             }).finally(() => {
                 resetIdle();
             });

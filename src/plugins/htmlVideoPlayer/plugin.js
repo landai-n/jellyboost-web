@@ -403,6 +403,10 @@ export class HtmlVideoPlayer {
 
         if (options.resetSubtitleOffset !== false) this.resetSubtitleOffset();
 
+        // JELLYBOOST: a new source (an audio change restarts the transcode) empties the text track; forget it, else
+        // the same subtitle index is skipped as "already playing" and nothing shows
+        if (this.#mediaElement) this.destroyCustomTrack(this.#mediaElement);
+
         const elem = await this.createMediaElement(options);
         this.#applyAspectRatio(options.aspectRatio || this.getAspectRatio());
 
