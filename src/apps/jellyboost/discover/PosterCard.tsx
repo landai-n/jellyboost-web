@@ -12,7 +12,8 @@ import React, { type FC, type MouseEvent, useCallback, useState } from 'react';
 
 import globalize from 'lib/globalize';
 
-import { downloadStatusLabel, isWaitingDownload, requestLabel, tmdbImage } from 'jellyboost/discover/format';
+import { downloadStatusLabel, isWaitingDownload, requestLabel } from 'jellyboost/discover/format';
+import { discoverPoster } from 'jellyboost/discover/client';
 import { type Badge, formatPercent, resolveBadge } from 'jellyboost/discover/status';
 import type { DiscoverItem } from 'jellyboost/discover/types';
 import { uiLocale } from 'jellyboost/locale';
@@ -88,7 +89,7 @@ interface PosterCardProps {
  */
 const PosterCard: FC<PosterCardProps> = ({ item, hideAvailable = false, onOpen }) => {
     const [ menu, setMenu ] = useState<{ anchor: HTMLElement | null, x?: number, y?: number } | null>(null);
-    const imgUrl = tmdbImage(item.posterPath, 'w342');
+    const imgUrl = discoverPoster(item);
     const badge = resolveBadge(item.status, item.download, hideAvailable || (!!item.because && !!item.jellyfinId));
     const inLibrary = !!item.jellyfinId;
 

@@ -12,7 +12,7 @@ import React, { type FC, useCallback, useEffect, useMemo, useState } from 'react
 
 import globalize from 'lib/globalize';
 
-import { discoverApi } from 'jellyboost/discover/client';
+import { discoverApi, discoverPoster } from 'jellyboost/discover/client';
 import { downloadStatusLabel, tmdbImage } from 'jellyboost/discover/format';
 import { useDetails, useLive } from 'jellyboost/discover/hooks';
 import { formatPercent, isRequestableSeason, itemKey } from 'jellyboost/discover/status';
@@ -126,7 +126,7 @@ const TitleDialog: FC<TitleDialogProps> = ({ item: opened, canRequest, onClose }
     }, [ onClose, item ]);
 
     const backdrop = tmdbImage(item.backdropPath, 'w1280');
-    const poster = tmdbImage(item.posterPath, 'w342');
+    const poster = discoverPoster(item);
     // "2017 · Series · 4 seasons", then the genres on their own
     const facts = useMemo(() => [
         item.year ? String(item.year) : null,

@@ -12,7 +12,8 @@ import CardWrapper from 'components/cardbuilder/Card/CardWrapper';
 import Image from 'components/common/Image';
 import globalize from 'lib/globalize';
 
-import { downloadStatusLabel, requestLabel, tmdbImage } from 'jellyboost/discover/format';
+import { downloadStatusLabel, requestLabel } from 'jellyboost/discover/format';
+import { discoverPoster } from 'jellyboost/discover/client';
 import { type Badge, formatPercent, resolveBadge } from 'jellyboost/discover/status';
 import type { DiscoverItem } from 'jellyboost/discover/types';
 import { uiLocale } from 'jellyboost/locale';
@@ -66,7 +67,7 @@ interface DiscoverCardProps {
  * item with image tags; ours comes from TMDB, so the image URL and the text lines are given directly.
  */
 const DiscoverCard: FC<DiscoverCardProps> = ({ item, shape = 'overflowPortrait', hideAvailable = false, onOpen }) => {
-    const imgUrl = tmdbImage(item.posterPath, 'w342');
+    const imgUrl = discoverPoster(item);
     const badge = resolveBadge(item.status, item.download, hideAvailable || (!!item.because && !!item.jellyfinId));
     const BadgeIcon = badge ? BADGE_ICON[badge.kind] : null;
 

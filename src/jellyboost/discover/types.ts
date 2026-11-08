@@ -52,6 +52,8 @@ export interface DiscoverItem {
     status: ItemStatus
     /** Jellyfin item id when the title is in the library. */
     jellyfinId: string | null
+    /** Tag of the poster the library shows this user (`/Items/{jellyfinId}/Images/Primary?tag=`), when the title is in the library. */
+    posterImageTag?: string | null
     download: DownloadInfo | null
     /** Only on the "requested" list. */
     request?: RequestInfo | null

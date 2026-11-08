@@ -100,8 +100,7 @@ export function requestLabel(request: RequestInfo): string {
     return [ seasonsLabel(request.seasons), globalize.translate(REQUEST_STATE_KEYS[request.state]) ].filter(Boolean).join(' · ');
 }
 
-export const tmdbImage = (path: string | null | undefined, size: 'w300' | 'w342' | 'w780' | 'w1280'): string | undefined =>
-    path ? `https://image.tmdb.org/t/p/${size}${path}` : undefined;
+export { tmdbImage } from './poster';
 
 /** "Top 10 on Netflix", or "Top 10 on Netflix · Series" when the page or the row is one media type. */
 export function rowTitle(row: RowInfo, type: MediaType | null = null): string {
