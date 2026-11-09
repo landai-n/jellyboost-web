@@ -138,6 +138,19 @@
     }
 }
 
+// Discover posters: no dimming over the picture (the play disc stays), the mute button above the button that
+// covers the card, in the poster's bottom-left corner (its top corners hold the rank and the status badge).
+.jbd-card.jbHoverPreview-card .jbd-art-play {
+    background: transparent;
+}
+
+.jbHoverPreview-mute.jbHoverPreview-mute-discover {
+    z-index: 3;
+    top: calc(var(--jbd-art-h, 192px) - 2.5em);
+    right: auto;
+    left: 0.5em;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .jbHoverPreview-open .jbHoverPreview-backdrop,
     .jbHoverPreview-loading::after {

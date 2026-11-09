@@ -116,7 +116,14 @@ const PosterCard: FC<PosterCardProps> = ({ item, hideAvailable = false, onOpen }
     const title = subtitle(item);
 
     return (
-        <div className='jbd-card' onContextMenu={onContextMenu}>
+        <div
+            className='jbd-card'
+            // hover preview (jellyboost/hoverPreview): the trailer, from the library when the title is there
+            data-jb-preview={`${item.mediaType}/${item.tmdbId}`}
+            data-jb-preview-id={item.jellyfinId ?? undefined}
+            data-jb-preview-backdrop={item.backdropPath ?? undefined}
+            onContextMenu={onContextMenu}
+        >
             <div className={classNames('jbd-art', { 'jbd-art-empty': !imgUrl })}>
                 {imgUrl ? <img src={imgUrl} alt='' loading='lazy' /> : <span className='jbd-art-title'>{item.title}</span>}
                 {item.rank ? <span className='jbd-badge'>{`#${item.rank}`}</span> : null}

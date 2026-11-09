@@ -8,6 +8,8 @@
  * work), and while the first frame is on its way the card shows the title's backdrop drifting slowly, so the
  * widening, the backdrop and the video read as one motion.
  *
+ * Discover's posters get it too: titles of the library as above, the others with their TMDB trailer.
+ *
  * Desktop pointers in horizontal rows only; TV layout, touch screens and wrapping grids never see it.
  */
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -39,6 +41,9 @@ const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
  */
 const YOUTUBE_FRAME = { width: 1920, height: 1080 };
 const YOUTUBE_CROP = 1.12;
+/** Discover posters (PosterCard): `data-jb-preview` is "movie/123", plus the library id when the title is there. */
+const DISCOVER_CARD = '.jbd-card[data-jb-preview]';
+const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the legacy apiclient is loosely typed */
 type ApiClient = Record<string, any>;
@@ -71,6 +76,7 @@ let current: Session | null = null;
 let ignoreScrollUntil = 0;
 let sessionCount = 0;
 const items = new Map<string, Promise<Item>>();
+const discoverTrailers = new Map<string, Promise<string | null>>();
 let hlsModule: Promise<{ default: any }> | null = null; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /* ── small helpers ─────────────────────────────────────────────────────── */
@@ -100,6 +106,8 @@ function canPreview(): boolean {
 
 function previewCard(target: EventTarget | null): HTMLElement | null {
     if (!(target instanceof Element)) return null;
+    const discover = target.closest<HTMLElement>(DISCOVER_CARD);
+    if (discover) return discover.closest('.jbd-row') && discover.querySelector('.jbd-art > img') ? discover : null;
     const card = target.closest<HTMLElement>('.card[data-id]');
     if (!card || !PREVIEW_TYPES.includes(card.dataset.type ?? '')) return null;
     // only rows that scroll sideways: in a wrapping grid a wider card would push the next ones to another line
@@ -149,6 +157,18 @@ function backdropUrl(apiClient: ApiClient, item: Item): string | null {
         return apiClient.getScaledImageUrl(item.Id, { ...opts, type: 'Thumb', tag: item.ImageTags.Thumb });
     }
     return null;
+}
+
+/** The YouTube id of a Discover title's trailer, asked from the server once per page. */
+function discoverTrailer(apiClient: ApiClient, tmdb: string): Promise<string | null> {
+    let p = discoverTrailers.get(tmdb);
+    if (!p) {
+        p = Promise.resolve(apiClient.getJSON(apiClient.getUrl(`Jellyboost/Discover/Trailer/${tmdb}`)))
+            .then((r: { youTubeId?: string | null, YouTubeId?: string | null }) => r?.youTubeId ?? r?.YouTubeId ?? null);
+        p.catch(() => discoverTrailers.delete(tmdb));
+        discoverTrailers.set(tmdb, p);
+    }
+    return p;
 }
 
 /* ── media ─────────────────────────────────────────────────────────────── */
@@ -371,19 +391,18 @@ function play(s: Session) {
 /* ── lifecycle ─────────────────────────────────────────────────────────── */
 
 /** The layer over the card's image: backdrop, media, loading line. */
-function buildLayer(s: Session, item: Item) {
+function buildLayer(s: Session, url: string | null) {
     const layer = el('div', 'jbHoverPreview-layer');
     const backdrop = el('img', 'jbHoverPreview-backdrop', layer);
     backdrop.alt = '';
     backdrop.decoding = 'async';
-    const url = backdropUrl(s.apiClient, item);
     if (url) backdrop.src = url;
     el('div', 'jbHoverPreview-media', layer);
     el('div', 'jbHoverPreview-loading', layer);
     s.layer = layer;
     s.backdrop = backdrop;
     // under the card's own overlay (its buttons stay usable), over its image
-    const image = s.scalable.querySelector('.cardImageContainer');
+    const image = s.scalable.querySelector('.cardImageContainer, :scope > img');
     if (image) {
         image.after(layer);
     } else {
@@ -420,24 +439,35 @@ async function loadOtherTrailer(s: Session, item: Item) {
 
 /** Loads the item, its backdrop and its media while the pointer rests, before the card widens. */
 async function warm(s: Session) {
-    const id = s.card.dataset.id;
-    if (!id) return;
-    const item = await getItem(s.apiClient, id);
-    if (s.closed) return;
-    s.item = item;
-    buildLayer(s, item);
-    loadMedia(s, item);
+    const { dataset } = s.card;
+    const id = dataset.id ?? dataset.jbPreviewId;
+    if (id) {
+        const item = await getItem(s.apiClient, id);
+        if (s.closed) return;
+        s.item = item;
+        buildLayer(s, backdropUrl(s.apiClient, item));
+        loadMedia(s, item);
+    } else if (dataset.jbPreview) {
+        // a Discover title outside the library: its TMDB backdrop, then its YouTube trailer
+        buildLayer(s, dataset.jbPreviewBackdrop ? TMDB_BACKDROP + dataset.jbPreviewBackdrop : null);
+        const videoId = await discoverTrailer(s.apiClient, dataset.jbPreview);
+        if (videoId && !s.closed) loadYouTube(s, videoId);
+    }
 }
 
 function scroller(card: HTMLElement): (HTMLElement & { getScrollPosition?: () => number, scrollToPosition?: (pos: number, immediate: boolean) => void }) | null {
-    return card.closest('[is="emby-scroller"], .emby-scroller');
+    return card.closest('[is="emby-scroller"], .emby-scroller, .jbd-row');
 }
 
 /** A card near the row's right edge would grow out of view: scroll the row along with it. */
 function keepInView(row: ReturnType<typeof scroller>, overflow: number) {
-    if (!row || overflow <= 0 || !row.getScrollPosition || !row.scrollToPosition) return;
+    if (!row || overflow <= 0) return;
     ignoreScrollUntil = Date.now() + EXPAND_MS + 400;
-    row.scrollToPosition(row.getScrollPosition() + overflow, false);
+    if (row.getScrollPosition && row.scrollToPosition) {
+        row.scrollToPosition(row.getScrollPosition() + overflow, false);
+    } else {
+        row.scrollBy({ left: overflow, behavior: 'smooth' });
+    }
 }
 
 /** Widens the card in its row, then makes sure all of it is in view. */
@@ -482,8 +512,17 @@ function addMuteButton(s: Session) {
         if (s.video) s.video.muted = muted;
         if (s.iframe) youTubeCommand(s.iframe, muted ? 'mute' : 'unMute');
     });
-    // inside the card's overlay when it has one, so it sits with the other buttons
-    (s.scalable.querySelector<HTMLElement>('.cardOverlayContainer') ?? s.layer).appendChild(btn);
+    // inside the card's overlay when it has one, so it sits with the other buttons; on a Discover poster, over the
+    // button that covers the whole card
+    const overlay = s.scalable.querySelector<HTMLElement>('.cardOverlayContainer');
+    if (overlay) {
+        overlay.appendChild(btn);
+    } else if (s.card.matches(DISCOVER_CARD)) {
+        btn.classList.add('jbHoverPreview-mute-discover');
+        s.card.appendChild(btn);
+    } else {
+        s.layer.appendChild(btn);
+    }
     s.muteBtn = btn;
 }
 
@@ -531,9 +570,11 @@ function end(s: Session) {
 }
 
 function begin(card: HTMLElement) {
-    const apiClient: ApiClient | undefined = ServerConnections.getApiClient(card.dataset.serverid);
+    const apiClient: ApiClient | undefined = card.dataset.serverid ?
+        ServerConnections.getApiClient(card.dataset.serverid) :
+        ServerConnections.currentApiClient();
     if (!apiClient) return;
-    const scalable = card.querySelector<HTMLElement>('.cardScalable');
+    const scalable = card.querySelector<HTMLElement>('.cardScalable, .jbd-art');
     if (!scalable) return;
     const s: Session = { card, scalable, apiClient, opened: false, closed: false, timers: [] };
     current = s;
