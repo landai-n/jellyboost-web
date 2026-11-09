@@ -31,11 +31,10 @@ const WARM_DELAY_MS = 120;
 const OPEN_DELAY_MS = 480;
 const EXPAND_MS = 320;
 /**
- * YouTube shows its title, centre pause button and "more videos" for its first seconds of play (and again after a pause),
- * then hides them on its own about 3 s later; no player command dismisses them sooner. The backdrop stays up until then,
- * counted from when it starts playing (hidden, while the pointer settles).
+ * YouTube paints its title bar over the very first moments: stay on the backdrop that long after it plays. (Its centre pause
+ * button stays about 3 s more and no player command dismisses it; waiting for it was too slow, so it shows, shrunk.)
  */
-const YOUTUBE_REVEAL_MS = 3300;
+const YOUTUBE_REVEAL_MS = 700;
 const MUTED_KEY = 'jb-hoverPreview-muted';
 const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 /**
