@@ -289,6 +289,12 @@ $desktop: tokens.$bp-expanded;
     }
 }
 
+@keyframes jbd-skeleton {
+    50% {
+        opacity: 0.55;
+    }
+}
+
 @keyframes jbd-spin {
     to {
         transform: rotate(360deg);
@@ -527,6 +533,35 @@ $desktop: tokens.$bp-expanded;
 
         &:focus {
             outline: none;
+        }
+    }
+
+    // a poster still loading: the art and the two text lines as soft blocks, pulsing
+    .jbd-card-skeleton {
+        pointer-events: none;
+
+        .jbd-art {
+            box-shadow: none;
+            animation: jbd-skeleton 1.4s ease-in-out infinite;
+        }
+
+        .jbd-ttl span,
+        .jbd-sub span {
+            display: block;
+            height: 10px;
+            margin: 4px 0;
+            background: $track;
+            border-radius: 5px;
+            animation: jbd-skeleton 1.4s ease-in-out infinite;
+        }
+
+        .jbd-ttl span {
+            width: 80%;
+        }
+
+        .jbd-sub span {
+            width: 55%;
+            margin: 3px 0;
         }
     }
 
@@ -1290,5 +1325,9 @@ body:has(.jbd-chip-band) .skinHeader {
 
     .jbd-spinner {
         animation-duration: 3s;
+    }
+
+    .jbd-card-skeleton :is(.jbd-art, span) {
+        animation: none;
     }
 }

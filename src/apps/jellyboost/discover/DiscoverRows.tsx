@@ -39,6 +39,30 @@ export const EmptyState: FC<{ message?: string }> = ({ message }) => (
     <div className='jbd-empty'>{message ?? globalize.translate('JellyboostEmpty')}</div>
 );
 
+/** Posters still loading: the size of real ones, so nothing moves when they come. */
+export const SkeletonCards: FC<{ count?: number }> = ({ count = 10 }) => (
+    <>
+        {Array.from({ length: count }, (_, i) => (
+            <div key={i} className='jbd-card jbd-card-skeleton' aria-hidden='true'>
+                <div className='jbd-art' />
+                <div className='jbd-card-meta'>
+                    <div>
+                        <div className='jbd-ttl'><span /></div>
+                        <div className='jbd-sub'><span /></div>
+                    </div>
+                </div>
+            </div>
+        ))}
+    </>
+);
+
+/** A row still loading, as tall as a loaded one: its title when known, then placeholder posters. */
+export const SkeletonRow: FC<{ title?: string }> = ({ title }) => (
+    <Row title={title ?? '\u00a0'}>
+        <SkeletonCards />
+    </Row>
+);
+
 interface TitleRowProps {
     title: string
     items: DiscoverItem[]
@@ -69,14 +93,16 @@ interface FeedRowProps {
     onOpen: OnOpen
 }
 
-/** A configured row (Top 10, new releases...). A row that is empty or fails draws nothing. */
+/** A configured row (Top 10, new releases...): placeholders while it loads; a row that is empty or fails draws nothing. */
 export const FeedRow: FC<FeedRowProps> = ({ row, type, seeAllUrl, onOpen }) => {
-    const { data, isError, error } = useRowPage(row.id, type);
+    const { data, isPending, isError, error } = useRowPage(row.id, type);
 
     useEffect(() => {
         if (isError) console.warn('[Jellyboost] discover row', row.id, error);
     }, [ isError, error, row.id ]);
 
+    // loading: the row's room is kept, so the rows under it do not move twice
+    if (isPending) return <SkeletonRow title={feedTitle(row)} />;
     if (!data?.items.length) return null;
 
     return (

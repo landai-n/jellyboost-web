@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import { useApi } from 'hooks/useApi';
@@ -25,13 +25,21 @@ export const useDiscoverRows = () => {
     });
 };
 
-export const useRowPage = (rowId: string, type: MediaType | null) => {
+const rowPageQuery = (userId: string | undefined, rowId: string, type: MediaType | null) => ({
+    queryKey: [ QUERY_KEY, userId, 'row', rowId, type ],
+    queryFn: () => discoverApi.row(rowId, 1, type),
+    enabled: !!userId,
+    staleTime: FIVE_MINUTES
+});
+
+export const useRowPage = (rowId: string, type: MediaType | null) => useQuery(rowPageQuery(useUserKey(), rowId, type));
+
+/** The first page of several rows at once: whether every one has answered (with titles, none, or an error). */
+export const useRowPagesSettled = (rowIds: string[], type: MediaType | null): boolean => {
     const userId = useUserKey();
-    return useQuery({
-        queryKey: [ QUERY_KEY, userId, 'row', rowId, type ],
-        queryFn: () => discoverApi.row(rowId, 1, type),
-        enabled: !!userId,
-        staleTime: FIVE_MINUTES
+    return useQueries({
+        queries: rowIds.map(id => rowPageQuery(userId, id, type)),
+        combine: results => results.every(r => !r.isPending)
     });
 };
 

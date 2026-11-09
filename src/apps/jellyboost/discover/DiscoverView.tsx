@@ -19,12 +19,12 @@ import {
     type ViewState
 } from 'jellyboost/discover/catalogState';
 import { tmdbImage } from 'jellyboost/discover/format';
-import { useDiscoverRows, useRowPages } from 'jellyboost/discover/hooks';
+import { useDiscoverRows, useLive, useRecommendations, useRowPages, useRowPagesSettled } from 'jellyboost/discover/hooks';
 import type { CatalogSort, DiscoverItem, MediaType, RowInfo, RowsResponse, ServiceInfo } from 'jellyboost/discover/types';
 
 import CatalogSection from './CatalogSection';
 import { useCondensedHeader } from './condensedHeader';
-import { EmptyState, ErrorBanner, FeedRow, feedTitle, formatWeek, LiveRow, RecommendationsRow, TitleGrid } from './DiscoverRows';
+import { EmptyState, ErrorBanner, FeedRow, feedTitle, formatWeek, LiveRow, RecommendationsRow, SkeletonRow, TitleGrid } from './DiscoverRows';
 import { keepInView } from './keepInView';
 import LazyMount from './LazyMount';
 import TitleDialog from './TitleDialog';
@@ -144,21 +144,58 @@ const RowList: FC<{ rows: RowInfo[], eager: number, state: ViewState, onOpen: Bo
     <>
         {rows.map((row, i) => {
             const feed = <FeedRow row={row} type={state.type} seeAllUrl={discoverHref(openRow(state, row.id))} onOpen={onOpen} />;
-            return i < eager ? <Fragment key={row.id}>{feed}</Fragment> : <LazyMount key={row.id}>{feed}</LazyMount>;
+            return i < eager ?
+                <Fragment key={row.id}>{feed}</Fragment> :
+                <LazyMount key={row.id} placeholder={<SkeletonRow title={feedTitle(row)} />}>{feed}</LazyMount>;
         })}
     </>
 );
 
+/** How many rows load at once at the top of a page. */
+const EAGER_ROWS = 3;
+/** Past this, the page is shown even if a top row has not answered (a slow service). */
+const SETTLE_TIMEOUT_MS = 4000;
+
+/**
+ * Whether the top of the featured page can be drawn: the rows that show only when they have titles (Downloading now,
+ * Requested, Recommended for you) and the first configured rows have answered. Until then placeholders stand in, so no row
+ * appears above the others afterwards and pushes the page under the pointer.
+ */
+function useTopSettled(rows: RowInfo[], type: MediaType, recommendations: boolean): boolean {
+    const { snapshot } = useLive();
+    const recs = useRecommendations(type, false, recommendations);
+    const rowsSettled = useRowPagesSettled(rows.slice(0, EAGER_ROWS).map(r => r.id), type);
+    const [ timedOut, setTimedOut ] = useState(false);
+
+    useEffect(() => {
+        setTimedOut(false);
+        const timer = window.setTimeout(() => setTimedOut(true), SETTLE_TIMEOUT_MS);
+        return () => window.clearTimeout(timer);
+    }, [ type ]);
+
+    return timedOut || (!!snapshot && (!recommendations || !recs.isPending) && rowsSettled);
+}
+
 /** Featured: Downloading now, Requested, Recommended for you, then the configured rows. */
 const FeaturedBody: FC<BodyProps> = ({ state, meta, onOpen }) => {
     const rows = featuredRows(meta.rows, state.type);
+    const settled = useTopSettled(rows, state.type, meta.recommendations);
+
+    // untitled: which rows come first is not known yet
+    if (!settled) {
+        return (
+            <>
+                {Array.from({ length: EAGER_ROWS }, (_, i) => <SkeletonRow key={i} />)}
+            </>
+        );
+    }
 
     return (
         <>
             <LiveRow kind='downloads' type={state.type} onOpen={onOpen} />
             <LiveRow kind='requests' type={state.type} onOpen={onOpen} />
             {meta.recommendations && <RecommendationsRow type={state.type} onOpen={onOpen} />}
-            <RowList rows={rows} eager={3} state={state} onOpen={onOpen} />
+            <RowList rows={rows} eager={EAGER_ROWS} state={state} onOpen={onOpen} />
             {!rows.length && <EmptyState />}
         </>
     );
