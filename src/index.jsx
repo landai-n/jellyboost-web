@@ -183,6 +183,8 @@ function loadPlatformFeatures() {
 
     if (!browser.tv && !browser.xboxOne) {
         import('./components/playback/playbackorientation');
+        // JELLYBOOST: trailer / episode previews on hovered cards (desktop pointers only)
+        import('./jellyboost/hoverPreview').then(({ enable }) => enable());
         registerServiceWorker();
 
         if (window.Notification) {
