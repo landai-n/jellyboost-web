@@ -138,17 +138,31 @@
     }
 }
 
-// Discover posters: no dimming over the picture (the play disc stays), the mute button above the button that
-// covers the card, in the poster's bottom-left corner (its top corners hold the rank and the status badge).
-.jbd-card.jbHoverPreview-card .jbd-art-play {
-    background: transparent;
+// Discover posters: no dimming over the picture and the play disc out of its centre, small in the bottom-left corner
+// as on library cards; the mute button above the button that covers the card, in the bottom-right corner (the top
+// corners hold the rank and the status badge).
+.jbd-card.jbHoverPreview-card {
+    .jbd-art-play {
+        align-items: flex-end;
+        justify-content: flex-start;
+        padding: 0.5em;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 40%);
+    }
+
+    .jbd-play-disc {
+        width: 2.4em;
+        height: 2.4em;
+
+        svg {
+            width: 1.3em;
+            height: 1.3em;
+        }
+    }
 }
 
 .jbHoverPreview-mute.jbHoverPreview-mute-discover {
     z-index: 3;
     top: calc(var(--jbd-art-h, 192px) - 2.5em);
-    right: auto;
-    left: 0.5em;
 }
 
 @media (prefers-reduced-motion: reduce) {
