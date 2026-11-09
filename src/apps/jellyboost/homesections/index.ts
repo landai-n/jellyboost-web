@@ -1,6 +1,7 @@
 import type { ApiClient } from 'jellyfin-apiclient';
 import type { FC } from 'react';
 
+import type { SectionOptions } from 'components/homesections/sections/section';
 import { queryClient } from 'utils/query/queryClient';
 
 import { discoverApi } from 'jellyboost/discover/client';
@@ -12,7 +13,8 @@ import { hasLeavingRow } from 'jellyboost/prune/notices';
 
 import { renderInLegacyView } from '../renderReact';
 import { LeavingHomeRow } from '../leaving/LeavingHomeRow';
-import { RecommendedHomeRow, ServicesHomeRow } from './HomeRows';
+import { ServicesHomeRow } from './HomeRows';
+import { loadRecommendedSection } from './recommended';
 
 export {
     JELLYBOOST_DISCOVER_SECTION,
@@ -80,9 +82,9 @@ export function loadJellyboostLeaving(elem: HTMLElement) {
     mount(elem, LeavingHomeRow);
 }
 
-/** "Recommended for you" (titles of the library). */
-export function loadJellyboostRecommended(elem: HTMLElement) {
-    mount(elem, RecommendedHomeRow);
+/** "Recommended for you" (titles of the library), a card row like the stock ones. */
+export function loadJellyboostRecommended(elem: HTMLElement, apiClient: ApiClient, options: SectionOptions) {
+    loadRecommendedSection(elem, apiClient, options);
 }
 
 /** Unmounts the rows inside `container` before the home page empties it. */

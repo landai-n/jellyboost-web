@@ -2,17 +2,16 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import escapeHtml from 'escape-html';
 import type { ApiClient } from 'jellyfin-apiclient';
 
 import cardBuilder from 'components/cardbuilder/cardBuilder';
-import layoutManager from 'components/layoutManager';
 import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { getBackdropShape, getPortraitShape, getSquareShape } from 'utils/card';
 
-import type { SectionContainerElement, SectionOptions } from './section';
+import { renderCardsSection } from './cardsSection';
+import type { SectionOptions } from './section';
 
 function getFetchLatestItemsFn(
     serverId: string,
@@ -48,7 +47,7 @@ function getFetchLatestItemsFn(
     };
 }
 
-function getLatestItemsHtmlFn(
+export function getLatestItemsHtmlFn(
     itemType: BaseItemKind | undefined,
     viewType: string | null | undefined,
     { enableOverflow }: SectionOptions
@@ -91,42 +90,16 @@ function renderLatestSection(
     parent: BaseItemDto,
     options: SectionOptions
 ) {
-    let html = '';
-
-    html += '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">';
-    if (!layoutManager.tv) {
-        html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl(parent, {
-            section: 'latest'
-        }) + '" class="more button-flat button-flat-mini sectionTitleTextButton">';
-        html += '<h2 class="sectionTitle sectionTitle-cards">';
-        html += globalize.translate('LatestFromLibrary', escapeHtml(parent.Name));
-        html += '</h2>';
-        html += '<span class="material-icons chevron_right" aria-hidden="true"></span>';
-        html += '</a>';
-    } else {
-        html += '<h2 class="sectionTitle sectionTitle-cards">' + globalize.translate('LatestFromLibrary', escapeHtml(parent.Name)) + '</h2>';
-    }
-    html += '</div>';
-
-    if (options.enableOverflow) {
-        html += '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">';
-        html += '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x">';
-    } else {
-        html += '<div is="emby-itemscontainer" class="itemsContainer focuscontainer-x padded-left padded-right vertical-wrap">';
-    }
-
-    if (options.enableOverflow) {
-        html += '</div>';
-    }
-    html += '</div>';
-
-    elem.innerHTML = html;
-
-    const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
-    if (!itemsContainer) return;
-    itemsContainer.fetchData = getFetchLatestItemsFn(apiClient.serverId(), parent.Id, parent.CollectionType, options);
-    itemsContainer.getItemsHtml = getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options);
-    itemsContainer.parentContainer = elem;
+    renderCardsSection(
+        elem,
+        {
+            title: globalize.translate('LatestFromLibrary', parent.Name),
+            href: appRouter.getRouteUrl(parent, { section: 'latest' })
+        },
+        getFetchLatestItemsFn(apiClient.serverId(), parent.Id, parent.CollectionType, options),
+        getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options),
+        options
+    );
 }
 
 export function loadRecentlyAdded(

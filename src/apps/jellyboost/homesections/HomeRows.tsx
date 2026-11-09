@@ -1,18 +1,14 @@
-import React, { type FC, type PropsWithChildren, useCallback, useLayoutEffect, useRef } from 'react';
+import React, { type FC, type PropsWithChildren, useLayoutEffect, useRef } from 'react';
 
 import CardText from 'components/cardbuilder/Card/CardText';
 import CardWrapper from 'components/cardbuilder/Card/CardWrapper';
-import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import { defaultViewState } from 'jellyboost/discover/catalogState';
 import { tmdbImage } from 'jellyboost/discover/format';
-import { useDiscoverRows, useRecommendations } from 'jellyboost/discover/hooks';
-import { itemKey } from 'jellyboost/discover/status';
-import type { DiscoverItem, ServiceInfo } from 'jellyboost/discover/types';
+import { useDiscoverRows } from 'jellyboost/discover/hooks';
+import type { ServiceInfo } from 'jellyboost/discover/types';
 
-import DiscoverCard from '../discover/DiscoverCard';
 import DiscoverSection from '../discover/DiscoverSection';
 import { discoverHref } from '../discover/DiscoverView';
 import { lastMediaType } from '../discover/typePreference';
@@ -77,28 +73,6 @@ export const ServicesHomeRow: FC = () => {
                 url={discoverHref(defaultViewState(lastMediaType()))}
             >
                 {data.services.map(service => <ServiceTile key={service.providerId} service={service} />)}
-            </DiscoverSection>
-        </HomeRowHost>
-    );
-};
-
-/** "Recommended for you": titles of the library that the user has not watched. */
-export const RecommendedHomeRow: FC = () => {
-    const { data } = useRecommendations('all', true);
-
-    const open = useCallback((item: DiscoverItem) => {
-        if (item.jellyfinId) appRouter.showItem(item.jellyfinId, ServerConnections.currentApiClient()?.serverId());
-    }, []);
-
-    const items = data?.items.filter(item => item.jellyfinId) ?? [];
-    if (!items.length) return null;
-
-    return (
-        <HomeRowHost>
-            <DiscoverSection nested title={globalize.translate('JellyboostForYou')}>
-                {items.map(item => (
-                    <DiscoverCard key={itemKey(item)} item={item} hideAvailable onOpen={open} />
-                ))}
             </DiscoverSection>
         </HomeRowHost>
     );

@@ -192,7 +192,7 @@ function loadSection(page, apiClient, user, userSettings, userViews, allSections
             loadJellyboostLeaving(elem);
             break;
         case JELLYBOOST_RECOMMENDED_SECTION:
-            loadJellyboostRecommended(elem);
+            loadJellyboostRecommended(elem, apiClient, options);
             break;
         case JELLYBOOST_DISCOVER_SECTION:
             loadJellyboostDiscover(elem);
