@@ -29,13 +29,14 @@ export function youTubeId(url: string | null | undefined): string | null {
     return m ? m[1] : null;
 }
 
-/** The first remote trailer that can be embedded. */
-export function firstYouTubeTrailer(item: PreviewItem): string | null {
+/** The remote trailers that can be embedded, in order, without repeats (a blocked one gives way to the next). */
+export function youTubeTrailers(item: PreviewItem): string[] {
+    const ids: string[] = [];
     for (const t of item.RemoteTrailers ?? []) {
         const id = youTubeId(t.Url);
-        if (id) return id;
+        if (id && !ids.includes(id)) ids.push(id);
     }
-    return null;
+    return ids;
 }
 
 const CONTAINER_MIME: Record<string, string> = {

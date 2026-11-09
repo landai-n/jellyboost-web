@@ -18,7 +18,7 @@ import globalize from 'lib/globalize';
 import {
     directMime,
     expandedWidth,
-    firstYouTubeTrailer,
+    youTubeTrailers,
     playsItself,
     PREVIEW_TYPES,
     type PreviewItem
@@ -30,8 +30,12 @@ const WARM_DELAY_MS = 120;
 /** ...and this long (from the first touch) before the card widens. */
 const OPEN_DELAY_MS = 480;
 const EXPAND_MS = 320;
-/** YouTube paints its title bar over the first moments: stay on the backdrop that long after it plays. */
-const YOUTUBE_REVEAL_MS = 700;
+/**
+ * YouTube shows its title, centre pause button and "more videos" for its first seconds of play (and again after a pause),
+ * then hides them on its own about 3 s later; no player command dismisses them sooner. The backdrop stays up until then,
+ * counted from when it starts playing (hidden, while the pointer settles).
+ */
+const YOUTUBE_REVEAL_MS = 3300;
 const MUTED_KEY = 'jb-hoverPreview-muted';
 const YOUTUBE_ORIGIN = 'https://www.youtube-nocookie.com';
 /**
@@ -286,9 +290,13 @@ function dropYouTubeCaptions(iframe: HTMLIFrameElement) {
     youTubeCommand(iframe, 'unloadModule', ['cc']);
 }
 
-/** Starts the YouTube trailer muted and hidden, so it is already playing when the card opens. */
-function loadYouTube(s: Session, videoId: string) {
-    if (!s.layer) return;
+/** How many of a title's YouTube trailers are tried when one cannot be embedded (removed, blocked here). */
+const YOUTUBE_TRIES = 3;
+
+/** Starts the YouTube trailer muted and hidden, so it is already playing when the card opens; the next one if it fails. */
+function loadYouTube(s: Session, videoIds: string[]) {
+    const videoId = videoIds[0];
+    if (!s.layer || !videoId) return;
     const params = [
         'autoplay=1',
         'mute=1',
@@ -310,16 +318,30 @@ function loadYouTube(s: Session, videoId: string) {
     s.iframe = iframe;
 
     let playingSince = 0;
+    let resumes = 0;
     s.onYouTubeMessage = e => {
         if (e.origin !== YOUTUBE_ORIGIN || e.source !== iframe.contentWindow) return;
+        const event = youTubeEvent(e.data);
+        if (event === 'onError') {
+            dropYouTube(s);
+            loadYouTube(s, videoIds.slice(1, YOUTUBE_TRIES));
+            return;
+        }
         const state = youTubeState(e.data);
         if (state === 1 && !playingSince) {
             playingSince = Date.now();
             dropYouTubeCaptions(iframe);
             if (!storedMuted() && s.opened) youTubeCommand(iframe, 'unMute');
+        } else if (state === 1 && revealScheduled) {
+            // playing again after a pause
+            s.timers.push(window.setTimeout(() => reveal(s), YOUTUBE_REVEAL_MS));
+            return;
         } else if (state === 0) {
             // ended: back to the backdrop before YouTube shows its suggestions
             s.layer?.classList.remove('jbHoverPreview-playing');
+            return;
+        } else if (state === 2) {
+            resumeYouTube(s, iframe, ++resumes);
             return;
         }
         maybeRevealYouTube();
@@ -340,6 +362,41 @@ function loadYouTube(s: Session, videoId: string) {
     s.layer.querySelector('.jbHoverPreview-media')?.appendChild(iframe);
     s.revealYouTube = maybeRevealYouTube;
     fitYouTube(s, iframe);
+}
+
+/**
+ * YouTube paused on its own (sound refused, a buffering hiccup...) and puts its pause screen over the picture: back to the
+ * backdrop, and play on; the second time without sound, which browsers always allow. A few tries, then the backdrop stays.
+ */
+function resumeYouTube(s: Session, iframe: HTMLIFrameElement, attempt: number) {
+    s.layer?.classList.remove('jbHoverPreview-playing');
+    if (s.closed || attempt > 3) return;
+    if (attempt > 1) {
+        youTubeCommand(iframe, 'mute');
+        if (s.muteBtn) setMuteButton(s.muteBtn, true);
+    }
+    youTubeCommand(iframe, 'playVideo');
+}
+
+/** The event of a message of the YouTube iframe API (onReady; onError: removed, private, not embeddable...). */
+function youTubeEvent(message: unknown): string | undefined {
+    if (typeof message !== 'string') return undefined;
+    try {
+        return JSON.parse(message).event;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Removes the YouTube player and what follows it. */
+function dropYouTube(s: Session) {
+    if (s.onYouTubeMessage) window.removeEventListener('message', s.onYouTubeMessage);
+    s.onYouTubeMessage = undefined;
+    s.resizeObserver?.disconnect();
+    s.resizeObserver = undefined;
+    s.revealYouTube = undefined;
+    s.iframe?.remove();
+    s.iframe = undefined;
 }
 
 /** The player state in a message of the YouTube iframe API (1 playing, 0 ended...), else undefined. */
@@ -433,8 +490,7 @@ async function loadOtherTrailer(s: Session, item: Item) {
             return;
         }
     }
-    const yt = firstYouTubeTrailer(item);
-    if (yt) loadYouTube(s, yt);
+    loadYouTube(s, youTubeTrailers(item));
 }
 
 /** Loads the item, its backdrop and its media while the pointer rests, before the card widens. */
@@ -451,7 +507,7 @@ async function warm(s: Session) {
         // a Discover title outside the library: its TMDB backdrop, then its YouTube trailer
         buildLayer(s, dataset.jbPreviewBackdrop ? TMDB_BACKDROP + dataset.jbPreviewBackdrop : null);
         const videoId = await discoverTrailer(s.apiClient, dataset.jbPreview);
-        if (videoId && !s.closed) loadYouTube(s, videoId);
+        if (videoId && !s.closed) loadYouTube(s, [videoId]);
     }
 }
 

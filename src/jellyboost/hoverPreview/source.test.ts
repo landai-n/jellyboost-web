@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { directMime, expandedWidth, firstYouTubeTrailer, playsItself, youTubeId } from './source';
+import { directMime, expandedWidth, playsItself, youTubeTrailers, youTubeId } from './source';
 
 describe('youTubeId', () => {
     it('reads watch, short, embed and shorts links', () => {
@@ -24,10 +24,14 @@ describe('what plays', () => {
         expect(playsItself({ Type: 'Series' })).toBe(false);
     });
 
-    it('takes the first embeddable remote trailer', () => {
-        expect(firstYouTubeTrailer({ RemoteTrailers: [{ Url: 'https://vimeo.com/1' }, { Url: 'https://youtu.be/abcdefghijk' }] }))
-            .toBe('abcdefghijk');
-        expect(firstYouTubeTrailer({})).toBeNull();
+    it('lists the embeddable remote trailers in order, without repeats', () => {
+        expect(youTubeTrailers({ RemoteTrailers: [
+            { Url: 'https://vimeo.com/1' },
+            { Url: 'https://youtu.be/abcdefghijk' },
+            { Url: 'https://www.youtube.com/watch?v=bbbbbbbbbbb' },
+            { Url: 'https://www.youtube.com/watch?v=abcdefghijk' }
+        ] })).toEqual(['abcdefghijk', 'bbbbbbbbbbb']);
+        expect(youTubeTrailers({})).toEqual([]);
     });
 });
 
