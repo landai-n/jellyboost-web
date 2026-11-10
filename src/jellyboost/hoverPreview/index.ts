@@ -10,7 +10,11 @@
  *
  * Discover's posters get it too: titles of the library as above, the others with their TMDB trailer.
  *
- * Desktop pointers in horizontal rows only; TV layout, touch screens and wrapping grids never see it.
+ * Where the card is decides how it grows (see `Mode`): in a row that scrolls sideways it widens in place and its
+ * neighbours slide aside; in a wrapping grid its picture grows over its neighbours, so the grid does not reflow; in a list
+ * the video plays inside the row's own thumbnail.
+ *
+ * Desktop pointers only; TV layout and touch screens never see it.
  */
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import layoutManager from 'components/layoutManager';
@@ -54,8 +58,20 @@ type Item = PreviewItem & Record<string, any>;
 type HlsInstance = { destroy(): void, loadSource(url: string): void, attachMedia(el: HTMLMediaElement): void };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** row: widens in its sideways row. grid: grows over its neighbours. list: plays in the row's thumbnail. */
+type Mode = 'row' | 'grid' | 'list';
+
+/** A row of a list view (season episodes, libraries in list view, playlists). */
+const LIST_ITEM = '.listItem[data-id]';
+/** A list row's thumbnail narrower than this is too small to watch anything in. */
+const LIST_MIN_WIDTH = 120;
+/** A floating card keeps this far from its grid's edges. */
+const GRID_MARGIN = 8;
+
 interface Session {
     card: HTMLElement
+    mode: Mode
+    /** The picture: what the layer covers, and what grows in a grid. */
     scalable: HTMLElement
     apiClient: ApiClient
     layer?: HTMLElement
@@ -72,6 +88,8 @@ interface Session {
     onYouTubeMessage?: (e: MessageEvent) => void
     resizeObserver?: ResizeObserver
     revealYouTube?: () => void
+    /** In a grid: the picture's own width, and how far the grown one reaches past it on the left (negative) and right. */
+    grown?: { width: number, left: number, right: number }
 }
 
 let enabled = false;
@@ -110,13 +128,23 @@ function canPreview(): boolean {
 function previewCard(target: EventTarget | null): HTMLElement | null {
     if (!(target instanceof Element)) return null;
     const discover = target.closest<HTMLElement>(DISCOVER_CARD);
-    if (discover) return discover.closest('.jbd-row') && discover.querySelector('.jbd-art > img') ? discover : null;
+    if (discover) return discover.closest('.jbd-row, .jbd-grid') && discover.querySelector('.jbd-art > img') ? discover : null;
+    const listItem = target.closest<HTMLElement>(LIST_ITEM);
+    if (listItem) {
+        const thumb = listItem.querySelector('.listItemImage');
+        const fits = !!thumb && thumb.getBoundingClientRect().width >= LIST_MIN_WIDTH;
+        return fits && PREVIEW_TYPES.includes(listItem.dataset.type ?? '') ? listItem : null;
+    }
     const card = target.closest<HTMLElement>('.card[data-id]');
     if (!card || !PREVIEW_TYPES.includes(card.dataset.type ?? '')) return null;
-    // only rows that scroll sideways: in a wrapping grid a wider card would push the next ones to another line
-    if (!card.closest('.scrollSlider')) return null;
+    if (!card.closest('.scrollSlider, .itemsContainer')) return null;
     if (card.querySelector('.itemSelectionPanel') || !card.querySelector('.cardScalable')) return null;
     return card;
+}
+
+function modeOf(card: HTMLElement): Mode {
+    if (card.matches(LIST_ITEM)) return 'list';
+    return card.closest('.scrollSlider, .jbd-row') ? 'row' : 'grid';
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent?: HTMLElement): HTMLElementTagNameMap[K] {
@@ -525,10 +553,23 @@ function keepInView(row: ReturnType<typeof scroller>, overflow: number) {
     }
 }
 
-/** Widens the card in its row, then makes sure all of it is in view. */
+/** Shows the preview: the card widens in its row or grows over its grid; a list row's thumbnail just plays. */
 function open(s: Session) {
     if (s.closed || s.opened) return;
     s.opened = true;
+    if (s.mode === 'row') {
+        widenInRow(s);
+    } else if (s.mode === 'grid') {
+        growOverGrid(s);
+    }
+    // the layer may not exist yet when the item is slow: it fades in on its own when it comes
+    s.layer?.classList.add('jbHoverPreview-open');
+    if (s.layer) addMuteButton(s);
+    play(s);
+}
+
+/** Widens the card in its row (its neighbours slide aside), then makes sure all of it is in view. */
+function widenInRow(s: Session) {
     const { card, scalable } = s;
     const cardRect = card.getBoundingClientRect();
     const imgRect = scalable.getBoundingClientRect();
@@ -541,16 +582,43 @@ function open(s: Session) {
     scalable.style.height = `${imgRect.height}px`;
     setWidth(card, `${cardRect.width}px`);
     card.classList.add('jbHoverPreview-card');
-    // the layer may not exist yet when the item is slow: it fades in on its own when it comes
-    s.layer?.classList.add('jbHoverPreview-open');
     card.getBoundingClientRect(); // commit the start width before the transition
     card.style.transition = `width ${EXPAND_MS}ms cubic-bezier(0.2, 0, 0, 1)`;
     setWidth(card, `${cardRect.width + delta}px`);
 
     keepInView(row, cardRect.right + delta - (rowRect.right - 24));
+}
 
-    if (s.layer) addMuteButton(s);
-    play(s);
+/**
+ * In a wrapping grid a wider card would push the next ones to another line: the card keeps its place and its picture grows
+ * over its neighbours instead, centred on it and kept inside the grid.
+ */
+function growOverGrid(s: Session) {
+    const { card, scalable } = s;
+    const imgRect = scalable.getBoundingClientRect();
+    const grid = card.closest('.itemsContainer, .jbd-grid') ?? document.documentElement;
+    const gridRect = grid.getBoundingClientRect();
+    const target = expandedWidth(imgRect, Math.min(gridRect.width - 2 * GRID_MARGIN, window.innerWidth * 0.6));
+    const centred = imgRect.left - (target - imgRect.width) / 2;
+    const left = Math.max(gridRect.left + GRID_MARGIN, Math.min(centred, gridRect.right - GRID_MARGIN - target));
+    const offset = left - imgRect.left;
+
+    scalable.style.height = `${imgRect.height}px`;
+    scalable.style.width = `${imgRect.width}px`;
+    scalable.style.marginLeft = '0px';
+    card.classList.add('jbHoverPreview-card', 'jbHoverPreview-floating');
+    scalable.getBoundingClientRect(); // commit the start size before the transition
+    scalable.style.transition = `width ${EXPAND_MS}ms cubic-bezier(0.2, 0, 0, 1), margin-left ${EXPAND_MS}ms cubic-bezier(0.2, 0, 0, 1)`;
+    scalable.style.width = `${target}px`;
+    scalable.style.marginLeft = `${offset}px`;
+    s.grown = { width: imgRect.width, left: offset, right: target - imgRect.width + offset };
+
+    // Discover: the button that opens the title covers the card; it covers the grown picture too
+    const hit = card.querySelector<HTMLElement>('.jbd-card-hit');
+    if (hit) {
+        hit.style.left = `${offset}px`;
+        hit.style.right = `${-s.grown.right}px`;
+    }
 }
 
 function addMuteButton(s: Session) {
@@ -574,6 +642,8 @@ function addMuteButton(s: Session) {
         overlay.appendChild(btn);
     } else if (s.card.matches(DISCOVER_CARD)) {
         btn.classList.add('jbHoverPreview-mute-discover');
+        // over a grown picture: its right corner, past the card's
+        if (s.grown) btn.style.right = `calc(0.5em - ${s.grown.right}px)`;
         s.card.appendChild(btn);
     } else {
         s.layer.appendChild(btn);
@@ -599,12 +669,24 @@ function end(s: Session) {
     }
     s.muteBtn?.remove();
 
-    const { card, scalable, layer } = s;
+    const { layer } = s;
     if (!s.opened) {
         layer?.remove();
         return;
     }
     layer?.classList.remove('jbHoverPreview-open', 'jbHoverPreview-playing');
+    if (s.mode === 'row') {
+        narrowInRow(s);
+    } else if (s.mode === 'grid') {
+        shrinkInGrid(s);
+    } else {
+        // the layer fades out, then goes
+        window.setTimeout(() => layer?.remove(), EXPAND_MS + 20);
+    }
+}
+
+function narrowInRow(s: Session) {
+    const { card, scalable, layer } = s;
     card.classList.remove('jbHoverPreview-card');
     // back to the width the stylesheet gives it, measured without the inline width
     card.style.transition = 'none';
@@ -624,14 +706,32 @@ function end(s: Session) {
     }, EXPAND_MS + 20);
 }
 
+function shrinkInGrid(s: Session) {
+    const { card, scalable, layer, grown } = s;
+    if (grown) {
+        scalable.style.width = `${grown.width}px`;
+        scalable.style.marginLeft = '0px';
+    }
+    const hit = card.querySelector<HTMLElement>('.jbd-card-hit');
+    hit?.style.removeProperty('left');
+    hit?.style.removeProperty('right');
+    window.setTimeout(() => {
+        if (current?.card === card) return; // hovered again meanwhile
+        card.classList.remove('jbHoverPreview-card', 'jbHoverPreview-floating');
+        for (const prop of [ 'transition', 'width', 'height', 'margin-left' ]) scalable.style.removeProperty(prop);
+        layer?.remove();
+    }, EXPAND_MS + 20);
+}
+
 function begin(card: HTMLElement) {
     const apiClient: ApiClient | undefined = card.dataset.serverid ?
         ServerConnections.getApiClient(card.dataset.serverid) :
         ServerConnections.currentApiClient();
     if (!apiClient) return;
-    const scalable = card.querySelector<HTMLElement>('.cardScalable, .jbd-art');
+    const mode = modeOf(card);
+    const scalable = card.querySelector<HTMLElement>(mode === 'list' ? '.listItemImage' : '.cardScalable, .jbd-art');
     if (!scalable) return;
-    const s: Session = { card, scalable, apiClient, opened: false, closed: false, timers: [] };
+    const s: Session = { card, mode, scalable, apiClient, opened: false, closed: false, timers: [] };
     current = s;
     s.timers.push(window.setTimeout(() => {
         warm(s).then(() => {

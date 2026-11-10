@@ -138,6 +138,24 @@
     }
 }
 
+// A card growing over its grid: above its neighbours (its own box keeps its place).
+.jbHoverPreview-floating {
+    position: relative;
+    z-index: 5;
+    // cards are `contain: content`, whose paint containment would clip the picture at the card's edge
+    contain: none !important;
+
+    .cardScalable,
+    .jbd-art {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+}
+
+// A list row's thumbnail: the video covers it, under its play button.
+.listItemImage > .jbHoverPreview-layer {
+    z-index: 0;
+}
+
 // Discover posters: no dimming over the picture and the play disc out of its centre, small in the bottom-left corner
 // as on library cards; the mute button above the button that covers the card, in the bottom-right corner (the top
 // corners hold the rank and the status badge).
