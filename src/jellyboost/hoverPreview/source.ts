@@ -3,7 +3,9 @@
 export interface PreviewMediaSource {
     Id?: string | null
     Container?: string | null
-    MediaStreams?: { Type?: string | null, Codec?: string | null }[] | null
+    /** The audio track the server picked for this person (their audio language, else the file's default). */
+    DefaultAudioStreamIndex?: number | null
+    MediaStreams?: { Type?: string | null, Codec?: string | null, Index?: number | null, IsDefault?: boolean | null }[] | null
 }
 
 export interface PreviewItem {
@@ -79,6 +81,19 @@ export function directMime(source: PreviewMediaSource | undefined): string | nul
     const audio = audioCodec ? AUDIO_CODEC[audioCodec] : undefined;
     if (audioCodec && !audio) return null;
     return `${CONTAINER_MIME[container]}; codecs="${[video, audio].filter(Boolean).join(', ')}"`;
+}
+
+/**
+ * The audio track to ask the server for when it is not the one the browser plays by itself (the file's default
+ * track, else its first): an episode in French and English, played to someone who listens in English. Null when the
+ * browser's own choice is the right one.
+ */
+export function audioToSwitchTo(source: PreviewMediaSource | undefined): number | null {
+    const wanted = source?.DefaultAudioStreamIndex;
+    const audio = (source?.MediaStreams ?? []).filter(s => s.Type === 'Audio');
+    if (wanted == null || wanted < 0 || audio.length < 2 || !audio.some(s => s.Index === wanted)) return null;
+    const played = audio.find(s => s.IsDefault) ?? audio[0];
+    return played.Index === wanted ? null : wanted;
 }
 
 /**

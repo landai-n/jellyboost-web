@@ -20,6 +20,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import layoutManager from 'components/layoutManager';
 import globalize from 'lib/globalize';
 import {
+    audioToSwitchTo,
     directMime,
     expandedWidth,
     youTubeTrailers,
@@ -228,7 +229,7 @@ function loadHls(s: Session, video: HTMLVideoElement, url: string) {
     }).catch(() => undefined);
 }
 
-function hlsUrl(s: Session, item: Item, mediaSourceId: string, probe: HTMLVideoElement): string {
+function hlsUrl(s: Session, item: Item, mediaSourceId: string, probe: HTMLVideoElement, audioStreamIndex: number | null): string {
     const hevc = probe.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"') !== '';
     s.playSessionId = `jbpreview${Date.now().toString(36)}${++sessionCount}`;
     return s.apiClient.getUrl(`Videos/${item.Id}/master.m3u8`, {
@@ -241,6 +242,7 @@ function hlsUrl(s: Session, item: Item, mediaSourceId: string, probe: HTMLVideoE
         AudioCodec: 'aac',
         TranscodingMaxAudioChannels: 2,
         SegmentContainer: hevc ? 'mp4' : 'ts',
+        ...(audioStreamIndex === null ? {} : { AudioStreamIndex: audioStreamIndex }),
         MinSegments: 1,
         BreakOnNonKeyFrames: true,
         StartTimeTicks: 0
@@ -284,7 +286,9 @@ function loadFile(s: Session, item: Item) {
 
     const video = newVideo(s);
     const mime = directMime(source);
-    const direct = !!mime && video.canPlayType(mime) !== '';
+    // the browser plays the file's default audio track: another one (the person's language) goes through the server
+    const audio = audioToSwitchTo(source);
+    const direct = audio === null && !!mime && video.canPlayType(mime) !== '';
     if (direct) {
         video.src = s.apiClient.getUrl(`Videos/${item.Id}/stream`, {
             static: true,
@@ -295,12 +299,12 @@ function loadFile(s: Session, item: Item) {
         video.addEventListener('error', () => {
             if (!s.closed && !s.playSessionId) {
                 video.removeAttribute('src');
-                loadHls(s, video, hlsUrl(s, item, source.Id!, video));
+                loadHls(s, video, hlsUrl(s, item, source.Id!, video, audio));
                 if (s.opened) play(s);
             }
         }, { once: true });
     } else {
-        loadHls(s, video, hlsUrl(s, item, source.Id, video));
+        loadHls(s, video, hlsUrl(s, item, source.Id, video, audio));
     }
 }
 

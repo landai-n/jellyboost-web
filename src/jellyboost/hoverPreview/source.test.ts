@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { directMime, expandedWidth, playsItself, youTubeTrailers, youTubeId } from './source';
+import { audioToSwitchTo, directMime, expandedWidth, playsItself, youTubeTrailers, youTubeId } from './source';
 
 describe('youTubeId', () => {
     it('reads watch, short, embed and shorts links', () => {
@@ -70,5 +70,25 @@ describe('expandedWidth', () => {
     it('stays under the limit, never narrower than the card', () => {
         expect(expandedWidth({ width: 200, height: 300 }, 400)).toBe(400);
         expect(expandedWidth({ width: 500, height: 300 }, 400)).toBe(500);
+    });
+});
+
+describe('audioToSwitchTo', () => {
+    const tracks = [
+        { Type: 'Video', Index: 0 },
+        { Type: 'Audio', Index: 1, IsDefault: true },
+        { Type: 'Audio', Index: 2, IsDefault: false }
+    ];
+
+    it('asks for the track the server picked when the browser would play another', () => {
+        expect(audioToSwitchTo({ DefaultAudioStreamIndex: 2, MediaStreams: tracks })).toBe(2);
+    });
+
+    it('leaves the browser alone when it plays the right track', () => {
+        expect(audioToSwitchTo({ DefaultAudioStreamIndex: 1, MediaStreams: tracks })).toBeNull();
+        expect(audioToSwitchTo({ DefaultAudioStreamIndex: 1, MediaStreams: tracks.map(t => ({ ...t, IsDefault: false })) })).toBeNull();
+        expect(audioToSwitchTo({ DefaultAudioStreamIndex: 1, MediaStreams: tracks.slice(0, 2) })).toBeNull();
+        expect(audioToSwitchTo({ MediaStreams: tracks })).toBeNull();
+        expect(audioToSwitchTo(undefined)).toBeNull();
     });
 });
