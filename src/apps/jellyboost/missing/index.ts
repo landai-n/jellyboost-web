@@ -269,20 +269,25 @@ function episodeRow(episode: MissingEpisode, canRequest: boolean, rowClass: stri
     const title = `${episode.episode}. ${episode.name || globalize.translate('JellyboostMissingEpisode', episode.episode)}`;
     const date = airDateLabel(episode.airDate);
     const label = stateLabel(episode.state, episode.progress);
-    const secondary = [ episode.state === 'upcoming' && date ? globalize.translate('JellyboostMissingAirs', date) : date, label ]
+    const withButton = canRequest && episode.state === 'missing';
+    // the state is said once: next to the date beside a Request button, else by the badge
+    const secondary = [ episode.state === 'upcoming' && date ? globalize.translate('JellyboostMissingAirs', date) : date, withButton ? label : null ]
         .filter(Boolean).join(' · ');
-    const action = canRequest && episode.state === 'missing' ?
+    // rows built with a content wrapper (the season page's large rows) lay out their parts inside it
+    const wrapped = rowClass.split(' ').includes('listItem-withContentWrapper');
+    const action = withButton ?
         `<button is="emby-button" type="button" class="raised button-submit jbMissingRequest" data-jb-request="episode" data-season="${episode.season}" data-episode="${episode.episode}">
             <span>${escapeHtml(globalize.translate('JellyboostRequest'))}</span>
         </button>` :
         `<span class="jbMissingBadge jbMissingBadge-${episode.state} jbMissingRowBadge">${escapeHtml(label)}</span>`;
-    return fromHtml(`<div class="${rowClass} jbMissing jbMissingRow jbMissingRow-${episode.state}" data-jb-episode="${episode.episode}">
-        <div class="${imageClass} jbMissingThumb"><span class="material-icons ${iconOf(episode.state)}" aria-hidden="true"></span></div>
+    const parts = `<div class="${imageClass} jbMissingThumb"><span class="material-icons ${iconOf(episode.state)}" aria-hidden="true"></span></div>
         <div class="listItemBody">
             <div class="listItemBodyText"><bdi>${escapeHtml(title)}</bdi></div>
             <div class="secondary listItemBodyText">${escapeHtml(secondary)}</div>
         </div>
-        <div class="jbMissingRowAction">${action}</div>
+        <div class="listViewUserDataButtons jbMissingRowAction">${action}</div>`;
+    return fromHtml(`<div class="${rowClass} jbMissing jbMissingRow jbMissingRow-${episode.state}" data-jb-episode="${episode.episode}">
+        ${wrapped ? `<div class="listItem-content">${parts}</div>` : parts}
     </div>`);
 }
 
