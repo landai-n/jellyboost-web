@@ -13,6 +13,7 @@ import type {
     TestBody,
     TestService
 } from './types';
+import type { MissingRequestBody, MissingResponse } from '../missing/types';
 
 export * from './types';
 
@@ -114,6 +115,11 @@ export function createDiscoverApi(
             call<MessageResponse>('POST', 'Request', undefined, normalizeBody(body)),
         searchAgain: (body: RequestBody) =>
             call<MessageResponse>('POST', 'Search', undefined, normalizeBody(body)),
+        /** A series: its seasons and what each lacks. A season: that season with its episodes. */
+        missing: (itemId: string) => call<MissingResponse>('GET', `Missing/${encodeURIComponent(itemId)}`),
+        /** Asks for missing seasons and episodes of a series (never turns on "follow new episodes"). */
+        requestMissing: (itemId: string, body: MissingRequestBody) =>
+            call<MessageResponse>('POST', `Missing/${encodeURIComponent(itemId)}/Request`, undefined, body),
 
         // admin only
         effective: () => call<unknown>('GET', 'Config/Effective').then(e => pascalKeys<EffectiveConfig>(e)),

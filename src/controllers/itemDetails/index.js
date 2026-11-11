@@ -36,6 +36,7 @@ import Events from 'utils/events';
 import { destroyJellyboostKeepForever, loadJellyboostKeepForever } from 'apps/jellyboost/keepforever'; // JELLYBOOST: "Keep forever" button next to the favourite heart
 import { destroyJellyboostLeaving, loadJellyboostLeaving } from 'apps/jellyboost/leaving'; // JELLYBOOST: "leaving soon" countdown and Keep it
 import { destroyJellyboostReleases, loadJellyboostReleases } from 'apps/jellyboost/releases'; // JELLYBOOST: native "better version" panel
+import { decorateJellyboostMissing, destroyJellyboostMissing } from 'apps/jellyboost/missing'; // JELLYBOOST: missing seasons and episodes, with Request
 import { getItemBackdropImageUrl } from 'utils/jellyfin-apiclient/backdropImage';
 import { audioEntries, entryFor, subtitleEntries } from 'jellyboost/playback/trackMenu'; // JELLYBOOST: plain-language track pickers
 import { uiLocale } from 'jellyboost/locale'; // JELLYBOOST
@@ -1507,6 +1508,9 @@ function renderChildren(page, item) {
         }
         childrenItemsContainer.innerHTML = html;
         imageLoader.lazyChildren(childrenItemsContainer);
+        if (item.Type == 'Series' || item.Type == 'Season') {
+            decorateJellyboostMissing(childrenItemsContainer, item, result.Items); // JELLYBOOST
+        }
         if (item.Type == 'BoxSet') {
             const collectionItemTypes = [{
                 name: globalize.translate('Movies'),
@@ -2165,6 +2169,7 @@ export default function (view, params) {
             destroyJellyboostKeepForever(view); // JELLYBOOST
             destroyJellyboostLeaving(view); // JELLYBOOST
             destroyJellyboostReleases(view); // JELLYBOOST
+            destroyJellyboostMissing(view); // JELLYBOOST
             currentItem = null;
             self._currentPlaybackMediaSources = null;
             self.currentRecordingFields = null;

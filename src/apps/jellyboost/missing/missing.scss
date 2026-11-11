@@ -1,0 +1,126 @@
+// JELLYBOOST: the missing seasons and episodes of a series page (apps/jellyboost/missing). Badge colours are Discover's.
+$plate: var(--dscv-plate, linear-gradient(135deg, var(--jb-surface-variant, #262a33), var(--jb-surface, #14161b)));
+$surface: var(--dscv-surface, var(--jb-glass, rgba(128, 128, 128, 0.15)));
+$radius: var(--dscv-radius-sm, var(--jb-radius-card, 0.3em));
+
+.jbMissingBadge {
+    display: inline-block;
+    padding: 0.15em 0.55em;
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #fff;
+    white-space: nowrap;
+    background: #546e7a;
+    border-radius: 1em;
+
+    &.jbMissingBadge-missing,
+    &.jbMissingBadge-partial {
+        background: #ef6c00;
+    }
+
+    &.jbMissingBadge-requested {
+        background: #6a1b9a;
+    }
+
+    &.jbMissingBadge-downloading {
+        background: #1565c0;
+    }
+}
+
+// on a poster: top right, like Discover's status
+.cardScalable > .jbMissingBadge {
+    position: absolute;
+    top: 0.4em;
+    right: 0.4em;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.jbMissingPoster {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    background: $plate;
+    border: 2px dashed rgba(128, 128, 128, 0.45);
+    border-radius: $radius;
+    opacity: 0.7;
+
+    &.jbMissingPoster-requestable {
+        cursor: pointer;
+        transition: opacity 0.15s ease, border-color 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--jb-primary, #00a4dc);
+            outline: none;
+            opacity: 1;
+        }
+    }
+}
+
+.jbMissingPosterIcon {
+    font-size: 3em;
+    opacity: 0.6;
+}
+
+.jbMissingCard .cardText {
+    opacity: 0.7;
+}
+
+// ---- season page rows
+.jbMissingRow {
+    align-items: center;
+
+    .listItemBody {
+        opacity: 0.65;
+    }
+}
+
+.jbMissingThumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $plate;
+    border: 2px dashed rgba(128, 128, 128, 0.35);
+    border-radius: $radius;
+    opacity: 0.6;
+
+    .material-icons {
+        font-size: 2em;
+    }
+}
+
+.jbMissingRowAction {
+    flex-shrink: 0;
+    padding: 0 1em;
+}
+
+.jbMissingRequest {
+    margin: 0;
+}
+
+.jbMissing-busy {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.jbMissingBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 1em;
+    padding: 0.6em 1em;
+    background: $surface;
+    border-radius: $radius;
+}
