@@ -50,7 +50,7 @@ export function parseViewState(params: URLSearchParams, fallbackType: MediaType 
 
 /** The shortest URL parameters that give `state` back: defaults are left out. */
 export function toSearchParams(state: ViewState): URLSearchParams {
-    const params = new URLSearchParams(); // eslint-disable-line compat/compat
+    const params = new URLSearchParams();
     params.set('type', state.type);
     if (state.rowId) {
         params.set('row', state.rowId);

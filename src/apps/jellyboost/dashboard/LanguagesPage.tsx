@@ -88,7 +88,7 @@ const UnderstoodTable: FC<{ status: LanguagesStatus, locale: string }> = ({ stat
 
 /** Dashboard > Jellyboost > Languages: where the translations stand per language, "Fetch now", and the languages no tier looks for. */
 const LanguagesPage: FC = () => {
-    const locale = globalize.getCurrentLocale();
+    const locale = globalize.getCurrentLocale() ?? 'en-us';
     const queryClient = useQueryClient();
     const status = useQuery({
         queryKey: QUERY_KEY,

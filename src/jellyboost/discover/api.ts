@@ -38,7 +38,7 @@ export class DiscoverApiError extends Error {
 
 /** `base/Jellyboost/Discover/<path>?<query>`; null and undefined query values are left out. */
 export function buildUrl(basePath: string, path: string, query: Query = {}): string {
-    const search = new URLSearchParams(); // eslint-disable-line compat/compat
+    const search = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
         if (value !== null && value !== undefined) search.set(key, String(value));
     }

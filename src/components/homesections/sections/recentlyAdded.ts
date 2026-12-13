@@ -1,26 +1,32 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
-import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
+import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
+import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
+import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
 import type { ApiClient } from 'jellyfin-apiclient';
 
+import { getLatestMediaQuery } from 'apps/legacy/features/libraries/api/useLatestMedia';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
+import { getBackdropShape, getPortraitShape, getSquareShape } from 'components/cardbuilder/utils/shape';
 import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
-import { getBackdropShape, getPortraitShape, getSquareShape } from 'utils/card';
+import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
+import { queryClient } from 'utils/query/queryClient';
 
 import { renderCardsSection } from './cardsSection';
 import type { SectionOptions } from './section';
 
 function getFetchLatestItemsFn(
-    serverId: string,
+    apiClient: ApiClient,
+    user: UserDto | undefined,
     parentId: string | undefined,
     collectionType: string | null | undefined,
     { enableOverflow }: SectionOptions
 ) {
     return function () {
-        const apiClient = ServerConnections.getApiClient(serverId);
+        const api = ServerConnections.getApi(apiClient.serverId());
+
         let limit = 16;
 
         if (enableOverflow) {
@@ -36,14 +42,23 @@ function getFetchLatestItemsFn(
         }
 
         const options = {
-            Limit: limit,
-            Fields: 'PrimaryImageAspectRatio,Path',
-            ImageTypeLimit: 1,
-            EnableImageTypes: 'Primary,Backdrop,Thumb',
-            ParentId: parentId
+            userId: user?.Id,
+            limit,
+            fields: [
+                ItemFields.PrimaryImageAspectRatio,
+                ItemFields.Path
+            ],
+            imageTypeLimit: 1,
+            enableImageTypes: [
+                ImageType.Primary,
+                ImageType.Backdrop,
+                ImageType.Thumb
+            ],
+            parentId
         };
 
-        return apiClient.getLatestItems(options);
+        return queryClient
+            .fetchQuery(getLatestMediaQuery(api, options));
     };
 }
 
@@ -67,6 +82,7 @@ export function getLatestItemsHtmlFn(
             items: items,
             shape: shape,
             preferThumb: viewType !== 'movies' && viewType !== 'tvshows' && itemType !== 'Channel' && viewType !== 'music' ? 'auto' : null,
+            preferParentPoster: true,
             showUnplayedIndicator: false,
             showChildCountIndicator: true,
             context: 'home',
@@ -96,7 +112,7 @@ function renderLatestSection(
             title: globalize.translate('LatestFromLibrary', parent.Name),
             href: appRouter.getRouteUrl(parent, { section: 'latest' })
         },
-        getFetchLatestItemsFn(apiClient.serverId(), parent.Id, parent.CollectionType, options),
+        getFetchLatestItemsFn(apiClient, user, parent.Id, parent.CollectionType, options),
         getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options),
         options
     );

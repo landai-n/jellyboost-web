@@ -32,7 +32,7 @@ export class ArchiveApiError extends Error {
 
 /** `base/Jellyboost/Archive/<path>?<query>`; null and undefined query values are left out. */
 export function buildUrl(basePath: string, path: string, query: Query = {}): string {
-    const search = new URLSearchParams(); // eslint-disable-line compat/compat
+    const search = new URLSearchParams();
     for (const [ key, value ] of Object.entries(query)) {
         if (value !== null && value !== undefined && value !== '') search.set(key, String(value));
     }

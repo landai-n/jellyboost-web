@@ -1,4 +1,4 @@
-/* eslint-disable compat/compat, sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch runs in jsdom */
+/* eslint-disable sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch runs in jsdom */
 import { describe, expect, it, vi } from 'vitest';
 
 import { buildUrl, createReleasesApi, parseError, ReleasesApiError } from './api';
@@ -77,4 +77,4 @@ describe('releases API', () => {
     });
 });
 
-/* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */
+/* eslint-enable sonarjs/no-clear-text-protocols */

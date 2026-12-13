@@ -1,4 +1,4 @@
-import { getConfigurationApi } from '@jellyfin/sdk/lib/utils/api/configuration-api';
+import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -39,7 +39,7 @@ export const SettingsSection: FC<Props> = ({ raw }) => {
     const save = useMutation({
         mutationFn: async () => {
             if (!api) throw new Error('No Api instance available');
-            const configApi = getConfigurationApi(api);
+            const configApi = getSystemApi(api);
             // the latest saved values, so that settings this page does not know about are kept
             const { data: latest } = await configApi.getNamedConfiguration({ key: CONFIG_KEY });
             await configApi.updateNamedConfiguration({ key: CONFIG_KEY, body: JSON.stringify(toPayload(pascalKeys<Record<string, unknown>>(latest), form)) });

@@ -1,4 +1,3 @@
-/* eslint-disable compat/compat */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PreparedStreamHolder, type PreparedStream } from './controller';
@@ -136,5 +135,3 @@ describe('PreparedStreamHolder', () => {
         expect(deps.prefetch).not.toHaveBeenCalled();
     });
 });
-
-/* eslint-enable compat/compat */

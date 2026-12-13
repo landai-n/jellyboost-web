@@ -1,5 +1,5 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
-import { getItemsApi } from '@jellyfin/sdk/lib/utils/api/items-api';
+import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import Alert from '@mui/material/Alert';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -72,7 +72,7 @@ export const ItemActionsSection: FC = () => {
     const search = useQuery({
         queryKey: [ 'JellyboostArchive', 'search', term ],
         queryFn: async ({ signal }): Promise<PickerItem[]> => {
-            const { data } = await getItemsApi(api!).getItems({
+            const { data } = await getLibraryApi(api!).getItems({
                 userId: user?.Id,
                 searchTerm: term,
                 includeItemTypes: [ BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Season ],

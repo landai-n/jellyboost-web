@@ -16,6 +16,7 @@
  *
  * Desktop pointers only; TV layout and touch screens never see it.
  */
+import ResizeObserver from 'resize-observer-polyfill';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import layoutManager from 'components/layoutManager';
 import globalize from 'lib/globalize';

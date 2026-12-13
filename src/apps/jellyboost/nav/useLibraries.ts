@@ -1,11 +1,11 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import { getItemsApi } from '@jellyfin/sdk/lib/utils/api/items-api';
+import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { useQuery } from '@tanstack/react-query';
 
 import { appRouter } from 'components/router/appRouter';
 import { useApi } from 'hooks/useApi';
-import { useUserViews } from 'hooks/useUserViews';
+import { useUserViews } from 'hooks/api/useUserViews';
 import { getLibraryIcon } from 'utils/image';
 
 export interface NavLibrary {
@@ -30,7 +30,7 @@ const COUNTED_KINDS: Partial<Record<string, BaseItemKind[]>> = {
 /** The signed-in user's libraries, as the sidebar and the Libraries menu list them, with item counts. */
 export function useLibraries(): NavLibrary[] {
     const { api, user } = useApi();
-    const { data: views } = useUserViews(user?.Id);
+    const { data: views } = useUserViews({ userId: user?.Id });
 
     const items = views?.Items ?? [];
     const ids = items.map(i => i.Id).join(',');
@@ -41,7 +41,7 @@ export function useLibraries(): NavLibrary[] {
             const entries = await Promise.all(items.map(async view => {
                 const kinds = view.CollectionType ? COUNTED_KINDS[view.CollectionType] : undefined;
                 if (!view.Id || !kinds) return [ view.Id, undefined ] as const;
-                const { data } = await getItemsApi(api!).getItems({
+                const { data } = await getLibraryApi(api!).getItems({
                     userId: user?.Id,
                     parentId: view.Id,
                     includeItemTypes: kinds,

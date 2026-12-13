@@ -1,4 +1,4 @@
-/* eslint-disable compat/compat, sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch runs in jsdom */
+/* eslint-disable sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch runs in jsdom */
 import { describe, expect, it, vi } from 'vitest';
 
 import { ArchiveApiError } from '../archive/api';
@@ -66,4 +66,4 @@ describe('languages status labels', () => {
         expect(taskStateKey(task({ lastRunEnd: '2026-11-04T10:30:00Z', lastRunStatus: 'Failed' }))).toBe('JellyboostLanguagesTaskLastRunFailed');
     });
 });
-/* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */
+/* eslint-enable sonarjs/no-clear-text-protocols */

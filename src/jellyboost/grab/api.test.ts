@@ -1,4 +1,4 @@
-/* eslint-disable compat/compat, sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch/URLSearchParams run in jsdom */
+/* eslint-disable sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch/URLSearchParams run in jsdom */
 import { describe, expect, it, vi } from 'vitest';
 
 import { ArchiveApiError } from '../archive/api';
@@ -152,4 +152,4 @@ describe('grab API', () => {
     });
 });
 
-/* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */
+/* eslint-enable sonarjs/no-clear-text-protocols */

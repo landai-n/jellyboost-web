@@ -1,4 +1,4 @@
-import { getConfigurationApi } from '@jellyfin/sdk/lib/utils/api/configuration-api';
+import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -98,7 +98,7 @@ const DiscoverSettingsForm: FC<FormProps> = ({ initial, users, defaultRows }) =>
     const save = useMutation({
         mutationFn: async () => {
             if (!api) throw new Error('No Api instance available');
-            const configApi = getConfigurationApi(api);
+            const configApi = getSystemApi(api);
             // the latest saved values, so that settings this page does not know about are kept
             const { data: latest } = await configApi.getNamedConfiguration({ key: CONFIG_KEY });
             const payload = toPayload(pascalKeys<Record<string, unknown>>(latest), form);

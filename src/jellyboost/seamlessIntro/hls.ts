@@ -1,4 +1,3 @@
-/* eslint-disable compat/compat -- URL is available in every supported browser */
 /** Pure helpers to find the URLs hls.js would request first. */
 
 export function resolveUrl(ref: string, base: string): string {
@@ -40,5 +39,3 @@ export function parseMediaPlaylist(text: string, baseUrl: string, maxSegments = 
     }
     return { initUrl, segmentUrls };
 }
-
-/* eslint-enable compat/compat */

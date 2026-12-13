@@ -1,6 +1,7 @@
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import React, { type FC, type PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import ResizeObserver from 'resize-observer-polyfill';
 
 import globalize from 'lib/globalize';
 
@@ -38,10 +39,10 @@ const Row: FC<PropsWithChildren<RowProps>> = ({ title, note, url, children }) =>
         // no wheel handler: a vertical wheel always scrolls the page; the row scrolls natively with a
         // sideways trackpad swipe or Shift+wheel (as jellyfin-web's own rows, which only take deltaX)
 
-        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-        observer?.observe(el);
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
         return () => {
-            observer?.disconnect();
+            observer.disconnect();
         };
     }, [ measure ]);
 

@@ -1,4 +1,3 @@
-/* eslint-disable compat/compat, sonarjs/no-clear-text-protocols -- test fixtures: plain-http hosts, and fetch/URLSearchParams run in jsdom */
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -117,5 +116,3 @@ describe('infinite scroll', () => {
         expect(nextPage({ page: 3, totalPages: 3 })).toBeUndefined();
     });
 });
-
-/* eslint-enable compat/compat, sonarjs/no-clear-text-protocols */
