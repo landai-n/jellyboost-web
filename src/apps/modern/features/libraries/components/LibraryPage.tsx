@@ -7,7 +7,7 @@ import Page from 'components/Page';
 import useCurrentTab from 'hooks/useCurrentTab';
 import { useUserViews } from 'hooks/api/useUserViews';
 
-import { useLibraryViewChips } from 'apps/jellyboost/modern/useLibraryViewChips'; // JELLYBOOST: view chips
+import { libraryTitle, useLibraryViewChips } from 'apps/jellyboost/modern/useLibraryViewChips'; // JELLYBOOST: view chips, title
 
 import LibraryToolbar from './LibraryToolbar';
 import PageTabContent from './PageTabContent';
@@ -62,7 +62,7 @@ const LibraryPage: FC<LibraryPageProps> = ({
             id={PAGE_IDS[type]}
             className={'mainAnimatedPage libraryPage pageWithAbsoluteTabs withTabs'}
             backDropType={PAGE_BACKDROPS[type]}
-            title={libraryName || undefined}
+            title={libraryName || libraryTitle(type)} /* JELLYBOOST: never the previous screen's */
         >
             {isJellyboostChrome && <LibraryToolbar />}{/* JELLYBOOST: the toolbar scrolls with the content */}
             <PageTabContent

@@ -1,3 +1,4 @@
+import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -8,6 +9,27 @@ import globalize from 'lib/globalize';
 import { useJellyboostChrome } from './useJellyboostChrome';
 
 import './libraryBar.scss';
+
+const TITLES: Partial<Record<CollectionType, string>> = {
+    [CollectionType.Books]: 'Books',
+    [CollectionType.Boxsets]: 'Collections',
+    [CollectionType.Homevideos]: 'HomeVideosPhotos',
+    [CollectionType.Livetv]: 'LiveTV',
+    [CollectionType.Movies]: 'Movies',
+    [CollectionType.Music]: 'TabMusic',
+    [CollectionType.Musicvideos]: 'MusicVideos',
+    [CollectionType.Playlists]: 'Playlists',
+    [CollectionType.Tvshows]: 'Shows'
+};
+
+/**
+ * The top bar's title for a library screen the person has no library of its own for (Playlists, Collections):
+ * the kind of library, instead of the previous screen's title, which libraryMenu keeps when a page has none.
+ */
+export const libraryTitle = (type: CollectionType) => {
+    const key = TITLES[type];
+    return key ? globalize.translate(key) : '-';
+};
 
 interface TabChangeEvent extends Event {
     detail: { selectedTabIndex: number }
