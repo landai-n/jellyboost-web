@@ -4,8 +4,8 @@ import { DEFAULT_THEME_OPTIONS } from './_base/theme';
 import appletv from './appletv';
 import blueradiance from './blueradiance';
 import dark from './dark';
-import jellyboost from './jellyboost'; // JELLYBOOST
-import jellyboostLight from './jellyboost-light'; // JELLYBOOST
+import jellyboost from './jellyboost'; // JELLYBOOST: Jellyboost themes
+import jellyboostLight from './jellyboost-light'; // JELLYBOOST: Jellyboost themes
 import light from './light';
 import purplehaze from './purplehaze';
 import wmc from './wmc';
