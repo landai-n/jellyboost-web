@@ -125,8 +125,10 @@ html[data-theme^="jellyboost"] {
             padding-bottom: $pill-clearance;
         }
 
-        &.jbNav .nowPlayingBar {
-            bottom: $pill-clearance !important;
+        /* The now-playing bar sits above the pill: its fixed container (web's app footer) moves, the bar itself
+           is not positioned. */
+        &.jbNav .appfooter {
+            bottom: $pill-clearance;
         }
     }
 
@@ -335,6 +337,11 @@ html[data-theme^="jellyboost"] {
         /* Pages, legacy and React alike, are absolutely placed against the viewport. */
         &.jbNav .skinBody > .page {
             inset-inline-start: var(--jb-sidebar-width) !important;
+        }
+
+        /* The now-playing bar spans the content, beside the sidebar instead of over its account card. */
+        &.jbNav .appfooter {
+            inset-inline-start: var(--jb-sidebar-width);
         }
 
         &.jbNav .skinHeader .pageTitleWithDefaultLogo,
