@@ -6,7 +6,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import React from 'react';
+import React, { type PropsWithChildren } from 'react'; // JELLYBOOST: PropsWithChildren
 
 import { DATE_LOCALE_OPTIONS, LANGUAGE_OPTIONS } from 'apps/modern/features/preferences/constants/locales';
 import { appHost } from 'components/apphost';
@@ -21,13 +21,16 @@ interface LocalizationPreferencesProps {
     values: DisplaySettingsValues;
 }
 
-export function LocalizationPreferences({ onChange, values }: Readonly<LocalizationPreferencesProps>) {
-    if (!appHost.supports(AppFeature.DisplayLanguage) && !datetime.supportsLocalization()) {
+// JELLYBOOST: children (the per-user languages) open the section
+export function LocalizationPreferences({ onChange, values, children }: Readonly<PropsWithChildren<LocalizationPreferencesProps>>) {
+    if (!children && !appHost.supports(AppFeature.DisplayLanguage) && !datetime.supportsLocalization()) {
         return null;
     }
     return (
         <Stack spacing={3}>
             <Typography variant='h2'>{globalize.translate('Localization')}</Typography>
+
+            {children}
 
             { appHost.supports(AppFeature.DisplayLanguage) && (
                 <FormControl fullWidth>

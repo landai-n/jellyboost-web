@@ -50,7 +50,8 @@ export function useJellyboostLanguages(): JellyboostLanguages {
     const locale = globalize.getCurrentLocale() ?? 'en-us';
 
     const { data } = useQuery({
-        queryKey: [ QUERY_KEY, userId ],
+        // the release panel keeps the languages alone under [ QUERY_KEY, userId ]; saving invalidates both
+        queryKey: [ QUERY_KEY, userId, 'cultures' ],
         queryFn: async () => {
             const [ allCultures, languages ] = await Promise.all([
                 apiClient!.getCultures() as Promise<Culture[]>,

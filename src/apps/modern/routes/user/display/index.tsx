@@ -62,16 +62,17 @@ export default function UserDisplayPreferences() {
                     style={{ margin: 'auto' }}
                 >
                     <Stack spacing={4}>
-                        {/* JELLYBOOST: per-user languages, above the interface language that follows them */}
-                        <JellyboostLanguagePreferences
-                            languages={jellyboostLanguages}
-                            interfaceLanguage={values.language}
-                            onFieldChange={updateField}
-                        />
                         <LocalizationPreferences
                             onChange={handleFieldChange}
                             values={values}
-                        />
+                        >
+                            {/* JELLYBOOST: per-user languages, above the interface language that follows them */}
+                            <JellyboostLanguagePreferences
+                                languages={jellyboostLanguages}
+                                interfaceLanguage={values.language}
+                                onFieldChange={updateField}
+                            />
+                        </LocalizationPreferences>
                         <DisplayPreferences
                             onChange={handleFieldChange}
                             values={values}
