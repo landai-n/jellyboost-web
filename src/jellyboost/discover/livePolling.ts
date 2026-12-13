@@ -18,9 +18,10 @@ export function shouldPoll(now: number, lastMessageAt: number | null, intervalMs
 
 export interface LiveFeedDeps {
     fetchLive: () => Promise<LiveInfo>
-    /** Sends a message over the Jellyfin WebSocket (a no-op when it is closed). */
-    sendMessage: (name: string, data: unknown) => void
-    /** Listens to `JellyboostDiscoverLive`; returns the unsubscribe function. */
+    /**
+     * Subscribes to `JellyboostDiscoverLive` on the Jellyfin WebSocket, which asks the server for the push (and asks
+     * again after a reconnect); the returned function unsubscribes, which stops it.
+     */
     onPush: (handler: (data: unknown) => void) => () => void
     now?: () => number
     setInterval?: (fn: () => void, ms: number) => unknown
@@ -83,13 +84,8 @@ export function createLiveFeed(deps: LiveFeedDeps): LiveFeed {
 
     const tick = () => {
         if (isHidden()) return;
-        if (shouldPoll(now(), lastMessageAt, intervalMs)) {
-            // no push: ask again to be pushed (the socket may have been re-opened) and poll.
-            // Stop first so a subscription that is still alive on the server is not doubled.
-            deps.sendMessage(LIVE_STOP_MESSAGE, null);
-            deps.sendMessage(LIVE_START_MESSAGE, null);
-            void poll();
-        }
+        // no push within the interval (the socket may be down, or reconnecting): poll
+        if (shouldPoll(now(), lastMessageAt, intervalMs)) void poll();
     };
 
     const start = () => {
@@ -97,7 +93,6 @@ export function createLiveFeed(deps: LiveFeedDeps): LiveFeed {
             lastMessageAt = now();
             publish(normalizeLive(data));
         });
-        deps.sendMessage(LIVE_START_MESSAGE, null);
         void poll();
         timer = setTimer(tick, intervalMs);
     };
@@ -108,7 +103,6 @@ export function createLiveFeed(deps: LiveFeedDeps): LiveFeed {
         if (timer !== null) clearTimer(timer);
         timer = null;
         lastMessageAt = null;
-        deps.sendMessage(LIVE_STOP_MESSAGE, null);
     };
 
     return {

@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     createLiveFeed,
     LIVE_INTERVAL_MS,
-    LIVE_START_MESSAGE,
-    LIVE_STOP_MESSAGE,
     shouldPoll,
     type LiveFeedDeps
 } from './livePolling';
@@ -34,23 +32,24 @@ describe('createLiveFeed', () => {
     let clock = 0;
     let push: ((data: unknown) => void) | null = null;
     let deps: LiveFeedDeps;
-    const sent: string[] = [];
+    const subscriptions: string[] = [];
     const fetchLive = vi.fn<() => Promise<LiveInfo>>();
 
     beforeEach(() => {
         vi.useFakeTimers();
         clock = 0;
         push = null;
-        sent.length = 0;
+        subscriptions.length = 0;
         fetchLive.mockReset();
         fetchLive.mockResolvedValue(live('movie:1'));
         deps = {
             fetchLive,
-            sendMessage: name => sent.push(name),
             onPush: handler => {
                 push = handler;
+                subscriptions.push('subscribe');
                 return () => {
                     push = null;
+                    subscriptions.push('unsubscribe');
                 };
             },
             now: () => clock,
@@ -73,12 +72,12 @@ describe('createLiveFeed', () => {
         const off = feed.subscribe(() => undefined);
         await flush();
 
-        expect(sent).toEqual([ LIVE_START_MESSAGE ]);
+        expect(subscriptions).toEqual([ 'subscribe' ]);
         expect(fetchLive).toHaveBeenCalledTimes(1);
         expect(feed.getSnapshot()?.statuses.get('movie:1')).toBe('available');
 
         off();
-        expect(sent).toEqual([ LIVE_START_MESSAGE, LIVE_STOP_MESSAGE ]);
+        expect(subscriptions).toEqual([ 'subscribe', 'unsubscribe' ]);
         expect(push).toBeNull();
     });
 
@@ -87,12 +86,12 @@ describe('createLiveFeed', () => {
         const a = feed.subscribe(() => undefined);
         const b = feed.subscribe(() => undefined);
         await flush();
-        expect(sent).toEqual([ LIVE_START_MESSAGE ]);
+        expect(subscriptions).toEqual([ 'subscribe' ]);
 
         a();
-        expect(sent).toEqual([ LIVE_START_MESSAGE ]);
+        expect(subscriptions).toEqual([ 'subscribe' ]);
         b();
-        expect(sent).toEqual([ LIVE_START_MESSAGE, LIVE_STOP_MESSAGE ]);
+        expect(subscriptions).toEqual([ 'subscribe', 'unsubscribe' ]);
     });
 
     it('takes pushed snapshots (either casing) and notifies', async () => {
@@ -125,7 +124,7 @@ describe('createLiveFeed', () => {
         expect(fetchLive).toHaveBeenCalledTimes(1);
     });
 
-    it('falls back to polling every 30 s when nothing is pushed, asking for the push again', async () => {
+    it('falls back to polling every 30 s when nothing is pushed, on the same subscription', async () => {
         const feed = createLiveFeed(deps);
         feed.subscribe(() => undefined);
         await flush();
@@ -133,8 +132,8 @@ describe('createLiveFeed', () => {
 
         await advance(LIVE_INTERVAL_MS);
         expect(fetchLive).toHaveBeenCalledTimes(2);
-        // re-subscribing stops first, so the server never holds two subscriptions for this socket
-        expect(sent).toEqual([ LIVE_START_MESSAGE, LIVE_STOP_MESSAGE, LIVE_START_MESSAGE ]);
+        // the socket resubscribes by itself after a reconnect: the feed keeps its one subscription
+        expect(subscriptions).toEqual([ 'subscribe' ]);
 
         await advance(LIVE_INTERVAL_MS);
         expect(fetchLive).toHaveBeenCalledTimes(3);
