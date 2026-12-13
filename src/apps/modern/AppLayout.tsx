@@ -4,6 +4,8 @@ import { type Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { Outlet, useLocation } from 'react-router-dom';
 
+import JellyboostNav from 'apps/jellyboost/nav/JellyboostNav'; // JELLYBOOST: primary navigation
+import { useJellyboostChrome } from 'apps/jellyboost/modern/useJellyboostChrome'; // JELLYBOOST: glass top bar, no drawer
 import AppBody from 'components/AppBody';
 import CustomCss from 'components/CustomCss';
 import OffsetAppBar from 'components/OffsetAppBar';
@@ -24,7 +26,8 @@ export const Component = () => {
     const location = useLocation();
 
     const isMediumScreen = useMediaQuery((t: Theme) => t.breakpoints.up('md'));
-    const isDrawerAvailable = isDrawerPath(location.pathname) && Boolean(user) && !isMediumScreen;
+    const isJellyboostChrome = useJellyboostChrome(); // JELLYBOOST: JellyboostNav replaces the drawer
+    const isDrawerAvailable = isDrawerPath(location.pathname) && Boolean(user) && !isMediumScreen && !isJellyboostChrome;
     const isDrawerOpen = isDrawerActive && isDrawerAvailable;
 
     const onToggleDrawer = useCallback(() => {
@@ -42,14 +45,16 @@ export const Component = () => {
                 }}
             >
                 <StrictMode>
-                    <OffsetAppBar dense>
+                    <OffsetAppBar dense className={isJellyboostChrome ? 'jbAppBar' : undefined}>
                         <AppToolbar
                             isDrawerAvailable={!isMediumScreen && isDrawerAvailable}
                             isDrawerOpen={isDrawerOpen}
                             onDrawerButtonClick={onToggleDrawer}
                         />
-                        {isLibraryPath(location.pathname) && <LibraryToolbar />}
+                        {isLibraryPath(location.pathname) && !isJellyboostChrome && <LibraryToolbar />}{/* JELLYBOOST: in the page */}
                     </OffsetAppBar>
+
+                    {isJellyboostChrome && <JellyboostNav capsuleInHeader={false} />}{/* JELLYBOOST: pill, capsule or sidebar */}
 
                     {
                         isDrawerAvailable && (
@@ -64,6 +69,7 @@ export const Component = () => {
 
                 <Box
                     component='main'
+                    className={isJellyboostChrome ? 'jbMain' : undefined} /* JELLYBOOST: beside the sidebar */
                     sx={{
                         position: 'relative',
                         width: '100%',

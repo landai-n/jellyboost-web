@@ -1,0 +1,264 @@
+// JELLYBOOST: the Jellyboost chrome in web's modern layout (Jellyboost Design System, navigation chrome):
+// GlassTopNav in place of web's app bar, the content beside JellyboostNav's sidebar on desktop. The same
+// design as the legacy header (themes/jellyboost/_shared.scss, nav.scss), adapted to the modern components.
+@use "../../../themes/jellyboost/tokens";
+
+html[data-theme^="jellyboost"] {
+    /* web's AppBar turns opaque and raised once the page scrolls; the top bar keeps its own scrim. */
+    .jbAppBar {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+        color: var(--jb-on-background);
+
+        /* It paints nothing, so the content under it stays reachable between its controls. */
+        pointer-events: none;
+    }
+
+    .jbTopBar-start > *,
+    .jbTopBar-end > *,
+    .jbTabsHost .emby-tab-button {
+        pointer-events: auto;
+    }
+
+    /* GlassTopNav: a 64px row over the content, with the legacy header's scrim (no blur): content scrolling up
+       fades out behind the controls. */
+    .jbTopBar {
+        box-sizing: border-box;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 20px;
+        background: linear-gradient(180deg, rgba(var(--jb-background-rgb), 0.85) 0%, rgba(var(--jb-background-rgb), 0) 100%);
+    }
+
+    /* Over artwork the scrim is image territory: dark in both schemes. */
+    body:has(.itemDetailPage:not(.hide)) .jbTopBar {
+        background: linear-gradient(180deg, rgba(12, 14, 20, 0.6) 0%, rgba(12, 14, 20, 0) 100%);
+    }
+
+    /* With a chip row under the bar, the scrim covers both rows: content scrolling up fades out behind the
+       chips instead of running into them. */
+    .jbAppBar:has(.headerTabs:not(.hide) .emby-tab-button) {
+        background: linear-gradient(180deg, rgba(var(--jb-background-rgb), 0.8) 0%, rgba(var(--jb-background-rgb), 0.55) 60%, rgba(var(--jb-background-rgb), 0) 100%) !important;
+    }
+
+    .jbAppBar:has(.headerTabs:not(.hide) .emby-tab-button) .jbTopBar {
+        background: none;
+    }
+
+    /* The space under the chips is the row's own, not the app bar's: web sizes the content offset from the
+       app bar's content box. */
+    .jbTabsHost .headerTabs:not(.hide) {
+        padding: 4px 0 20px;
+    }
+
+    /* Chips that overflow a phone scroll sideways under a finger, with no scrollbar under them. */
+    .jbTabsHost .emby-tabs {
+        scrollbar-width: none;
+    }
+
+    .jbTabsHost .emby-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .jbTopBar-start,
+    .jbTopBar-end {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    /* GlassIconButton: 36px glass circle, 18px glyph in icon-fg; web's MUI icon buttons take the same shape. */
+    .jbGlassButton,
+    .jbTopBar-end .MuiIconButton-root,
+    .videoOsd-appBar .MuiIconButton-root {
+        box-sizing: border-box;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        border-radius: 50%;
+        background: var(--jb-glass);
+        border: 1px solid var(--jb-glass-line);
+        backdrop-filter: var(--jb-blur);
+        color: var(--jb-icon-fg);
+        cursor: pointer;
+        font: inherit;
+        text-decoration: none;
+        transition: box-shadow 0.12s, transform 0.08s;
+    }
+
+    .jbGlassButton .material-icons,
+    .jbTopBar-end .MuiSvgIcon-root,
+    .videoOsd-appBar .MuiSvgIcon-root {
+        font-size: 18px;
+    }
+
+    @media (hover: hover) {
+        .jbGlassButton:hover,
+        .jbTopBar-end .MuiIconButton-root:hover,
+        .videoOsd-appBar .MuiIconButton-root:hover {
+            box-shadow: inset 0 0 0 999px var(--jb-hover-overlay);
+        }
+    }
+
+    .jbGlassButton:active,
+    .jbTopBar-end .MuiIconButton-root:active {
+        transform: scale(0.97);
+    }
+
+    .jbGlassButton:focus-visible,
+    .jbTopBar-end .MuiIconButton-root:focus-visible {
+        outline: 2px solid var(--jb-focus-ring);
+        outline-offset: 2px;
+    }
+
+    /* A cast session shows its device name: a glass pill instead of a circle. */
+    .jbTopBar-end .MuiButton-root {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: var(--jb-radius-pill);
+        background: var(--jb-glass);
+        border: 1px solid var(--jb-glass-line);
+        backdrop-filter: var(--jb-blur);
+        text-transform: none;
+    }
+
+    /* Trailing actions in the app's order (AppActionCluster): Cast, SyncPlay, then the overflow. */
+    .jbTopBar-end > * {
+        order: 1;
+    }
+
+    .jbTopBar-account {
+        order: 4;
+        display: inline-flex;
+    }
+
+    /* The account button is the action cluster's overflow (⋮): same menu, no avatar beside Cast and SyncPlay. */
+    .jbTopBar-account .MuiIconButton-root > * {
+        display: none !important;
+    }
+
+    .jbTopBar-account .MuiIconButton-root::before {
+        content: "\e5d4";
+        font-family: "Material Icons";
+        font-size: 18px;
+        line-height: 1;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Home runs up behind the top bar and its chips (64px + 60px), as in the legacy layout: its screen glow
+       starts at the top of the window instead of under the app bar. */
+    .jbMain .page#indexPage {
+        margin-top: -124px;
+        padding-top: 124px !important;
+    }
+
+    /* Detail can be reached by deep link with no back stack: on phone and tablet it carries Home first in the
+       trailing cluster. Everywhere else Home is JellyboostNav's. */
+    .jbTopBar-home {
+        display: none;
+    }
+
+    @media (max-width: #{tokens.$bp-expanded - 1px}) {
+        body:has(.itemDetailPage:not(.hide)) .jbTopBar-home {
+            display: inline-flex;
+            order: 0;
+            color: var(--jb-icon-fg) !important;
+        }
+    }
+
+    /* Detail's artwork runs up under the floating top bar, as in the legacy layout. */
+    .jbMain .page.itemDetailPage {
+        margin-top: -64px;
+    }
+
+    /* The player's top bar: the same row on the frame, Back and the title leading, Cast and SyncPlay trailing. */
+    .videoOsd-appBar {
+        box-sizing: border-box;
+        min-height: 64px !important;
+        gap: 8px;
+        padding: 0 20px !important;
+    }
+
+    .videoOsd-appBar > .MuiBox-root {
+        gap: 8px;
+    }
+
+    .videoOsd-appBar .MuiTypography-root {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    /* The screen title, 8px after Back: 20px on phones and tablets, 24px on desktop. */
+    .jbTopBar-title {
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 28px;
+        letter-spacing: -0.01em;
+    }
+
+    /* Search and Discover are top-level destinations: the nav is their context, so they draw no Back. */
+    body:has(#searchPage:not(.hide), #jellyboostDiscoverPage:not(.hide)) .jbTopBar-back {
+        display: none;
+    }
+
+    @media (min-width: tokens.$bp-medium) {
+        .jbTopBar {
+            padding: 0 24px;
+        }
+    }
+
+    @media (min-width: tokens.$bp-expanded) {
+        .jbTopBar {
+            padding: 0 var(--jb-desktop-gutter);
+        }
+
+        .jbTopBar-title {
+            font-size: 24px;
+            line-height: 32px;
+        }
+
+        /* The sidebar is the shell: the top bar and the content start after it, and its account card and
+           wordmark replace the overflow and the mark. */
+        &.jbNav .jbAppBar {
+            inset-inline-start: var(--jb-sidebar-width);
+            width: auto;
+        }
+
+        /* Pages are absolutely placed in main: main itself starts after the sidebar, and nav.scss's offset for
+           the legacy layout's viewport-wide pages does not apply here. */
+        &.jbNav .jbMain {
+            margin-inline-start: var(--jb-sidebar-width);
+            width: calc(100% - var(--jb-sidebar-width)) !important;
+        }
+
+        &.jbNav .jbMain .skinBody > .page {
+            inset-inline-start: 0 !important;
+        }
+
+        &.jbNav .jbTopBar-account,
+        &.jbNav .jbTopBar-logo,
+        &.jbNav body:has(#jellyboostDiscoverPage:not(.hide)) .jbTopBar-title {
+            display: none !important;
+        }
+    }
+}

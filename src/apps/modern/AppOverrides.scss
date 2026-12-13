@@ -6,7 +6,8 @@ $mui-bp-lg: 1200px;
 $mui-bp-xl: 1536px;
 
 // Hide some items from the user "settings" page that are in the drawer
-#myPreferencesMenuPage {
+// JELLYBOOST: the Jellyboost themes draw no drawer, so their settings page keeps them
+html:not([data-theme^="jellyboost"]) #myPreferencesMenuPage {
     .lnkQuickConnectPreferences,
     .adminSection,
     .userSection {

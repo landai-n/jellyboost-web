@@ -12,7 +12,8 @@ let tabsElem;
 
 function ensureElements() {
     if (!headerTabsContainer) {
-        headerTabsContainer = queryScope.querySelector('.headerTabs');
+        // JELLYBOOST: the modern layout's Jellyboost top bar shows the strip outside the legacy header
+        headerTabsContainer = queryScope.querySelector('.headerTabs') || document.querySelector('.headerTabs');
     }
 }
 

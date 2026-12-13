@@ -2,6 +2,8 @@ import Stack from '@mui/material/Stack';
 import React, { type FC } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import JellyboostTopBar from 'apps/jellyboost/modern/JellyboostTopBar'; // JELLYBOOST: glass top bar
+import { useJellyboostChrome } from 'apps/jellyboost/modern/useJellyboostChrome'; // JELLYBOOST: theme check
 import { appRouter, PUBLIC_PATHS } from 'components/router/appRouter';
 import BaseToolbar from 'components/toolbar/AppToolbar';
 import ServerButton from 'components/toolbar/ServerButton';
@@ -23,6 +25,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
     onDrawerButtonClick
 }) => {
     const location = useLocation();
+    const isJellyboostChrome = useJellyboostChrome(); // JELLYBOOST: Jellyboost themes draw their own top bar
 
     // The video osd does not show the standard toolbar
     if (location.pathname === '/video') return null;
@@ -32,6 +35,9 @@ const AppToolbar: FC<AppToolbarProps> = ({
 
     // Check if the current path is a public path to hide user content
     const isPublicPath = PUBLIC_PATHS.includes(location.pathname);
+
+    // JELLYBOOST: JellyboostNav holds the destinations, the top bar the screen's title and actions
+    if (isJellyboostChrome) return <JellyboostTopBar isPublicPath={isPublicPath} />;
 
     return (
         <BaseToolbar

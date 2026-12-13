@@ -43,7 +43,7 @@ const Icon: FC<{ name: string }> = ({ name }) => (
  * on nodes of web's header; it is (re)attached to web's header row whenever libraryMenu builds or
  * rebuilds that row.
  */
-function useHeaderSlot() {
+function useHeaderSlot(isEnabled: boolean) {
     const [ slot ] = useState(() => {
         const el = document.createElement('div');
         el.className = 'jbHeaderSlot';
@@ -51,7 +51,7 @@ function useHeaderSlot() {
     });
 
     useEffect(() => {
-        const header = document.querySelector('.skinHeader');
+        const header = isEnabled ? document.querySelector('.skinHeader') : null;
         if (!header) return;
 
         const attach = () => {
@@ -66,34 +66,28 @@ function useHeaderSlot() {
             observer.disconnect();
             slot.remove();
         };
-    }, [ slot ]);
+    }, [ isEnabled, slot ]);
 
-    return slot;
+    return isEnabled ? slot : null;
 }
 
-/**
- * The app's primary destinations, in the layout the window width calls for (Jellyboost Design System,
- * navigation chrome): a floating pill at the bottom on phones, a tab capsule in the header row on
- * landscape tablets, and from 1200px the persistent sidebar. Each destination has one control: the
- * header keeps only Back, the title and screen actions (nav.scss), and Search keeps the one search field.
- * One element tree; nav.scss picks which part shows. Mounted once, from AppHeader.
- */
-const JellyboostNav: FC = () => {
-    const { user, __legacyApiClient__: apiClient } = useApi();
+interface NavModel {
+    isHidden: boolean
+    current: Destination
+    libraryId: string | undefined
+    libraries: NavLibrary[]
+    primary: { id: string, href: string, icon: string, label: string, onClick?: (e: MouseEvent<HTMLElement>) => void }[]
+}
+
+/** Where the navigation stands: the destinations, the current one, and whether this screen draws any. */
+function useNavModel(): NavModel {
+    const { user } = useApi();
     const { pathname, search } = useLocation();
     const libraries = useLibraries();
-    const { data: systemInfo } = useSystemInfo();
-    const slot = useHeaderSlot();
 
     const isHidden = !user || HIDDEN_PATHS.some(p => pathname.startsWith(p));
     const libraryId = libraryOf(search);
     const current = currentDestination(pathname, libraryId, libraries);
-    useSearchShortcut(current === 'search');
-
-    useEffect(() => {
-        document.documentElement.classList.toggle('jbNav', !isHidden);
-        return () => document.documentElement.classList.remove('jbNav');
-    }, [ isHidden ]);
 
     const openLibraries = useCallback((e: MouseEvent<HTMLElement>) => {
         e.preventDefault();
@@ -106,6 +100,67 @@ const JellyboostNav: FC = () => {
         }).catch(() => { /* dismissed */ });
     }, [ libraries, libraryId ]);
 
+    const primary = useMemo(() => [
+        { id: 'home', href: '#/home', icon: 'home', label: globalize.translate('Home') },
+        { id: 'libraries', href: '#', icon: 'video_library', label: globalize.translate('HeaderLibraries'), onClick: openLibraries },
+        // Discover takes the slot Downloads holds on Android: the web has no offline storage
+        { id: 'discover', href: '#/discover', icon: 'explore', label: globalize.translate('JellyboostDiscover') },
+        { id: 'search', href: '#/search', icon: 'search', label: globalize.translate('Search') }
+    ], [ openLibraries ]);
+
+    return { isHidden, current, libraryId, libraries, primary };
+}
+
+const renderTabs = ({ primary, current }: NavModel, variant: 'pill' | 'capsule') => primary.map(d => (
+    <a
+        key={d.id}
+        href={d.href}
+        className={`jbNav-${variant}Item${current === d.id ? ' selected' : ''}`}
+        aria-current={current === d.id ? 'page' : undefined}
+        onClick={d.onClick}
+    >
+        <Icon name={d.icon} />
+        <span>{d.label}</span>
+    </a>
+));
+
+/** The landscape-tablet tab capsule, for a header that draws it in place (the modern layout's top bar). */
+export const JellyboostCapsule: FC = () => {
+    const model = useNavModel();
+    if (model.isHidden) return null;
+
+    return (
+        <nav className='jbNav-capsule' aria-label={globalize.translate('JellyboostNavLabel')}>
+            {renderTabs(model, 'capsule')}
+        </nav>
+    );
+};
+
+interface JellyboostNavProps {
+    /** Draw the tab capsule into web's legacy header row. The modern layout's top bar draws its own. */
+    capsuleInHeader?: boolean
+}
+
+/**
+ * The app's primary destinations, in the layout the window width calls for (Jellyboost Design System,
+ * navigation chrome): a floating pill at the bottom on phones, a tab capsule in the header row on
+ * landscape tablets, and from 1200px the persistent sidebar. Each destination has one control: the
+ * header keeps only Back, the title and screen actions (nav.scss), and Search keeps the one search field.
+ * One element tree; nav.scss picks which part shows. Mounted once, from AppHeader or the modern layout.
+ */
+const JellyboostNav: FC<JellyboostNavProps> = ({ capsuleInHeader = true }) => {
+    const { user, __legacyApiClient__: apiClient } = useApi();
+    const { data: systemInfo } = useSystemInfo();
+    const slot = useHeaderSlot(capsuleInHeader);
+    const model = useNavModel();
+    const { isHidden, current, libraryId, libraries, primary } = model;
+    useSearchShortcut(current === 'search');
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('jbNav', !isHidden);
+        return () => document.documentElement.classList.remove('jbNav');
+    }, [ isHidden ]);
+
     const avatarUrl = useMemo(() => (
         user?.Id && user.PrimaryImageTag && apiClient ?
             apiClient.getUserImageUrl(user.Id, { type: 'Primary', tag: user.PrimaryImageTag, height: 72 }) :
@@ -113,27 +168,6 @@ const JellyboostNav: FC = () => {
     ), [ apiClient, user ]);
 
     if (isHidden) return null;
-
-    const primary = [
-        { id: 'home', href: '#/home', icon: 'home', label: globalize.translate('Home') },
-        { id: 'libraries', href: '#', icon: 'video_library', label: globalize.translate('HeaderLibraries'), onClick: openLibraries },
-        // Discover takes the slot Downloads holds on Android: the web has no offline storage
-        { id: 'discover', href: '#/discover', icon: 'explore', label: globalize.translate('JellyboostDiscover') },
-        { id: 'search', href: '#/search', icon: 'search', label: globalize.translate('Search') }
-    ];
-
-    const tabs = (variant: 'pill' | 'capsule') => primary.map(d => (
-        <a
-            key={d.id}
-            href={d.href}
-            className={`jbNav-${variant}Item${current === d.id ? ' selected' : ''}`}
-            aria-current={current === d.id ? 'page' : undefined}
-            onClick={d.onClick}
-        >
-            <Icon name={d.icon} />
-            <span>{d.label}</span>
-        </a>
-    ));
 
     const kbd = isApplePlatform() ? '⌘ K' : 'Ctrl K';
     const keyShortcuts = isApplePlatform() ? 'Meta+K /' : 'Control+K /';
@@ -143,7 +177,7 @@ const JellyboostNav: FC = () => {
         <>
             {/* Phone: floating glass pill, clear of the screen edges */}
             <nav className='jbNav-pill' aria-label={globalize.translate('JellyboostNavLabel')}>
-                {tabs('pill')}
+                {renderTabs(model, 'pill')}
             </nav>
 
             {/* Desktop: the persistent sidebar */}
@@ -207,9 +241,9 @@ const JellyboostNav: FC = () => {
             </nav>
 
             {/* Landscape tablet: the tab capsule in the header row */}
-            {createPortal(
+            {slot && createPortal(
                 <nav className='jbNav-capsule' aria-label={globalize.translate('JellyboostNavLabel')}>
-                    {tabs('capsule')}
+                    {renderTabs(model, 'capsule')}
                 </nav>,
                 slot
             )}
