@@ -7,6 +7,9 @@ import Page from 'components/Page';
 import useCurrentTab from 'hooks/useCurrentTab';
 import { useUserViews } from 'hooks/api/useUserViews';
 
+import { useLibraryViewChips } from 'apps/jellyboost/modern/useLibraryViewChips'; // JELLYBOOST: view chips
+
+import LibraryToolbar from './LibraryToolbar';
 import PageTabContent from './PageTabContent';
 
 interface LibraryPageProps {
@@ -50,6 +53,8 @@ const LibraryPage: FC<LibraryPageProps> = ({
         if (collectionType) return view.CollectionType === collectionType;
         return false;
     })?.Name;
+    // JELLYBOOST: the views are the chip row under the top bar, the toolbar scrolls with the content
+    const isJellyboostChrome = useLibraryViewChips(PAGE_IDS[type]);
 
     return (
         <Page
@@ -59,6 +64,7 @@ const LibraryPage: FC<LibraryPageProps> = ({
             backDropType={PAGE_BACKDROPS[type]}
             title={libraryName || undefined}
         >
+            {isJellyboostChrome && <LibraryToolbar />}{/* JELLYBOOST: the toolbar scrolls with the content */}
             <PageTabContent
                 key={`${currentTab.viewType}-${libraryId}`}
                 currentTab={currentTab}

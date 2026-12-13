@@ -1,0 +1,96 @@
+// JELLYBOOST: a library's toolbar in web's modern layout, as the Jellyboost lists draw it (see modern.scss).
+
+html[data-theme^="jellyboost"] {
+    /* The app bar's spacer already clears the top bar and the chips: the theme's padding for the legacy
+       header's two rows would come on top of it. */
+    .jbMain .page.libraryPage.withTabs {
+        padding-top: 0 !important;
+    }
+
+    /* A library's toolbar: one centred row under the chips, as on every Jellyboost list. The count, then the
+       pages, then Play and Shuffle, then view, sort and filter, all as glass circles. web's wrappers only lay
+       the groups out, so they step aside and the row orders the groups itself. */
+    .jbLibraryBar {
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        min-height: 0 !important;
+        padding-top: 4px;
+        padding-bottom: 16px;
+    }
+
+    .jbLibraryBar-stack,
+    .jbLibraryBar-play {
+        display: contents !important;
+    }
+
+    .jbLibraryBar .MuiButtonGroup-root {
+        gap: 8px;
+        box-shadow: none;
+    }
+
+    .jbLibraryBar-stack > * {
+        margin: 0 !important;
+    }
+
+    .jbLibraryBar-play > * {
+        order: 3;
+        margin: 0 !important;
+    }
+
+    .jbLibraryBar-count {
+        order: 1;
+        flex: none !important;
+        margin: 0 !important;
+    }
+
+    .jbLibraryBar-count .MuiChip-root {
+        height: auto;
+        background: none;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--jb-on-surface-variant);
+    }
+
+    .jbLibraryBar-count .MuiChip-label {
+        padding: 0 4px;
+    }
+
+    .jbLibraryBar-stack > .MuiButtonGroup-root:not(.jbLibraryBar-view) {
+        order: 2;
+    }
+
+    /* One page: no page arrows, as the legacy lists draw it. */
+    .jbLibraryBar-stack > .MuiButtonGroup-root:not(.jbLibraryBar-view):not(:has(.MuiButtonBase-root:not(.Mui-disabled))) {
+        display: none;
+    }
+
+    /* View, sort, filter: the order the legacy toolbar draws them in. */
+    .jbLibraryBar-view {
+        order: 4;
+        flex-direction: row-reverse;
+    }
+
+    .jbLibraryBar .MuiButtonGroup-grouped,
+    .jbLibraryBar-play > .MuiButton-root {
+        box-sizing: border-box;
+        width: 36px;
+        min-width: 0 !important;
+        height: 36px;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        border: 1px solid var(--jb-glass-line) !important;
+        background: var(--jb-glass) !important;
+        backdrop-filter: var(--jb-blur);
+        box-shadow: none !important;
+        color: var(--jb-icon-fg) !important;
+    }
+
+    .jbLibraryBar .MuiButtonGroup-grouped.Mui-disabled {
+        opacity: 0.4;
+    }
+
+    .jbLibraryBar .MuiSvgIcon-root {
+        font-size: 18px;
+    }
+}

@@ -8,6 +8,7 @@ import Toolbar from '@mui/material/Toolbar';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type SetStateAction, useMemo, type FC } from 'react';
 
+import { useJellyboostChrome } from 'apps/jellyboost/modern/useJellyboostChrome'; // JELLYBOOST: one row of glass circles
 import { playbackManager } from 'components/playback/playbackmanager';
 import { useApi } from 'hooks/useApi';
 import { useItem } from 'hooks/useItem';
@@ -57,7 +58,9 @@ const LibraryToolbar: FC = () => {
     const setLibraryViewSettings = setViewSettings ?? ((action: SetStateAction<LibraryViewSettings>) => { /* no-op */ });
     const { itemType, isPaginationEnabled, isBtnPlayAllEnabled, isBtnQueueEnabled, isBtnShuffleEnabled, isBtnSortEnabled, isBtnFilterEnabled, isBtnNewCollectionEnabled, isBtnNewPlaylistEnabled, isBtnGridListEnabled } = content ?? {};
 
-    const isSmallScreen = useMediaQuery(t => t.breakpoints.up('sm'));
+    // JELLYBOOST: one row of glass circles, the view chips above it, so no labels and no view menu
+    const isJellyboostChrome = useJellyboostChrome();
+    const isSmallScreen = useMediaQuery(t => t.breakpoints.up('sm')) && !isJellyboostChrome;
 
     const { data: item } = useItem(parentId || undefined);
 
@@ -97,18 +100,19 @@ const LibraryToolbar: FC = () => {
     return (
         <Toolbar
             variant='dense'
-            className='padded-left padded-right'
+            className={isJellyboostChrome ? 'padded-left padded-right jbLibraryBar' : 'padded-left padded-right'}
             sx={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center'
             }}
         >
-            <LibraryViewMenu />
+            {!isJellyboostChrome && <LibraryViewMenu />}
 
             {!MENU_ONLY_VIEWS.includes(viewType) && (
                 <>
                     <Box
+                        className='jbLibraryBar-count' /* JELLYBOOST: row order */
                         sx={{
                             display: 'flex',
                             flexDirection: {
@@ -156,6 +160,7 @@ const LibraryToolbar: FC = () => {
                     <Stack
                         direction='row'
                         spacing={1}
+                        className='jbLibraryBar-stack' /* JELLYBOOST: row order */
                         sx={{
                             justifyContent: {
                                 xs: 'auto',
@@ -174,6 +179,7 @@ const LibraryToolbar: FC = () => {
                         }}
                     >
                         <Box
+                            className='jbLibraryBar-play' /* JELLYBOOST: row order */
                             sx={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -233,6 +239,7 @@ const LibraryToolbar: FC = () => {
                             color='inherit'
                             variant='text'
                             size={isSmallScreen ? undefined : 'small'}
+                            className='jbLibraryBar-view' /* JELLYBOOST: row order */
                         >
                             {isBtnFilterEnabled && (
                                 <FilterButton
