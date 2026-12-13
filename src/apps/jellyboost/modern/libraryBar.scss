@@ -7,9 +7,7 @@ html[data-theme^="jellyboost"] {
         padding-top: 0 !important;
     }
 
-    /* A library's toolbar: one centred row under the chips, as on every Jellyboost list. The count, then the
-       pages, then Play and Shuffle, then view, sort and filter, all as glass circles. web's wrappers only lay
-       the groups out, so they step aside and the row orders the groups itself. */
+    /* A library's toolbar: one centred row under the chips, in web's order, the buttons as glass circles. */
     .jbLibraryBar {
         justify-content: center;
         align-items: center;
@@ -19,29 +17,15 @@ html[data-theme^="jellyboost"] {
         padding-bottom: 16px;
     }
 
-    .jbLibraryBar-stack,
-    .jbLibraryBar-play {
-        display: contents !important;
+    .jbLibraryBar-count,
+    .jbLibraryBar-stack {
+        flex: none !important;
+        margin: 0 !important;
     }
 
     .jbLibraryBar .MuiButtonGroup-root {
         gap: 8px;
         box-shadow: none;
-    }
-
-    .jbLibraryBar-stack > * {
-        margin: 0 !important;
-    }
-
-    .jbLibraryBar-play > * {
-        order: 3;
-        margin: 0 !important;
-    }
-
-    .jbLibraryBar-count {
-        order: 1;
-        flex: none !important;
-        margin: 0 !important;
     }
 
     .jbLibraryBar-count .MuiChip-root {
@@ -56,19 +40,9 @@ html[data-theme^="jellyboost"] {
         padding: 0 4px;
     }
 
-    .jbLibraryBar-stack > .MuiButtonGroup-root:not(.jbLibraryBar-view) {
-        order: 2;
-    }
-
     /* One page: no page arrows, as the legacy lists draw it. */
     .jbLibraryBar-stack > .MuiButtonGroup-root:not(.jbLibraryBar-view):not(:has(.MuiButtonBase-root:not(.Mui-disabled))) {
         display: none;
-    }
-
-    /* View, sort, filter: the order the legacy toolbar draws them in. */
-    .jbLibraryBar-view {
-        order: 4;
-        flex-direction: row-reverse;
     }
 
     .jbLibraryBar .MuiButtonGroup-grouped,

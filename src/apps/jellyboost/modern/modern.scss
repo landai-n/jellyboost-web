@@ -133,13 +133,7 @@ html[data-theme^="jellyboost"] {
         text-transform: none;
     }
 
-    /* Trailing actions in the app's order (AppActionCluster): Cast, SyncPlay, then the overflow. */
-    .jbTopBar-end > * {
-        order: 1;
-    }
-
     .jbTopBar-account {
-        order: 4;
         display: inline-flex;
     }
 
@@ -172,7 +166,6 @@ html[data-theme^="jellyboost"] {
     @media (max-width: #{tokens.$bp-expanded - 1px}) {
         body:has(.itemDetailPage:not(.hide)) .jbTopBar-home {
             display: inline-flex;
-            order: 0;
             color: var(--jb-icon-fg) !important;
         }
     }
@@ -182,7 +175,7 @@ html[data-theme^="jellyboost"] {
         margin-top: -64px;
     }
 
-    /* The player's top bar: the same row on the frame, Back and the title leading, Cast and SyncPlay trailing. */
+    /* The player's top bar: the same row on the frame, Back and the title leading, the actions trailing. */
     .videoOsd-appBar {
         box-sizing: border-box;
         min-height: 64px !important;
@@ -214,6 +207,11 @@ html[data-theme^="jellyboost"] {
         font-weight: 700;
         line-height: 28px;
         letter-spacing: -0.01em;
+    }
+
+    /* Sign-in screens carry their own branding: the bar draws no title or mark. */
+    body:has(#loginPage:not(.hide)) :is(.jbTopBar-title, .jbTopBar-logo) {
+        display: none !important;
     }
 
     /* Search and Discover are top-level destinations: the nav is their context, so they draw no Back. */
