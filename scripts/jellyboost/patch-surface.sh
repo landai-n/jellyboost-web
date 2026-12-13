@@ -39,7 +39,7 @@ case "$KIND" in
 esac
 
 if [[ -z "$BASE" ]]; then
-  BASE="$(git tag --merged HEAD --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+  BASE="$(git tag --merged HEAD --list 'v*' | grep -E '^v[0-9]+\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1 || true)"
   [[ -n "$BASE" ]] || { echo "no upstream stable tag merged into HEAD; pass --base" >&2; exit 2; }
 fi
 git rev-parse -q --verify "$BASE^{commit}" >/dev/null || { echo "unknown base: $BASE" >&2; exit 2; }
