@@ -11,7 +11,7 @@ import { useApi } from 'hooks/useApi';
 import { getUserLanguages, type LanguagesApiClient } from 'jellyboost/languages/settings';
 import globalize from 'lib/globalize';
 
-import { betterFor, forYou, personLanguages } from 'jellyboost/releases/forYou';
+import { betterFor, forYou, mergeGains, personLanguages, tierGainsFor } from 'jellyboost/releases/forYou';
 import { type Gain, ladderOf, missingFor, tierContents } from 'jellyboost/releases/ladder';
 import { downloadProgress, hasTiers, isPreparing, shownWalk, singleTier } from 'jellyboost/releases/format';
 import { isUnavailable, useCancelRelease, useReleases, useSearchRelease } from 'jellyboost/releases/hooks';
@@ -56,6 +56,18 @@ function gainText(gain: Gain): string {
 
 const gainsText = (gains: Gain[]) => listOf(gains.map(gainText), and());
 
+/**
+ * What the best tier brings the person to each file whose tier is known, from the tiers alone; null when the person's
+ * languages are unknown or no file's tier can be compared.
+ */
+function filesGains(item: ReleasesItem, best: number, personal: string[]): Gain[][] | null {
+    const ladder = ladderOf(item);
+    const gains = item.items
+        .map(i => (i.effectiveTier == null ? null : tierGainsFor(ladder, i.effectiveTier, best, personal)))
+        .filter((g): g is Gain[] => g !== null);
+    return gains.length ? gains : null;
+}
+
 interface CouldHave {
     /** "A better version may exist, with English subtitles." */
     text: string
@@ -63,28 +75,41 @@ interface CouldHave {
     note: string | null
 }
 
+/** What the best version adds to a single file whose tracks are known; undefined when the tracks do not settle it. */
+function couldAddToFile(item: ReleasesItem, best: number, tracks: Tracks, personal: string[]): CouldHave | null | undefined {
+    const ladder = ladderOf(item);
+    const better = betterFor(ladder, best, tracks, personal);
+    if (better) {
+        if (!better.gains.length) return null;
+        const note = better.notSearched.length ? globalize.translate('JellyboostReleasesNotSearched', names(better.notSearched)) : null;
+        return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(better.gains)), note };
+    }
+    const missing = missingFor(ladder, best, tracks);
+    return missing?.length ? { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(missing)), note: null } : undefined;
+}
+
 /**
- * What the best version would bring. For a single file and a person whose languages are known, only what that person
- * can use (null when it brings them nothing); otherwise what it adds to the file, else the tier's words.
+ * What the best version would bring. When the person's languages are known, only what that person can use, from the file's
+ * tracks or else the tiers (null when it brings them nothing, which hides the offer); otherwise what it adds to the file,
+ * else the tier's words.
  */
 function couldHaveLine(item: ReleasesItem, best: number, tracks: Tracks | null, personal: string[]): CouldHave | null {
     if (tracks && singleTier(item)) {
-        const ladder = ladderOf(item);
-        const better = betterFor(ladder, best, tracks, personal);
-        if (better) {
-            if (!better.gains.length) return null;
-            const note = better.notSearched.length ? globalize.translate('JellyboostReleasesNotSearched', names(better.notSearched)) : null;
-            return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(better.gains)), note };
-        }
-        const missing = missingFor(ladder, best, tracks);
-        if (missing?.length) return { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(missing)), note: null };
+        const added = couldAddToFile(item, best, tracks, personal);
+        if (added !== undefined) return added;
+    }
+    // no tracks to look at (a season, a series, a file not probed): the tiers say what the person would gain
+    const perFile = filesGains(item, best, personal);
+    if (perFile) {
+        const gains = mergeGains(perFile);
+        return gains.length ? { text: globalize.translate('JellyboostReleasesCouldAdd', gainsText(gains)), note: null } : null;
     }
     const text = languages(item, best);
     return text ? { text: globalize.translate('JellyboostReleasesCouldHave', text), note: null } : null;
 }
 
-/** What this copy has: the file's real tracks, a title's tier in words, or how many episodes could be better. */
-function currentLine(item: ReleasesItem, tracks: Tracks | null): string | null {
+/** What this copy has: the file's real tracks, a title's tier in words, or how many episodes could be better (for the person). */
+function currentLine(item: ReleasesItem, tracks: Tracks | null, personal: string[]): string | null {
     const single = singleTier(item);
     if (single && tracks) return globalize.translate('JellyboostReleasesHas', tracksLine(tracks));
     if (single?.effectiveTier != null) {
@@ -93,6 +118,11 @@ function currentLine(item: ReleasesItem, tracks: Tracks | null): string | null {
     }
 
     const best = item.betterTiers[0];
+    const perFile = best == null ? null : filesGains(item, best, personal);
+    if (perFile) {
+        const useful = perFile.filter(g => g.length).length;
+        return useful > 0 ? globalize.translate('JellyboostReleasesEpisodes', useful, item.summary.known) : null;
+    }
     const improvable = best == null ? 0 : Object.entries(item.summary.byTier).filter(([ tier ]) => Number(tier) > best).reduce((sum, [ , count ]) => sum + count, 0);
     return improvable > 0 ? globalize.translate('JellyboostReleasesEpisodes', improvable, item.summary.known) : null;
 }
@@ -164,7 +194,7 @@ const ReleasesBody: FC<{ itemId: string, item: ReleasesItem, tracks: Tracks | nu
     const status = preparing ? { tone: 'progress', key: 'JellyboostReleasesPreparing', args: [] } as Outcome : outcome(shownWalk(item), progress);
     const best = item.betterTiers[0];
     const could = best == null ? null : couldHaveLine(item, best, tracks, spoken);
-    const current = currentLine(item, tracks);
+    const current = currentLine(item, tracks, spoken);
     const personal = forYouLine(item, tracks, spoken);
     const canImprove = item.summary.canImprove && !!could;
 

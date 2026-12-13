@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { betterFor, forYou, languageCode, personLanguages } from './forYou';
+import { betterFor, forYou, languageCode, mergeGains, personLanguages, tierGainsFor } from './forYou';
 import type { Ladder } from './ladder';
 
 describe('forYou', () => {
@@ -74,6 +74,37 @@ describe('forYou', () => {
             expect(betterFor(household([ 'en', 'fr' ]), 1, frEn, [])).toBeNull();
             expect(betterFor(household([ 'en', 'fr' ]), 6, frEn, [ 'fr' ])).toBeNull();
             expect(betterFor(household([ 'en', 'fr' ], 'fr'), 1, frEn, [ 'fr' ])).toEqual({ gains: [], notSearched: [] });
+        });
+    });
+
+    describe('tierGainsFor', () => {
+        // ladder: dub French; subtitles English, French, Indonesian. Wants: fr audio, fr subs, id subs: tiers 1..8, last 9
+        const ladder: Ladder = { dubs: [ 'fr' ], subs: [ 'en', 'fr', 'id' ], original: null, dubNone: false };
+
+        it('offers nothing to someone who reads English and French when only Indonesian subtitles are missing', () => {
+            // tier 2: original + French audio, English and French subtitles, no Indonesian
+            expect(tierGainsFor(ladder, 2, 1, [ 'fr', 'en' ])).toEqual([]);
+            expect(tierGainsFor(ladder, 2, 1, [ 'fr', 'en', 'id' ])).toEqual([ { kind: 'subtitles', language: 'id' } ]);
+        });
+
+        it('keeps what the person reads, and the original audio', () => {
+            // tier 4: no French subtitles, no Indonesian
+            expect(tierGainsFor(ladder, 4, 1, [ 'fr' ])).toEqual([ { kind: 'subtitles', language: 'fr' } ]);
+            // last tier: English audio without English subtitles
+            expect(tierGainsFor(ladder, 9, 1, [ 'de' ])).toEqual([ { kind: 'original' } ]);
+            // below the ladder: everything is new
+            expect(tierGainsFor(ladder, 10, 2, [ 'fr' ])).toEqual([ { kind: 'original' }, { kind: 'audio', language: 'fr' }, { kind: 'subtitles', language: 'fr' } ]);
+        });
+
+        it('says nothing for itself when the person or a tier is unknown', () => {
+            expect(tierGainsFor(ladder, 2, 1, [])).toBeNull();
+            expect(tierGainsFor(ladder, 2, 42, [ 'fr' ])).toBeNull();
+            expect(tierGainsFor(ladder, Number.NaN, 1, [ 'fr' ])).toBeNull();
+        });
+
+        it('merges the gains of several files once each', () => {
+            const fr = { kind: 'audio' as const, language: 'fr' };
+            expect(mergeGains([ [ fr ], [], [ fr, { kind: 'original' } ] ])).toEqual([ fr, { kind: 'original' } ]);
         });
     });
 });

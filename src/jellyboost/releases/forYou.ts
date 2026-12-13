@@ -1,4 +1,4 @@
-import { type Gain, type Ladder, ladderLanguages, missingFor } from './ladder';
+import { type Gain, type Ladder, ladderLanguages, lastTier, missingFor, type TierContents, tierContents } from './ladder';
 import { languageCode, type Tracks } from './tracks';
 
 export { languageCode };
@@ -78,4 +78,31 @@ export function betterFor(ladder: Ladder, tier: number, tracks: Tracks, language
     const has = [ ...tracks.audio, ...tracks.subtitles ].map(languageCode);
     const notSearched = languages.filter(l => !searched.includes(l) && !has.includes(l));
     return { gains, notSearched };
+}
+
+/**
+ * What moving a file from tier `from` to tier `to` brings the person reading `languages`, from the tiers' contents alone (for
+ * a file whose tracks are not known, or the episodes of a season): audio or subtitles in a language they read, and the
+ * original audio, which everybody wants. A file below the ladder has nothing. Null when the person's languages, or either
+ * tier, are unknown: the panel then speaks for the household.
+ */
+export function tierGainsFor(ladder: Ladder, from: number, to: number, languages: readonly string[]): Gain[] | null {
+    if (!languages.length || !Number.isInteger(from)) return null;
+    const target = tierContents(ladder, to);
+    if (!target) return null;
+    const below: TierContents = { original: false, audio: [], subtitles: [] };
+    const current = tierContents(ladder, from) ?? (from > lastTier(ladder) ? below : null);
+    if (!current) return null;
+    return [
+        ...(target.original && !current.original ? [ { kind: 'original' as const } ] : []),
+        ...target.audio.filter(l => languages.includes(l) && !current.audio.includes(l)).map(language => ({ kind: 'audio' as const, language })),
+        ...target.subtitles.filter(l => languages.includes(l) && !current.subtitles.includes(l)).map(language => ({ kind: 'subtitles' as const, language }))
+    ];
+}
+
+/** The gains of several files, once each, in the order first met. */
+export function mergeGains(lists: readonly Gain[][]): Gain[] {
+    const key = (g: Gain) => (g.kind === 'original' ? 'original' : `${g.kind}:${g.language}`);
+    const seen = new Set<string>();
+    return lists.flat().filter(g => !seen.has(key(g)) && !!seen.add(key(g)));
 }
