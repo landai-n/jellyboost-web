@@ -1,6 +1,6 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 
 import globalize from '../../../lib/globalize';
 import { clearBackdrop } from '../../../components/backdrop/backdrop';
@@ -185,4 +185,10 @@ const Home = () => {
     );
 };
 
-export default Home;
+// JELLYBOOST: Discover was the third home tab; it is its own destination now, and old links to it go there
+const HomeOrDiscover = () => {
+    const [ searchParams ] = useSearchParams();
+    return searchParams.get('tab') === '2' ? <Navigate replace to='/discover' /> : <Home />;
+};
+
+export default HomeOrDiscover;

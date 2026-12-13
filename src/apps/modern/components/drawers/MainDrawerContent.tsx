@@ -20,6 +20,7 @@ import globalize from 'lib/globalize';
 
 import LibraryIcon from '../LibraryIcon';
 import DrawerHeaderLink from './DrawerHeaderLink';
+import DiscoverDrawerItem from 'apps/jellyboost/modern/DiscoverDrawerItem'; // JELLYBOOST: Discover in the drawer
 
 const MainDrawerContent = () => {
     const { user } = useApi();
@@ -53,6 +54,7 @@ const MainDrawerContent = () => {
                         <ListItemText primary={globalize.translate('Favorites')} />
                     </ListItemLink>
                 </ListItem>
+                <DiscoverDrawerItem />{/* JELLYBOOST: Discover in the drawer */}
             </List>
 
             {/* CUSTOM LINKS */}

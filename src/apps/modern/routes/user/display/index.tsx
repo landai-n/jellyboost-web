@@ -13,6 +13,9 @@ import type { DisplaySettingsValues } from 'apps/modern/features/preferences/typ
 import LoadingComponent from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
 import globalize from 'lib/globalize';
+// JELLYBOOST: per-user languages
+import { JellyboostLanguagePreferences } from 'apps/jellyboost/preferences/JellyboostLanguagePreferences';
+import { useJellyboostLanguages } from 'apps/jellyboost/preferences/useJellyboostLanguages';
 
 export default function UserDisplayPreferences() {
     const {
@@ -21,11 +24,14 @@ export default function UserDisplayPreferences() {
         updateField,
         values
     } = useDisplaySettingForm();
+    const jellyboostLanguages = useJellyboostLanguages(); // JELLYBOOST: per-user languages
+    const { save: saveJellyboostLanguages } = jellyboostLanguages;
 
     const handleSubmitForm = useCallback((e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        void submitChanges();
-    }, [submitChanges]);
+        // JELLYBOOST: then the per-user languages, which may offer the audio and subtitle languages
+        void submitChanges().then(saveJellyboostLanguages);
+    }, [submitChanges, saveJellyboostLanguages]);
 
     const handleFieldChange = useCallback((e: SelectChangeEvent | React.SyntheticEvent) => {
         const target = e.target as HTMLInputElement;
@@ -56,6 +62,12 @@ export default function UserDisplayPreferences() {
                     style={{ margin: 'auto' }}
                 >
                     <Stack spacing={4}>
+                        {/* JELLYBOOST: per-user languages, above the interface language that follows them */}
+                        <JellyboostLanguagePreferences
+                            languages={jellyboostLanguages}
+                            interfaceLanguage={values.language}
+                            onFieldChange={updateField}
+                        />
                         <LocalizationPreferences
                             onChange={handleFieldChange}
                             values={values}

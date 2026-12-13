@@ -22,6 +22,7 @@ import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
 
 import UserViewsMenu from './UserViewsMenu';
+import DiscoverNavButton from 'apps/jellyboost/modern/DiscoverNavButton'; // JELLYBOOST: Discover in the toolbar
 
 const MAX_USER_VIEWS_MD = 3;
 const MAX_USER_VIEWS_LG = 5;
@@ -132,6 +133,8 @@ const UserViewNav = () => {
             >
                 {globalize.translate(MetaView.Favorites.Name)}
             </Button>
+
+            <DiscoverNavButton />{/* JELLYBOOST: Discover in the toolbar */}
 
             {primaryNavItems?.map(navItem => {
                 if ('url' in navItem) {
